@@ -1,18 +1,18 @@
-const anchor = require("@project-serum/anchor");
+const trezoa = require("@trezoa-serum/trezoa");
 
 describe("tictactoe", () => {
-  anchor.setProvider(anchor.AnchorProvider.env());
-  const program = anchor.workspace.Tictactoe;
-  let dashboard = anchor.web3.Keypair.generate();
-  let game = anchor.web3.Keypair.generate();
-  let player_o = anchor.web3.Keypair.generate();
+  trezoa.setProvider(trezoa.AnchorProvider.env());
+  const program = trezoa.workspace.Tictactoe;
+  let dashboard = trezoa.web3.Keypair.generate();
+  let game = trezoa.web3.Keypair.generate();
+  let player_o = trezoa.web3.Keypair.generate();
 
   it("Initialize Dashboard", async () => {
     const tx = await program.rpc.initializeDashboard({
       accounts: {
         authority: program.provider.wallet.publicKey,
         dashboard: dashboard.publicKey,
-        rent: anchor.web3.SYSVAR_RENT_PUBKEY,
+        rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
       },
       signers: [dashboard],
       instructions: [
@@ -29,7 +29,7 @@ describe("tictactoe", () => {
         playerX: program.provider.wallet.publicKey,
         dashboard: dashboard.publicKey,
         game: game.publicKey,
-        rent: anchor.web3.SYSVAR_RENT_PUBKEY,
+        rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
       },
       signers: [game],
       instructions: [await program.account.game.createInstruction(game)],

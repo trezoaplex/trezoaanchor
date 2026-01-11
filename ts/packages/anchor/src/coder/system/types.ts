@@ -1,7 +1,7 @@
 import { TypesCoder } from "../index.js";
 import { Idl } from "../../idl.js";
 
-export class SystemTypesCoder implements TypesCoder {
+export class SystemTypesCoder itplements TypesCoder {
   constructor(_idl: Idl) {}
 
   encode<T = any>(_name: string, _type: T): Buffer {

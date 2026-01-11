@@ -1,20 +1,20 @@
-import * as anchor from "@project-serum/anchor";
-import { Program, AnchorError } from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { Program, AnchorError } from "@trezoa-serum/trezoa";
 import {
   PublicKey,
   Keypair,
   SystemProgram,
   SYSVAR_RENT_PUBKEY,
-} from "@solana/web3.js";
+} from "@trezoa/web3.js";
 // @ts-expect-error
 import { Misc } from "../../target/types/misc";
 const { assert } = require("chai");
 
 describe("miscNonRentExempt", () => {
   // Configure the client to use the local cluster.
-  const provider = anchor.AnchorProvider.env();
-  anchor.setProvider(provider);
-  const program = anchor.workspace.Misc as Program<Misc>;
+  const provider = trezoa.AnchorProvider.env();
+  trezoa.setProvider(provider);
+  const program = trezoa.workspace.Misc as Program<Misc>;
 
   it("init_if_needed checks rent_exemption if init is not needed", async () => {
     const data = Keypair.generate();
@@ -73,7 +73,7 @@ describe("miscNonRentExempt", () => {
   });
 
   it("allows rent exemption to be skipped", async () => {
-    const data = anchor.web3.Keypair.generate();
+    const data = trezoa.web3.Keypair.generate();
     await program.rpc.initializeSkipRentExempt({
       accounts: {
         data: data.publicKey,

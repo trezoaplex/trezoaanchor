@@ -6,7 +6,7 @@ pub mod errors;
 pub mod instructions;
 pub mod state;
 
-// this key needs to be changed to whatever public key is returned by "anchor keys list"
+// this key needs to be changed to whatever public key is returned by "trezoa keys list"
 declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
 
 #[program]

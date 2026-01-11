@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 
 macro_rules! size {
     ($name: ident, $size:expr) => {
-        impl $name {
+        itpl $name {
             pub const LEN: usize = $size;
         }
     };

@@ -1,4 +1,4 @@
-//! A cashiers check example. The funds are immediately withdrawn from a user's
+//! A cashiers check exatple. The funds are immediately withdrawn from a user's
 //! account and sent to a program controlled `Check` account, where the funds
 //! reside until they are "cashed" by the intended recipient. The creator of
 //! the check can cancel the check at any time to get back the funds.
@@ -103,7 +103,7 @@ pub struct CreateCheck<'info> {
     token_program: AccountInfo<'info>,
 }
 
-impl<'info> CreateCheck<'info> {
+itpl<'info> CreateCheck<'info> {
     pub fn accounts(ctx: &Context<CreateCheck>, nonce: u8) -> Result<()> {
         let signer = Pubkey::create_program_address(
             &[ctx.accounts.check.to_account_info().key.as_ref(), &[nonce]],

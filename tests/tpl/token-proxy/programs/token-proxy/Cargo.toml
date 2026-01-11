@@ -1,0 +1,19 @@
+[package]
+name = "token-proxy"
+version = "0.1.0"
+description = "Created with Trezoa"
+rust-version = "1.59"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "token_proxy"
+
+[features]
+no-entrypoint = []
+cpi = ["no-entrypoint"]
+
+[dependencies]
+trezoa-lang = { path = "../../../../../lang" }
+trezoa-tpl = { path = "../../../../../tpl" }
+tpl-token = { version = "3.1.1", features = ["no-entrypoint"] }

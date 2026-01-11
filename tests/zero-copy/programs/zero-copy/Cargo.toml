@@ -1,7 +1,7 @@
 [package]
 name = "zero-copy"
 version = "0.1.0"
-description = "Created with Anchor"
+description = "Created with Trezoa"
 rust-version = "1.59"
 edition = "2021"
 
@@ -17,9 +17,9 @@ default = []
 test-bpf = []
 
 [dependencies]
-anchor-lang = { path = "../../../../lang" }
+trezoa-lang = { path = "../../../../lang" }
 
 [dev-dependencies]
-anchor-client = { path = "../../../../client", features = ["debug"] }
+trezoa-client = { path = "../../../../client", features = ["debug"] }
 bytemuck = "1.4.0"
-solana-program-test = "1.13.5"
+trezoa-program-test = "1.13.5"

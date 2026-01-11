@@ -12,23 +12,23 @@ runs:
       with:
         path: |
           ./ts/node_modules/
-        key: solana-${{ runner.os }}-v0000-${{ env.NODE_VERSION }}-${{ hashFiles('./ts/**/yarn.lock') }}
+        key: trezoa-${{ runner.os }}-v0000-${{ env.NODE_VERSION }}-${{ hashFiles('./ts/**/yarn.lock') }}
     - uses: actions/cache@v3
       name: Cache Typescript Dist
       id: cache-typescript-dist
       with:
         path: |
           ./ts/dist/
-        key: solana-${{ runner.os }}-v0000-${{ env.NODE_VERSION }}-${{ hashFiles('./ts/**/*.ts') }}
+        key: trezoa-${{ runner.os }}-v0000-${{ env.NODE_VERSION }}-${{ hashFiles('./ts/**/*.ts') }}
     - run: cd ts/packages/borsh && yarn --frozen-lockfile && yarn build && cd ../../../
       shell: bash
-    - run: cd ts/packages/anchor && yarn --frozen-lockfile && yarn build:node && yarn link && cd ../../../
+    - run: cd ts/packages/trezoa && yarn --frozen-lockfile && yarn build:node && yarn link && cd ../../../
       shell: bash
-    - run: cd ts/packages/spl-associated-token-account && yarn --frozen-lockfile && yarn build:node && yarn link && cd ../../../
+    - run: cd ts/packages/tpl-associated-token-account && yarn --frozen-lockfile && yarn build:node && yarn link && cd ../../../
       shell: bash
-    - run: cd ts/packages/spl-token && yarn --frozen-lockfile && yarn build:node && yarn link && cd ../../../
+    - run: cd ts/packages/tpl-token && yarn --frozen-lockfile && yarn build:node && yarn link && cd ../../../
       shell: bash
-    - run: cd examples/tutorial && yarn link @project-serum/anchor && yarn --frozen-lockfile && cd ../../
+    - run: cd exatples/tutorial && yarn link @trezoa-serum/trezoa && yarn --frozen-lockfile && cd ../../
       shell: bash
-    - run: cd tests && yarn link @project-serum/anchor && yarn link @project-serum/spl-associated-token-account && yarn link @project-serum/spl-token && yarn --frozen-lockfile && cd ..
+    - run: cd tests && yarn link @trezoa-serum/trezoa && yarn link @trezoa-serum/tpl-associated-token-account && yarn link @trezoa-serum/tpl-token && yarn --frozen-lockfile && cd ..
       shell: bash

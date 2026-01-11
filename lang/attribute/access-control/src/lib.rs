@@ -7,7 +7,7 @@ use syn::parse_macro_input;
 /// instruction handler. Any method in scope of the attribute can be invoked
 /// with any arguments from the associated instruction handler.
 ///
-/// # Example
+/// # Exatple
 ///
 /// ```ignore
 /// use anchor_lang::prelude::*;
@@ -29,7 +29,7 @@ use syn::parse_macro_input;
 ///   my_account: Account<'info, MyAccount>,
 /// }
 ///
-/// impl Create {
+/// itpl Create {
 ///   pub fn accounts(ctx: &Context<Create>, bump_seed: u8) -> Result<()> {
 ///     let seeds = &[ctx.accounts.my_account.to_account_info().key.as_ref(), &[bump_seed]];
 ///     Pubkey::create_program_address(seeds, ctx.program_id)
@@ -39,7 +39,7 @@ use syn::parse_macro_input;
 /// }
 /// ```
 ///
-/// This example demonstrates a useful pattern. Not only can you use
+/// This exatple demonstrates a useful pattern. Not only can you use
 /// `#[access_control]` to ensure any invariants or preconditions hold prior to
 /// executing an instruction, but also it can be used to finish any validation
 /// on the `Accounts` struct, particularly when instruction arguments are

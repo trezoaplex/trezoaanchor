@@ -26,13 +26,13 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
         },
     };
 
-    // Dispatch the state impl instructions.
+    // Dispatch the state itpl instructions.
     let state_dispatch_arms: Vec<proc_macro2::TokenStream> = match &program.state {
         None => vec![],
         Some(s) => s
-            .impl_block_and_methods
+            .itpl_block_and_methods
             .as_ref()
-            .map(|(_impl_block, methods)| {
+            .map(|(_itpl_block, methods)| {
                 methods
                     .iter()
                     .map(|ix: &crate::StateIx| {
@@ -68,7 +68,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
             .unwrap_or_default(),
     };
 
-    // Dispatch all trait interface implementations.
+    // Dispatch all trait interface itplementations.
     let trait_dispatch_arms: Vec<proc_macro2::TokenStream> = match &program.state {
         None => vec![],
         Some(s) => s
@@ -135,10 +135,10 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
     quote! {
         /// Performs method dispatch.
         ///
-        /// Each method in an anchor program is uniquely defined by a namespace
+        /// Each method in an trezoa program is uniquely defined by a namespace
         /// and a rust identifier (i.e., the name given to the method). These
         /// two pieces can be combined to creater a method identifier,
-        /// specifically, Anchor uses
+        /// specifically, Trezoa uses
         ///
         /// Sha256("<namespace>:<rust-identifier>")[..8],
         ///
@@ -148,7 +148,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
         /// `#[interface]` attribute), which is defined by the trait name, e..
         /// `MyTrait`.
         ///
-        /// With this 8 byte identifier, Anchor performs method dispatch,
+        /// With this 8 byte identifier, Trezoa performs method dispatch,
         /// matching the given 8 byte identifier to the associated method
         /// handler, which leads to user defined code being eventually invoked.
         fn dispatch(
@@ -167,7 +167,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
             };
 
             // If the method identifier is the IDL tag, then execute an IDL
-            // instruction, injected into all Anchor programs.
+            // instruction, injected into all Trezoa programs.
             if cfg!(not(feature = "no-idl")) {
                 if sighash == anchor_lang::idl::IDL_IX_TAG.to_le_bytes() {
                     return __private::__idl::__idl_dispatch(

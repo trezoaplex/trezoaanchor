@@ -1,5 +1,5 @@
-import * as anchor from '@project-serum/anchor';
-import { AnchorError, Program } from '@project-serum/anchor';
+import * as trezoa from '@trezoa-serum/trezoa';
+import { AnchorError, Program } from '@trezoa-serum/trezoa';
 import { TicTacToe } from '../target/types/tic_tac_toe';
 import chai from 'chai';
 import chaiAsPromised from 'chai-as-promised';
@@ -13,7 +13,7 @@ async function play(program: Program<TicTacToe>, game, player, tile, expectedTur
       player: player.publicKey,
       game
     })
-    .signers(player instanceof (anchor.Wallet as any) ? [] : [player])
+    .signers(player instanceof (trezoa.Wallet as any) ? [] : [player])
     .rpc();
 
   const gameState = await program.account.game.fetch(game);
@@ -26,15 +26,15 @@ async function play(program: Program<TicTacToe>, game, player, tile, expectedTur
 
 describe('tic-tac-toe', () => {
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
-  const program = anchor.workspace.TicTacToe as Program<TicTacToe>;
-  const programProvider = program.provider as anchor.AnchorProvider;
+  const program = trezoa.workspace.TicTacToe as Program<TicTacToe>;
+  const programProvider = program.provider as trezoa.AnchorProvider;
 
   it('setup game!', async() => {
-    const gameKeypair = anchor.web3.Keypair.generate();
+    const gameKeypair = trezoa.web3.Keypair.generate();
     const playerOne = programProvider.wallet;
-    const playerTwo = anchor.web3.Keypair.generate();
+    const playerTwo = trezoa.web3.Keypair.generate();
     await program.methods
       .setupGame(playerTwo.publicKey)
       .accounts({
@@ -56,9 +56,9 @@ describe('tic-tac-toe', () => {
   });
 
   it('player one wins!', async () => {
-    const gameKeypair = anchor.web3.Keypair.generate();
+    const gameKeypair = trezoa.web3.Keypair.generate();
     const playerOne = programProvider.wallet;
-    const playerTwo = anchor.web3.Keypair.generate();
+    const playerTwo = trezoa.web3.Keypair.generate();
     await program.methods
       .setupGame(playerTwo.publicKey)
       .accounts({
@@ -242,9 +242,9 @@ describe('tic-tac-toe', () => {
   })
 
   it('tie', async () => {
-    const gameKeypair = anchor.web3.Keypair.generate();
+    const gameKeypair = trezoa.web3.Keypair.generate();
     const playerOne = programProvider.wallet;
-    const playerTwo = anchor.web3.Keypair.generate();
+    const playerTwo = trezoa.web3.Keypair.generate();
     await program.methods
       .setupGame(playerTwo.publicKey)
       .accounts({

@@ -4,7 +4,7 @@ import camelCase from "camelcase";
 import { Idl } from "../../idl.js";
 import { InstructionCoder } from "../index.js";
 
-export class SystemInstructionCoder implements InstructionCoder {
+export class SystemInstructionCoder itplements InstructionCoder {
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   constructor(_: Idl) {}
 

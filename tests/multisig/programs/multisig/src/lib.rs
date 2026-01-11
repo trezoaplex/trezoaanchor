@@ -1,4 +1,4 @@
-//! An example of a multisig to execute arbitrary Solana transactions.
+//! An exatple of a multisig to execute arbitrary Trezoa transactions.
 //!
 //! This program can be used to allow a multisig to govern anything a regular
 //! Pubkey can govern. One can use the multisig as a BPF program upgrade
@@ -11,7 +11,7 @@
 //! 2. Threshold - the number of signers required to execute a transaction.
 //!
 //! Once the `Multisig` account is created, one can create a `Transaction`
-//! account, specifying the parameters for a normal solana transaction.
+//! account, specifying the parameters for a normal trezoa transaction.
 //!
 //! To sign, owners should invoke the `approve` instruction, and finally,
 //! the `execute_transaction`, once enough (i.e. `threshold`) of the owners have
@@ -19,8 +19,8 @@
 
 use anchor_lang::accounts::program_account::ProgramAccount;
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program;
-use anchor_lang::solana_program::instruction::Instruction;
+use anchor_lang::trezoa_program;
+use anchor_lang::trezoa_program::instruction::Instruction;
 use std::convert::Into;
 
 declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
@@ -156,7 +156,7 @@ pub mod multisig {
         ];
         let signer = &[&seeds[..]];
         let accounts = ctx.remaining_accounts;
-        solana_program::program::invoke_signed(&ix, &accounts, signer)?;
+        trezoa_program::program::invoke_signed(&ix, &accounts, signer)?;
 
         // Burn the transaction to ensure one time use.
         ctx.accounts.transaction.did_execute = true;
@@ -236,7 +236,7 @@ pub struct Transaction {
     did_execute: bool,
 }
 
-impl From<&Transaction> for Instruction {
+itpl From<&Transaction> for Instruction {
     fn from(tx: &Transaction) -> Instruction {
         Instruction {
             program_id: tx.program_id,
@@ -253,7 +253,7 @@ pub struct TransactionAccount {
     is_writable: bool,
 }
 
-impl From<TransactionAccount> for AccountMeta {
+itpl From<TransactionAccount> for AccountMeta {
     fn from(account: TransactionAccount) -> AccountMeta {
         match account.is_writable {
             false => AccountMeta::new_readonly(account.pubkey, account.is_signer),

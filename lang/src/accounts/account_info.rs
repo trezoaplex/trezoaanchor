@@ -4,12 +4,12 @@
 
 use crate::error::ErrorCode;
 use crate::{Accounts, AccountsExit, Key, Result, ToAccountInfos, ToAccountMetas};
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
 use std::collections::{BTreeMap, BTreeSet};
 
-impl<'info> Accounts<'info> for AccountInfo<'info> {
+itpl<'info> Accounts<'info> for AccountInfo<'info> {
     fn try_accounts(
         _program_id: &Pubkey,
         accounts: &mut &[AccountInfo<'info>],
@@ -26,7 +26,7 @@ impl<'info> Accounts<'info> for AccountInfo<'info> {
     }
 }
 
-impl<'info> ToAccountMetas for AccountInfo<'info> {
+itpl<'info> ToAccountMetas for AccountInfo<'info> {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
         let is_signer = is_signer.unwrap_or(self.is_signer);
         let meta = match self.is_writable {
@@ -37,15 +37,15 @@ impl<'info> ToAccountMetas for AccountInfo<'info> {
     }
 }
 
-impl<'info> ToAccountInfos<'info> for AccountInfo<'info> {
+itpl<'info> ToAccountInfos<'info> for AccountInfo<'info> {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
         vec![self.clone()]
     }
 }
 
-impl<'info> AccountsExit<'info> for AccountInfo<'info> {}
+itpl<'info> AccountsExit<'info> for AccountInfo<'info> {}
 
-impl<'info> Key for AccountInfo<'info> {
+itpl<'info> Key for AccountInfo<'info> {
     fn key(&self) -> Pubkey {
         *self.key
     }

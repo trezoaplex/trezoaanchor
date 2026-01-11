@@ -3,7 +3,7 @@ import { Idl } from "../../idl.js";
 import { Event } from "../../program/event";
 import { IdlEvent } from "../../idl";
 
-export class SystemEventsCoder implements EventCoder {
+export class SystemEventsCoder itplements EventCoder {
   constructor(_idl: Idl) {}
 
   decode<E extends IdlEvent = IdlEvent, T = Record<string, string>>(

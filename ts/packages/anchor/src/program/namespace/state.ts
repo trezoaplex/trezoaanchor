@@ -5,7 +5,7 @@ import {
   SystemProgram,
   Commitment,
   AccountMeta,
-} from "@solana/web3.js";
+} from "@trezoa/web3.js";
 import Provider, { getProvider } from "../../provider.js";
 import { Idl, IdlInstruction, IdlStateMethod, IdlTypeDef } from "../../idl.js";
 import { BorshCoder, Coder, stateDiscriminator } from "../../coder/index.js";
@@ -249,7 +249,7 @@ function stateInstructionKeys<M extends IdlStateMethod>(
     // @ts-expect-error
     if (provider.wallet === undefined) {
       throw new Error(
-        "This function requires the Provider interface implementor to have a 'wallet' field."
+        "This function requires the Provider interface itplementor to have a 'wallet' field."
       );
     }
     return [

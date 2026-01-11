@@ -36,7 +36,7 @@ pub struct Settings {
     admin_data: u64,
 }
 
-impl Settings {
+itpl Settings {
     pub const LEN: usize = 8;
 }
 

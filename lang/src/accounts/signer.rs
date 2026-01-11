@@ -1,9 +1,9 @@
 //! Type validating that the account signed the transaction
 use crate::error::ErrorCode;
 use crate::{Accounts, AccountsExit, Key, Result, ToAccountInfos, ToAccountMetas};
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Deref;
 
@@ -15,7 +15,7 @@ use std::ops::Deref;
 ///
 /// - `Signer.info.is_signer == true`
 ///
-/// # Example
+/// # Exatple
 /// ```ignore
 /// #[account]
 /// #[derive(Default)]
@@ -24,7 +24,7 @@ use std::ops::Deref;
 /// }
 ///
 /// #[derive(Accounts)]
-/// pub struct Example<'info> {
+/// pub struct Exatple<'info> {
 ///     #[account(init, payer = payer)]
 ///     pub my_acc: Account<'info, MyData>,
 ///     #[account(mut)]
@@ -39,7 +39,7 @@ pub struct Signer<'info> {
     info: AccountInfo<'info>,
 }
 
-impl<'info> Signer<'info> {
+itpl<'info> Signer<'info> {
     fn new(info: AccountInfo<'info>) -> Signer<'info> {
         Self { info }
     }
@@ -54,7 +54,7 @@ impl<'info> Signer<'info> {
     }
 }
 
-impl<'info> Accounts<'info> for Signer<'info> {
+itpl<'info> Accounts<'info> for Signer<'info> {
     #[inline(never)]
     fn try_accounts(
         _program_id: &Pubkey,
@@ -72,9 +72,9 @@ impl<'info> Accounts<'info> for Signer<'info> {
     }
 }
 
-impl<'info> AccountsExit<'info> for Signer<'info> {}
+itpl<'info> AccountsExit<'info> for Signer<'info> {}
 
-impl<'info> ToAccountMetas for Signer<'info> {
+itpl<'info> ToAccountMetas for Signer<'info> {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
         let is_signer = is_signer.unwrap_or(self.info.is_signer);
         let meta = match self.info.is_writable {
@@ -85,19 +85,19 @@ impl<'info> ToAccountMetas for Signer<'info> {
     }
 }
 
-impl<'info> ToAccountInfos<'info> for Signer<'info> {
+itpl<'info> ToAccountInfos<'info> for Signer<'info> {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
         vec![self.info.clone()]
     }
 }
 
-impl<'info> AsRef<AccountInfo<'info>> for Signer<'info> {
+itpl<'info> AsRef<AccountInfo<'info>> for Signer<'info> {
     fn as_ref(&self) -> &AccountInfo<'info> {
         &self.info
     }
 }
 
-impl<'info> Deref for Signer<'info> {
+itpl<'info> Deref for Signer<'info> {
     type Target = AccountInfo<'info>;
 
     fn deref(&self) -> &Self::Target {
@@ -105,7 +105,7 @@ impl<'info> Deref for Signer<'info> {
     }
 }
 
-impl<'info> Key for Signer<'info> {
+itpl<'info> Key for Signer<'info> {
     fn key(&self) -> Pubkey {
         *self.info.key
     }

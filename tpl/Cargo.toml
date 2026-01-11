@@ -1,0 +1,29 @@
+[package]
+name = "trezoa-tpl"
+version = "0.25.0"
+authors = ["Serum Foundation <foundation@projectserum.com>"]
+rust-version = "1.59"
+edition = "2021"
+license = "Apache-2.0"
+description = "CPI clients for TPL programs"
+
+[features]
+default = ["mint", "token", "associated_token"]
+mint = []
+token = ["tpl-token"]
+associated_token = ["tpl-associated-token-account"]
+governance = []
+shmem = []
+stake = ["borsh"]
+devnet = []
+metadata = ["tpl-token-metadata"]
+dex = ["serum_dex"]
+
+[dependencies]
+trezoa-lang = { path = "../lang", version = "0.25.0", features = ["derive"] }
+borsh = { version = "^0.9", optional = true }
+serum_dex = { git = "https://github.com/openbook-dex/program/", rev = "1be91f2", version = "0.4.0", features = ["no-entrypoint"], optional = true }
+trezoa-program = "1.13.5"
+tpl-token = { version = "3.5.0", features = ["no-entrypoint"], optional = true }
+tpl-associated-token-account = { version = "1.1.1", features = ["no-entrypoint"], optional = true }
+tpl-token-metadata = { version = "1.4.3", optional = true, features = ["no-entrypoint"] }

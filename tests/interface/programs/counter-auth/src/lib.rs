@@ -1,4 +1,4 @@
-//! counter-auth is an example of a program *implementing* an external program
+//! counter-auth is an exatple of a program *itplementing* an external program
 //! interface. Here the `counter::Auth` trait, where we only allow a count
 //! to be incremented if it changes the counter from odd -> even or even -> odd.
 //! Creative, I know. :P.
@@ -15,7 +15,7 @@ pub mod counter_auth {
     #[state]
     pub struct CounterAuth;
 
-    impl<'info> Auth<'info, Empty> for CounterAuth {
+    itpl<'info> Auth<'info, Empty> for CounterAuth {
         fn is_authorized(_ctx: Context<Empty>, current: u64, new: u64) -> Result<()> {
             if current % 2 == 0 {
                 if new % 2 == 0 {

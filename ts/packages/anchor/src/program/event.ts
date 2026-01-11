@@ -1,4 +1,4 @@
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey } from "@trezoa/web3.js";
 import * as assert from "assert";
 import { IdlEvent, IdlEventField } from "../idl.js";
 import { Coder } from "../coder/index.js";
@@ -201,7 +201,7 @@ export class EventParser {
 
   // Main log handler. Returns a three element array of the event, the
   // next program that was invoked for CPI, and a boolean indicating if
-  // a program has completed execution (and thus should be popped off the
+  // a program has cotpleted execution (and thus should be popped off the
   // execution stack).
   private handleLog(
     execution: ExecutionContext,

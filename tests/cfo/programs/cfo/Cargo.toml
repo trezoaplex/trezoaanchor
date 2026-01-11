@@ -1,7 +1,7 @@
 [package]
 name = "cfo"
 version = "0.1.0"
-description = "Created with Anchor"
+description = "Created with Trezoa"
 rust-version = "1.59"
 edition = "2021"
 
@@ -17,9 +17,9 @@ default = ["test"]
 test = []
 
 [dependencies]
-anchor-lang = { path = "../../../../lang" }
-anchor-spl = { path = "../../../../spl" }
-spl-token = { version = "3.5.0", features = ["no-entrypoint"] }
+trezoa-lang = { path = "../../../../lang" }
+trezoa-tpl = { path = "../../../../tpl" }
+tpl-token = { version = "3.5.0", features = ["no-entrypoint"] }
 swap = { path = "../../deps/swap/programs/swap", features = ["cpi"] }
 serum_dex = { path = "../../deps/openbook-dex/dex", features = ["no-entrypoint"] }
 registry = { path = "../../deps/stake/programs/registry", features = ["cpi"] }

@@ -1,4 +1,4 @@
-use solana_program::program_memory::sol_memcpy;
+use trezoa_program::program_memory::sol_memcpy;
 use std::cmp;
 use std::io::{self, Write};
 
@@ -8,13 +8,13 @@ pub struct BpfWriter<T> {
     pos: u64,
 }
 
-impl<T> BpfWriter<T> {
+itpl<T> BpfWriter<T> {
     pub fn new(inner: T) -> Self {
         Self { inner, pos: 0 }
     }
 }
 
-impl Write for BpfWriter<&mut [u8]> {
+itpl Write for BpfWriter<&mut [u8]> {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         if self.pos >= self.inner.len() as u64 {
             return Ok(0);

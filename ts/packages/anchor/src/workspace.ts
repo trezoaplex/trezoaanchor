@@ -1,6 +1,6 @@
 import camelCase from "camelcase";
 import * as toml from "toml";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey } from "@trezoa/web3.js";
 import { Program } from "./program/index.js";
 import { Idl } from "./idl.js";
 import { isBrowser } from "./utils/common.js";
@@ -10,7 +10,7 @@ let _populatedWorkspace = false;
 /**
  * The `workspace` namespace provides a convenience API to automatically
  * search for and deserialize [[Program]] objects defined by compiled IDLs
- * in an Anchor workspace.
+ * in an Trezoa workspace.
  *
  * This API is for Node only.
  */
@@ -27,7 +27,7 @@ const workspace = new Proxy({} as any, {
       const path = require("path");
 
       let projectRoot = process.cwd();
-      while (!fs.existsSync(path.join(projectRoot, "Anchor.toml"))) {
+      while (!fs.existsSync(path.join(projectRoot, "Trezoa.toml"))) {
         const parentDir = path.dirname(projectRoot);
         if (parentDir === projectRoot) {
           projectRoot = undefined;
@@ -42,7 +42,7 @@ const workspace = new Proxy({} as any, {
       const idlFolder = `${projectRoot}/target/idl`;
       if (!fs.existsSync(idlFolder)) {
         throw new Error(
-          `${idlFolder} doesn't exist. Did you use "anchor build"?`
+          `${idlFolder} doesn't exist. Did you use "trezoa build"?`
         );
       }
 
@@ -65,7 +65,7 @@ const workspace = new Proxy({} as any, {
 
       // Override the workspace programs if the user put them in the config.
       const anchorToml = toml.parse(
-        fs.readFileSync(path.join(projectRoot, "Anchor.toml"), "utf-8")
+        fs.readFileSync(path.join(projectRoot, "Trezoa.toml"), "utf-8")
       );
       const clusterId = anchorToml.provider.cluster;
       if (anchorToml.programs && anchorToml.programs[clusterId]) {

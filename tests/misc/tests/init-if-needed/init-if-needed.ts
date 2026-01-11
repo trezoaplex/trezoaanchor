@@ -1,17 +1,17 @@
-import * as anchor from "@project-serum/anchor";
-import { AnchorError, Program } from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { AnchorError, Program } from "@trezoa-serum/trezoa";
 import { InitIfNeeded } from "../../target/types/init_if_needed";
-import { SystemProgram, LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { SystemProgram, LAMPORTS_PER_TRZ } from "@trezoa/web3.js";
 import { expect } from "chai";
 
 describe("init-if-needed", () => {
-  const provider = anchor.AnchorProvider.env();
-  anchor.setProvider(provider);
+  const provider = trezoa.AnchorProvider.env();
+  trezoa.setProvider(provider);
 
-  const program = anchor.workspace.InitIfNeeded as Program<InitIfNeeded>;
+  const program = trezoa.workspace.InitIfNeeded as Program<InitIfNeeded>;
 
   it("init_if_needed should reject a CLOSED discriminator if init is NOT NEEDED", async () => {
-    const account = anchor.web3.Keypair.generate();
+    const account = trezoa.web3.Keypair.generate();
 
     await program.methods
       .initialize(1)
@@ -44,7 +44,7 @@ describe("init-if-needed", () => {
           SystemProgram.transfer({
             fromPubkey: provider.wallet.publicKey,
             toPubkey: account.publicKey,
-            lamports: 1 * LAMPORTS_PER_SOL,
+            lamports: 1 * LAMPORTS_PER_TRZ,
           }),
         ])
         .rpc();
@@ -56,9 +56,9 @@ describe("init-if-needed", () => {
   });
 
   it("init_if_needed should reject a discriminator of a different account if init is NOT NEEDED", async () => {
-    const account = anchor.web3.Keypair.generate();
+    const account = trezoa.web3.Keypair.generate();
     console.log("account: ", account.publicKey.toBase58());
-    const otherAccount = anchor.web3.Keypair.generate();
+    const otherAccount = trezoa.web3.Keypair.generate();
     console.log("otherAccount: ", otherAccount.publicKey.toBase58());
 
     await program.methods

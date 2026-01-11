@@ -1,5 +1,5 @@
-//! Copied from solana/sdk/macro so that Anchor programs don't need to specify
-//! `solana_program` as an additional crate dependency, but instead can access
+//! Copied from trezoa/sdk/macro so that Trezoa programs don't need to specify
+//! `trezoa_program` as an additional crate dependency, but instead can access
 //! it via `anchor_lang::declare_id`.
 //!
 //! Convenience macro to declare a static public key and functions to interact with it
@@ -97,21 +97,21 @@ fn deprecated_id_to_tokens(
 
 pub struct Id(proc_macro2::TokenStream);
 
-impl Parse for Id {
+itpl Parse for Id {
     fn parse(input: ParseStream) -> Result<Self> {
         parse_id(
             input,
-            quote! { anchor_lang::solana_program::pubkey::Pubkey },
+            quote! { anchor_lang::trezoa_program::pubkey::Pubkey },
         )
         .map(Self)
     }
 }
 
-impl ToTokens for Id {
+itpl ToTokens for Id {
     fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
         id_to_tokens(
             &self.0,
-            quote! { anchor_lang::solana_program::pubkey::Pubkey },
+            quote! { anchor_lang::trezoa_program::pubkey::Pubkey },
             tokens,
         )
     }
@@ -119,63 +119,63 @@ impl ToTokens for Id {
 
 struct IdDeprecated(proc_macro2::TokenStream);
 
-impl Parse for IdDeprecated {
+itpl Parse for IdDeprecated {
     fn parse(input: ParseStream) -> Result<Self> {
         parse_id(
             input,
-            quote! { anchor_lang::solana_program::pubkey::Pubkey },
+            quote! { anchor_lang::trezoa_program::pubkey::Pubkey },
         )
         .map(Self)
     }
 }
 
-impl ToTokens for IdDeprecated {
+itpl ToTokens for IdDeprecated {
     fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
         deprecated_id_to_tokens(
             &self.0,
-            quote! { anchor_lang::solana_program::pubkey::Pubkey },
+            quote! { anchor_lang::trezoa_program::pubkey::Pubkey },
             tokens,
         )
     }
 }
 
 struct ProgramSdkId(proc_macro2::TokenStream);
-impl Parse for ProgramSdkId {
+itpl Parse for ProgramSdkId {
     fn parse(input: ParseStream) -> Result<Self> {
         parse_id(
             input,
-            quote! { anchor_lang::solana_program::pubkey::Pubkey },
+            quote! { anchor_lang::trezoa_program::pubkey::Pubkey },
         )
         .map(Self)
     }
 }
 
-impl ToTokens for ProgramSdkId {
+itpl ToTokens for ProgramSdkId {
     fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
         id_to_tokens(
             &self.0,
-            quote! { anchor_lang::solana_program::pubkey::Pubkey },
+            quote! { anchor_lang::trezoa_program::pubkey::Pubkey },
             tokens,
         )
     }
 }
 
 struct ProgramSdkIdDeprecated(proc_macro2::TokenStream);
-impl Parse for ProgramSdkIdDeprecated {
+itpl Parse for ProgramSdkIdDeprecated {
     fn parse(input: ParseStream) -> Result<Self> {
         parse_id(
             input,
-            quote! { anchor_lang::solana_program::pubkey::Pubkey },
+            quote! { anchor_lang::trezoa_program::pubkey::Pubkey },
         )
         .map(Self)
     }
 }
 
-impl ToTokens for ProgramSdkIdDeprecated {
+itpl ToTokens for ProgramSdkIdDeprecated {
     fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
         deprecated_id_to_tokens(
             &self.0,
-            quote! { anchor_lang::solana_program::pubkey::Pubkey },
+            quote! { anchor_lang::trezoa_program::pubkey::Pubkey },
             tokens,
         )
     }
@@ -187,7 +187,7 @@ struct RespanInput {
     respan_using: Span,
 }
 
-impl Parse for RespanInput {
+itpl Parse for RespanInput {
     fn parse(input: ParseStream) -> Result<Self> {
         let to_respan: Path = input.parse()?;
         let _comma: Token![,] = input.parse()?;
@@ -234,10 +234,10 @@ struct Pubkeys {
     num: usize,
     pubkeys: proc_macro2::TokenStream,
 }
-impl Parse for Pubkeys {
+itpl Parse for Pubkeys {
     fn parse(input: ParseStream) -> Result<Self> {
         let pubkey_type = quote! {
-            anchor_lang::solana_program::pubkey::Pubkey
+            anchor_lang::trezoa_program::pubkey::Pubkey
         };
 
         let method = input.parse()?;
@@ -268,7 +268,7 @@ impl Parse for Pubkeys {
     }
 }
 
-impl ToTokens for Pubkeys {
+itpl ToTokens for Pubkeys {
     fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
         let Pubkeys {
             method,
@@ -277,7 +277,7 @@ impl ToTokens for Pubkeys {
         } = self;
 
         let pubkey_type = quote! {
-            anchor_lang::solana_program::pubkey::Pubkey
+            anchor_lang::trezoa_program::pubkey::Pubkey
         };
         if *num == 1 {
             tokens.extend(quote! {

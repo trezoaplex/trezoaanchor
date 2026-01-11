@@ -1,10 +1,10 @@
 [package]
-name = "anchor-derive-accounts"
+name = "trezoa-derive-accounts"
 version = "0.25.0"
 authors = ["Serum Foundation <foundation@projectserum.com>"]
-repository = "https://github.com/coral-xyz/anchor"
+repository = "https://github.com/coral-xyz/trezoa"
 license = "Apache-2.0"
-description = "Anchor Derive macro for accounts"
+description = "Trezoa Derive macro for accounts"
 rust-version = "1.59"
 edition = "2021"
 
@@ -12,14 +12,14 @@ edition = "2021"
 proc-macro = true
 
 [features]
-allow-missing-optionals = ["anchor-syn/allow-missing-optionals"]
-init-if-needed = ["anchor-syn/init-if-needed"]
+allow-missing-optionals = ["trezoa-syn/allow-missing-optionals"]
+init-if-needed = ["trezoa-syn/init-if-needed"]
 default = []
-anchor-debug = ["anchor-syn/anchor-debug"]
+trezoa-debug = ["trezoa-syn/trezoa-debug"]
 
 [dependencies]
 proc-macro2 = "1.0"
 quote = "1.0"
 syn = { version = "1.0.60", features = ["full"] }
 anyhow = "1.0.32"
-anchor-syn = { path = "../../syn", version = "0.25.0" }
+trezoa-syn = { path = "../../syn", version = "0.25.0" }

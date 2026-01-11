@@ -1,50 +1,50 @@
 <div align="center">
   <img height="170x" src="https://pbs.twimg.com/media/FVUVaO9XEAAulvK?format=png&name=small" />
 
-  <h1>Anchor</h1>
+  <h1>Trezoa</h1>
 
   <p>
-    <strong>Solana Sealevel Framework</strong>
+    <strong>Trezoa Sealevel Framework</strong>
   </p>
 
   <p>
-    <a href="https://github.com/coral-xyz/anchor/actions"><img alt="Build Status" src="https://github.com/coral-xyz/anchor/actions/workflows/tests.yaml/badge.svg" /></a>
-    <a href="https://anchor-lang.com"><img alt="Tutorials" src="https://img.shields.io/badge/docs-tutorials-blueviolet" /></a>
+    <a href="https://github.com/coral-xyz/trezoa/actions"><img alt="Build Status" src="https://github.com/coral-xyz/trezoa/actions/workflows/tests.yaml/badge.svg" /></a>
+    <a href="https://trezoa-lang.com"><img alt="Tutorials" src="https://img.shields.io/badge/docs-tutorials-blueviolet" /></a>
     <a href="https://discord.gg/PDeRXyVURd"><img alt="Discord Chat" src="https://img.shields.io/discord/889577356681945098?color=blueviolet" /></a>
-    <a href="https://opensource.org/licenses/Apache-2.0"><img alt="License" src="https://img.shields.io/github/license/coral-xyz/anchor?color=blueviolet" /></a>
+    <a href="https://opensource.org/licenses/Apache-2.0"><img alt="License" src="https://img.shields.io/github/license/coral-xyz/trezoa?color=blueviolet" /></a>
   </p>
 </div>
 
-Anchor is a framework for Solana's [Sealevel](https://medium.com/solana-labs/sealevel-parallel-processing-thousands-of-smart-contracts-d814b378192) runtime providing several convenient developer tools for writing smart contracts.
+Trezoa is a framework for Trezoa's [Sealevel](https://medium.com/trezoa-labs/sealevel-parallel-processing-thousands-of-smart-contracts-d814b378192) runtime providing several convenient developer tools for writing smart contracts.
 
-- Rust eDSL for writing Solana programs
+- Rust eDSL for writing Trezoa programs
 - [IDL](https://en.wikipedia.org/wiki/Interface_description_language) specification
 - TypeScript package for generating clients from IDL
-- CLI and workspace management for developing complete applications
+- CLI and workspace management for developing cotplete applications
 
-If you're familiar with developing in Ethereum's [Solidity](https://docs.soliditylang.org/en/v0.7.4/), [Truffle](https://www.trufflesuite.com/), [web3.js](https://github.com/ethereum/web3.js), then the experience will be familiar. Although the DSL syntax and semantics are targeted at Solana, the high level flow of writing RPC request handlers, emitting an IDL, and generating clients from IDL is the same.
+If you're familiar with developing in Ethereum's [Solidity](https://docs.soliditylang.org/en/v0.7.4/), [Truffle](https://www.trufflesuite.com/), [web3.js](https://github.com/ethereum/web3.js), then the experience will be familiar. Although the DSL syntax and semantics are targeted at Trezoa, the high level flow of writing RPC request handlers, emitting an IDL, and generating clients from IDL is the same.
 
 ## Getting Started
 
-For a quickstart guide and in depth tutorials, see the [anchor book](https://book.anchor-lang.com) and the older [documentation](https://anchor-lang.com) that is being phased out.
-To jump straight to examples, go [here](https://github.com/coral-xyz/anchor/tree/master/examples). For the latest Rust and TypeScript API documentation, see [docs.rs](https://docs.rs/anchor-lang) and the [typedoc](https://coral-xyz.github.io/anchor/ts/index.html).
+For a quickstart guide and in depth tutorials, see the [trezoa book](https://book.trezoa-lang.com) and the older [documentation](https://trezoa-lang.com) that is being phased out.
+To jump straight to exatples, go [here](https://github.com/coral-xyz/trezoa/tree/master/exatples). For the latest Rust and TypeScript API documentation, see [docs.rs](https://docs.rs/trezoa-lang) and the [typedoc](https://coral-xyz.github.io/trezoa/ts/index.html).
 
 ## Packages
 
 | Package                     | Description                                              | Version                                                                                                                                  | Docs                                                                                                            |
 | :-------------------------- | :------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| `anchor-lang`               | Rust primitives for writing programs on Solana           | [![Crates.io](https://img.shields.io/crates/v/anchor-lang?color=blue)](https://crates.io/crates/anchor-lang)                             | [![Docs.rs](https://docs.rs/anchor-lang/badge.svg)](https://docs.rs/anchor-lang)                                |
-| `anchor-spl`                | CPI clients for SPL programs on Solana                   | ![crates](https://img.shields.io/crates/v/anchor-spl?color=blue)                                                                         | [![Docs.rs](https://docs.rs/anchor-spl/badge.svg)](https://docs.rs/anchor-spl)                                  |
-| `anchor-client`             | Rust client for Anchor programs                          | ![crates](https://img.shields.io/crates/v/anchor-client?color=blue)                                                                      | [![Docs.rs](https://docs.rs/anchor-client/badge.svg)](https://docs.rs/anchor-client)                            |
-| `@project-serum/anchor`     | TypeScript client for Anchor programs                    | [![npm](https://img.shields.io/npm/v/@project-serum/anchor.svg?color=blue)](https://www.npmjs.com/package/@project-serum/anchor)         | [![Docs](https://img.shields.io/badge/docs-typedoc-blue)](https://coral-xyz.github.io/anchor/ts/index.html)     |
-| `@project-serum/anchor-cli` | CLI to support building and managing an Anchor workspace | [![npm](https://img.shields.io/npm/v/@project-serum/anchor-cli.svg?color=blue)](https://www.npmjs.com/package/@project-serum/anchor-cli) | [![Docs](https://img.shields.io/badge/docs-typedoc-blue)](https://coral-xyz.github.io/anchor/cli/commands.html) |
+| `trezoa-lang`               | Rust primitives for writing programs on Trezoa           | [![Crates.io](https://img.shields.io/crates/v/trezoa-lang?color=blue)](https://crates.io/crates/trezoa-lang)                             | [![Docs.rs](https://docs.rs/trezoa-lang/badge.svg)](https://docs.rs/trezoa-lang)                                |
+| `trezoa-tpl`                | CPI clients for TPL programs on Trezoa                   | ![crates](https://img.shields.io/crates/v/trezoa-tpl?color=blue)                                                                         | [![Docs.rs](https://docs.rs/trezoa-tpl/badge.svg)](https://docs.rs/trezoa-tpl)                                  |
+| `trezoa-client`             | Rust client for Trezoa programs                          | ![crates](https://img.shields.io/crates/v/trezoa-client?color=blue)                                                                      | [![Docs.rs](https://docs.rs/trezoa-client/badge.svg)](https://docs.rs/trezoa-client)                            |
+| `@trezoa-serum/trezoa`     | TypeScript client for Trezoa programs                    | [![npm](https://img.shields.io/npm/v/@trezoa-serum/trezoa.svg?color=blue)](https://www.npmjs.com/package/@trezoa-serum/trezoa)         | [![Docs](https://img.shields.io/badge/docs-typedoc-blue)](https://coral-xyz.github.io/trezoa/ts/index.html)     |
+| `@trezoa-serum/trezoa-cli` | CLI to support building and managing an Trezoa workspace | [![npm](https://img.shields.io/npm/v/@trezoa-serum/trezoa-cli.svg?color=blue)](https://www.npmjs.com/package/@trezoa-serum/trezoa-cli) | [![Docs](https://img.shields.io/badge/docs-typedoc-blue)](https://coral-xyz.github.io/trezoa/cli/commands.html) |
 
 ## Note
 
-* **Anchor is in active development, so all APIs are subject to change.**
+* **Trezoa is in active development, so all APIs are subject to change.**
 * **This code is unaudited. Use at your own risk.**
 
-## Examples
+## Exatples
 
 Here's a counter program, where only the designated `authority`
 can increment the count.
@@ -94,26 +94,26 @@ pub struct Counter {
 }
 ```
 
-For more, see the [examples](https://github.com/coral-xyz/anchor/tree/master/examples)
-and [tests](https://github.com/coral-xyz/anchor/tree/master/tests) directories.
+For more, see the [exatples](https://github.com/coral-xyz/trezoa/tree/master/exatples)
+and [tests](https://github.com/coral-xyz/trezoa/tree/master/tests) directories.
 
 ## License
 
-Anchor is licensed under [Apache 2.0](./LICENSE).
+Trezoa is licensed under [Apache 2.0](./LICENSE).
 
 Unless you explicitly state otherwise, any contribution intentionally submitted
-for inclusion in Anchor by you, as defined in the Apache-2.0 license, shall be
+for inclusion in Trezoa by you, as defined in the Apache-2.0 license, shall be
 licensed as above, without any additional terms or conditions.
 
 ## Contribution
 
-Thank you for your interest in contributing to Anchor!
+Thank you for your interest in contributing to Trezoa!
 Please see the [CONTRIBUTING.md](./CONTRIBUTING.md) to learn how.
 
 ### Thanks ❤️
 
 <div align="center">
-  <a href="https://github.com/coral-xyz/anchor/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=coral-xyz/anchor" width="100%" />
+  <a href="https://github.com/coral-xyz/trezoa/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=coral-xyz/trezoa" width="100%" />
   </a>
 </div>

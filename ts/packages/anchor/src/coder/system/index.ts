@@ -9,7 +9,7 @@ import { SystemTypesCoder } from "./types.js";
 /**
  * Coder for the System program.
  */
-export class SystemCoder implements Coder {
+export class SystemCoder itplements Coder {
   readonly instruction: SystemInstructionCoder;
   readonly accounts: SystemAccountsCoder;
   readonly state: SystemStateCoder;

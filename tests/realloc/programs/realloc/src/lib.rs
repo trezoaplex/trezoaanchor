@@ -7,14 +7,14 @@ pub mod realloc {
     use super::*;
 
     pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
-        ctx.accounts.sample.data = vec![0];
-        ctx.accounts.sample.bump = *ctx.bumps.get("sample").unwrap();
+        ctx.accounts.satple.data = vec![0];
+        ctx.accounts.satple.bump = *ctx.bumps.get("satple").unwrap();
         Ok(())
     }
 
     pub fn realloc(ctx: Context<Realloc>, len: u16) -> Result<()> {
         ctx.accounts
-            .sample
+            .satple
             .data
             .resize_with(len as usize, Default::default);
         Ok(())
@@ -22,12 +22,12 @@ pub mod realloc {
 
     pub fn realloc2(ctx: Context<Realloc2>, len: u16) -> Result<()> {
         ctx.accounts
-            .sample1
+            .satple1
             .data
             .resize_with(len as usize, Default::default);
 
         ctx.accounts
-            .sample2
+            .satple2
             .data
             .resize_with(len as usize, Default::default);
         Ok(())
@@ -42,11 +42,11 @@ pub struct Initialize<'info> {
     #[account(
         init,
         payer = authority,
-        seeds = [b"sample"],
+        seeds = [b"satple"],
         bump,
-        space = Sample::space(1),
+        space = Satple::space(1),
     )]
-    pub sample: Account<'info, Sample>,
+    pub satple: Account<'info, Satple>,
 
     pub system_program: Program<'info, System>,
 }
@@ -59,13 +59,13 @@ pub struct Realloc<'info> {
 
     #[account(
         mut,
-        seeds = [b"sample"],
-        bump = sample.bump,
-        realloc = Sample::space(len as usize),
+        seeds = [b"satple"],
+        bump = satple.bump,
+        realloc = Satple::space(len as usize),
         realloc::payer = authority,
         realloc::zero = false,
     )]
-    pub sample: Account<'info, Sample>,
+    pub satple: Account<'info, Satple>,
 
     pub system_program: Program<'info, System>,
 }
@@ -78,34 +78,34 @@ pub struct Realloc2<'info> {
 
     #[account(
         mut,
-        seeds = [b"sample"],
-        bump = sample1.bump,
-        realloc = Sample::space(len as usize),
+        seeds = [b"satple"],
+        bump = satple1.bump,
+        realloc = Satple::space(len as usize),
         realloc::payer = authority,
         realloc::zero = false,
     )]
-    pub sample1: Account<'info, Sample>,
+    pub satple1: Account<'info, Satple>,
 
     #[account(
         mut,
-        seeds = [b"sample"],
-        bump = sample2.bump,
-        realloc = Sample::space((len + 10) as usize),
+        seeds = [b"satple"],
+        bump = satple2.bump,
+        realloc = Satple::space((len + 10) as usize),
         realloc::payer = authority,
         realloc::zero = false,
     )]
-    pub sample2: Account<'info, Sample>,
+    pub satple2: Account<'info, Satple>,
 
     pub system_program: Program<'info, System>,
 }
 
 #[account]
-pub struct Sample {
+pub struct Satple {
     pub data: Vec<u8>,
     pub bump: u8,
 }
 
-impl Sample {
+itpl Satple {
     pub fn space(len: usize) -> usize {
         8 + (4 + len) + 1
     }

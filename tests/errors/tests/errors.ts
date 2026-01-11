@@ -1,13 +1,13 @@
-import * as anchor from "@project-serum/anchor";
-import { Program, AnchorError } from "@project-serum/anchor";
-import { Keypair, Transaction, TransactionInstruction } from "@solana/web3.js";
-import { TOKEN_PROGRAM_ID, Token } from "@solana/spl-token";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { Program, AnchorError } from "@trezoa-serum/trezoa";
+import { Keypair, Transaction, TransactionInstruction } from "@trezoa/web3.js";
+import { TOKEN_PROGRAM_ID, Token } from "@trezoa/tpl-token";
 import { assert, expect } from "chai";
 import { Errors } from "../target/types/errors";
 
 const withLogTest = async (callback, expectedLogs) => {
   let logTestOk = false;
-  const listener = anchor.getProvider().connection.onLogs(
+  const listener = trezoa.getProvider().connection.onLogs(
     "all",
     (logs) => {
       const index = logs.logs.findIndex(
@@ -37,23 +37,23 @@ const withLogTest = async (callback, expectedLogs) => {
   try {
     await callback();
   } catch (err) {
-    anchor.getProvider().connection.removeOnLogsListener(listener);
+    trezoa.getProvider().connection.removeOnLogsListener(listener);
     throw err;
   }
-  anchor.getProvider().connection.removeOnLogsListener(listener);
+  trezoa.getProvider().connection.removeOnLogsListener(listener);
   assert.isTrue(logTestOk);
 };
 
 describe("errors", () => {
   // Configure the client to use the local cluster.
-  const provider = anchor.AnchorProvider.local();
+  const provider = trezoa.AnchorProvider.local();
   provider.opts.skipPreflight = true;
   // processed failed tx do not result in AnchorErrors in the client
   // because we cannot get logs for them (only through overkill `onLogs`)
   provider.opts.commitment = "confirmed";
-  anchor.setProvider(provider);
+  trezoa.setProvider(provider);
 
-  const program = anchor.workspace.Errors as Program<Errors>;
+  const program = trezoa.workspace.Errors as Program<Errors>;
 
   it("Emits a Hello error", async () => {
     await withLogTest(async () => {
@@ -173,7 +173,7 @@ describe("errors", () => {
       try {
         const tx = await program.rpc.mutError({
           accounts: {
-            myAccount: anchor.web3.SYSVAR_RENT_PUBKEY,
+            myAccount: trezoa.web3.SYSVAR_RENT_PUBKEY,
           },
         });
         assert.ok(false);
@@ -199,7 +199,7 @@ describe("errors", () => {
         const tx = await program.rpc.hasOneError({
           accounts: {
             myAccount: account.publicKey,
-            owner: anchor.web3.SYSVAR_RENT_PUBKEY,
+            owner: trezoa.web3.SYSVAR_RENT_PUBKEY,
           },
           // this initializes the account.owner variable with Pubkey::default
           instructions: [
@@ -243,7 +243,7 @@ describe("errors", () => {
   // with an invalid signer account.
   it("Emits a signer error", async () => {
     let signature;
-    const listener = anchor
+    const listener = trezoa
       .getProvider()
       .connection.onLogs("all", (logs) => (signature = logs.signature));
     try {
@@ -252,7 +252,7 @@ describe("errors", () => {
         new TransactionInstruction({
           keys: [
             {
-              pubkey: anchor.web3.SYSVAR_RENT_PUBKEY,
+              pubkey: trezoa.web3.SYSVAR_RENT_PUBKEY,
               isWritable: false,
               isSigner: false,
             },
@@ -264,11 +264,11 @@ describe("errors", () => {
       await program.provider.sendAndConfirm(tx);
       assert.ok(false);
     } catch (err) {
-      anchor.getProvider().connection.removeOnLogsListener(listener);
+      trezoa.getProvider().connection.removeOnLogsListener(listener);
       const errMsg = `Error: Raw transaction ${signature} failed ({"err":{"InstructionError":[0,{"Custom":3010}]}})`;
       assert.strictEqual(err.toString(), errMsg);
     } finally {
-      anchor.getProvider().connection.removeOnLogsListener(listener);
+      trezoa.getProvider().connection.removeOnLogsListener(listener);
     }
   });
 
@@ -276,7 +276,7 @@ describe("errors", () => {
     try {
       const tx = await program.rpc.rawCustomError({
         accounts: {
-          myAccount: anchor.web3.SYSVAR_RENT_PUBKEY,
+          myAccount: trezoa.web3.SYSVAR_RENT_PUBKEY,
         },
       });
       assert.ok(false);
@@ -294,7 +294,7 @@ describe("errors", () => {
       try {
         const tx = await program.rpc.accountNotInitializedError({
           accounts: {
-            notInitializedAccount: new anchor.web3.Keypair().publicKey,
+            notInitializedAccount: new trezoa.web3.Keypair().publicKey,
           },
         });
         assert.fail(
@@ -315,7 +315,7 @@ describe("errors", () => {
   it("Emits an AccountOwnedByWrongProgram error", async () => {
     let client = await Token.createMint(
       program.provider.connection,
-      (provider.wallet as anchor.Wallet).payer,
+      (provider.wallet as trezoa.Wallet).payer,
       provider.wallet.publicKey,
       provider.wallet.publicKey,
       9,
@@ -426,7 +426,7 @@ describe("errors", () => {
   });
 
   it("Emits a ValueMismatch error via require_keys_eq", async () => {
-    const someAccount = anchor.web3.Keypair.generate().publicKey;
+    const someAccount = trezoa.web3.Keypair.generate().publicKey;
     await withLogTest(async () => {
       try {
         const tx = await program.rpc.requireKeysEq({
@@ -452,7 +452,7 @@ describe("errors", () => {
   });
 
   it("Emits a RequireKeysEqViolated error via require_keys_eq", async () => {
-    const someAccount = anchor.web3.Keypair.generate().publicKey;
+    const someAccount = trezoa.web3.Keypair.generate().publicKey;
     await withLogTest(async () => {
       try {
         const tx = await program.rpc.requireKeysEqDefaultError({

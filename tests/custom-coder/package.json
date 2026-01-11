@@ -2,19 +2,19 @@
   "name": "custom-coder",
   "version": "0.25.0",
   "license": "(MIT OR Apache-2.0)",
-  "homepage": "https://github.com/coral-xyz/anchor#readme",
+  "homepage": "https://github.com/coral-xyz/trezoa#readme",
   "bugs": {
-    "url": "https://github.com/coral-xyz/anchor/issues"
+    "url": "https://github.com/coral-xyz/trezoa/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/coral-xyz/anchor.git"
+    "url": "https://github.com/coral-xyz/trezoa.git"
   },
   "engines": {
     "node": ">=11"
   },
   "scripts": {
-    "test": "anchor test --skip-lint"
+    "test": "trezoa test --skip-lint"
   },
   "dependencies": {
     "mocha": "^10.0.0",

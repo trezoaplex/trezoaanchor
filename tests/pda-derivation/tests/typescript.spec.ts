@@ -1,17 +1,17 @@
-import * as anchor from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
 import BN from "bn.js";
-import { Keypair } from "@solana/web3.js";
-import { findProgramAddressSync } from "@project-serum/anchor/dist/cjs/utils/pubkey";
-import { Program } from "@project-serum/anchor";
+import { Keypair } from "@trezoa/web3.js";
+import { findProgramAddressSync } from "@trezoa-serum/trezoa/dist/cjs/utils/pubkey";
+import { Program } from "@trezoa-serum/trezoa";
 import { PdaDerivation } from "../target/types/pda_derivation";
 import { expect } from "chai";
-const encode = anchor.utils.bytes.utf8.encode;
+const encode = trezoa.utils.bytes.utf8.encode;
 
 describe("typescript", () => {
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
-  const program = anchor.workspace.PdaDerivation as Program<PdaDerivation>;
+  const program = trezoa.workspace.PdaDerivation as Program<PdaDerivation>;
   const base = Keypair.generate();
   const dataKey = Keypair.generate();
   const data = new BN(1);
@@ -53,11 +53,11 @@ describe("typescript", () => {
         encode(MY_SEED),
         encode(MY_SEED_STR),
         Buffer.from([MY_SEED_U8]),
-        new anchor.BN(MY_SEED_U32).toArrayLike(Buffer, "le", 4),
-        new anchor.BN(MY_SEED_U64).toArrayLike(Buffer, "le", 8),
-        new anchor.BN(data).toArrayLike(Buffer, "le", 8),
+        new trezoa.BN(MY_SEED_U32).toArrayLike(Buffer, "le", 4),
+        new trezoa.BN(MY_SEED_U64).toArrayLike(Buffer, "le", 8),
+        new trezoa.BN(data).toArrayLike(Buffer, "le", 8),
         dataKey.publicKey.toBuffer(),
-        new anchor.BN(anotherData).toArrayLike(Buffer, "le", 8),
+        new trezoa.BN(anotherData).toArrayLike(Buffer, "le", 8),
       ],
       program.programId
     )[0];

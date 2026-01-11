@@ -1,6 +1,6 @@
 use anchor_lang::error_code;
 use borsh::maybestd::io::Error as BorshIoError;
-use solana_program::{program_error::ProgramError, pubkey::Pubkey};
+use trezoa_program::{program_error::ProgramError, pubkey::Pubkey};
 use std::fmt::{Debug, Display};
 
 /// The starting point for user defined error codes.
@@ -213,9 +213,9 @@ pub enum Error {
     ProgramError(ProgramErrorWithOrigin),
 }
 
-impl std::error::Error for Error {}
+itpl std::error::Error for Error {}
 
-impl Display for Error {
+itpl Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Error::AnchorError(ae) => Display::fmt(&ae, f),
@@ -224,30 +224,30 @@ impl Display for Error {
     }
 }
 
-impl From<AnchorError> for Error {
+itpl From<AnchorError> for Error {
     fn from(ae: AnchorError) -> Self {
         Self::AnchorError(ae)
     }
 }
 
-impl From<ProgramError> for Error {
+itpl From<ProgramError> for Error {
     fn from(program_error: ProgramError) -> Self {
         Self::ProgramError(program_error.into())
     }
 }
-impl From<BorshIoError> for Error {
+itpl From<BorshIoError> for Error {
     fn from(error: BorshIoError) -> Self {
         Error::ProgramError(ProgramError::from(error).into())
     }
 }
 
-impl From<ProgramErrorWithOrigin> for Error {
+itpl From<ProgramErrorWithOrigin> for Error {
     fn from(pe: ProgramErrorWithOrigin) -> Self {
         Self::ProgramError(pe)
     }
 }
 
-impl Error {
+itpl Error {
     pub fn log(&self) {
         match self {
             Error::ProgramError(program_error) => program_error.log(),
@@ -255,7 +255,7 @@ impl Error {
         }
     }
 
-    pub fn with_account_name(mut self, account_name: impl ToString) -> Self {
+    pub fn with_account_name(mut self, account_name: itpl ToString) -> Self {
         match &mut self {
             Error::AnchorError(ae) => {
                 ae.error_origin = Some(ErrorOrigin::AccountName(account_name.to_string()));
@@ -288,7 +288,7 @@ impl Error {
         self
     }
 
-    pub fn with_values(mut self, values: (impl ToString, impl ToString)) -> Self {
+    pub fn with_values(mut self, values: (itpl ToString, itpl ToString)) -> Self {
         match &mut self {
             Error::AnchorError(ae) => {
                 ae.compared_values = Some(ComparedValues::Values((
@@ -315,24 +315,24 @@ pub struct ProgramErrorWithOrigin {
 }
 
 // Two ProgramErrors are equal when they have the same error code
-impl PartialEq for ProgramErrorWithOrigin {
+itpl PartialEq for ProgramErrorWithOrigin {
     fn eq(&self, other: &Self) -> bool {
         self.program_error == other.program_error
     }
 }
-impl Eq for ProgramErrorWithOrigin {}
+itpl Eq for ProgramErrorWithOrigin {}
 
-impl Display for ProgramErrorWithOrigin {
+itpl Display for ProgramErrorWithOrigin {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         Display::fmt(&self.program_error, f)
     }
 }
 
-impl ProgramErrorWithOrigin {
+itpl ProgramErrorWithOrigin {
     pub fn log(&self) {
         match &self.error_origin {
             None => {
-                anchor_lang::solana_program::msg!(
+                anchor_lang::trezoa_program::msg!(
                     "ProgramError occurred. Error Code: {:?}. Error Number: {}. Error Message: {}.",
                     self.program_error,
                     u64::from(self.program_error.clone()),
@@ -340,7 +340,7 @@ impl ProgramErrorWithOrigin {
                 );
             }
             Some(ErrorOrigin::Source(source)) => {
-                anchor_lang::solana_program::msg!(
+                anchor_lang::trezoa_program::msg!(
                     "ProgramError thrown in {}:{}. Error Code: {:?}. Error Number: {}. Error Message: {}.",
                     source.filename,
                     source.line,
@@ -351,7 +351,7 @@ impl ProgramErrorWithOrigin {
             }
             Some(ErrorOrigin::AccountName(account_name)) => {
                 // using sol_log because msg! wrongly interprets 5 inputs as u64
-                anchor_lang::solana_program::log::sol_log(&format!(
+                anchor_lang::trezoa_program::log::sol_log(&format!(
                     "ProgramError caused by account: {}. Error Code: {:?}. Error Number: {}. Error Message: {}.",
                     account_name,
                     self.program_error,
@@ -362,14 +362,14 @@ impl ProgramErrorWithOrigin {
         }
         match &self.compared_values {
             Some(ComparedValues::Pubkeys((left, right))) => {
-                anchor_lang::solana_program::msg!("Left:");
+                anchor_lang::trezoa_program::msg!("Left:");
                 left.log();
-                anchor_lang::solana_program::msg!("Right:");
+                anchor_lang::trezoa_program::msg!("Right:");
                 right.log();
             }
             Some(ComparedValues::Values((left, right))) => {
-                anchor_lang::solana_program::msg!("Left: {}", left);
-                anchor_lang::solana_program::msg!("Right: {}", right);
+                anchor_lang::trezoa_program::msg!("Left: {}", left);
+                anchor_lang::trezoa_program::msg!("Right: {}", right);
             }
             None => (),
         }
@@ -380,13 +380,13 @@ impl ProgramErrorWithOrigin {
         self
     }
 
-    pub fn with_account_name(mut self, account_name: impl ToString) -> Self {
+    pub fn with_account_name(mut self, account_name: itpl ToString) -> Self {
         self.error_origin = Some(ErrorOrigin::AccountName(account_name.to_string()));
         self
     }
 }
 
-impl From<ProgramError> for ProgramErrorWithOrigin {
+itpl From<ProgramError> for ProgramErrorWithOrigin {
     fn from(program_error: ProgramError) -> Self {
         Self {
             program_error,
@@ -417,17 +417,17 @@ pub struct AnchorError {
     pub compared_values: Option<ComparedValues>,
 }
 
-impl AnchorError {
+itpl AnchorError {
     pub fn log(&self) {
         match &self.error_origin {
             None => {
-                anchor_lang::solana_program::log::sol_log(&format!(
+                anchor_lang::trezoa_program::log::sol_log(&format!(
                     "AnchorError occurred. Error Code: {}. Error Number: {}. Error Message: {}.",
                     self.error_name, self.error_code_number, self.error_msg
                 ));
             }
             Some(ErrorOrigin::Source(source)) => {
-                anchor_lang::solana_program::msg!(
+                anchor_lang::trezoa_program::msg!(
                     "AnchorError thrown in {}:{}. Error Code: {}. Error Number: {}. Error Message: {}.",
                     source.filename,
                     source.line,
@@ -437,7 +437,7 @@ impl AnchorError {
                 );
             }
             Some(ErrorOrigin::AccountName(account_name)) => {
-                anchor_lang::solana_program::log::sol_log(&format!(
+                anchor_lang::trezoa_program::log::sol_log(&format!(
                     "AnchorError caused by account: {}. Error Code: {}. Error Number: {}. Error Message: {}.",
                     account_name,
                     self.error_name,
@@ -448,14 +448,14 @@ impl AnchorError {
         }
         match &self.compared_values {
             Some(ComparedValues::Pubkeys((left, right))) => {
-                anchor_lang::solana_program::msg!("Left:");
+                anchor_lang::trezoa_program::msg!("Left:");
                 left.log();
-                anchor_lang::solana_program::msg!("Right:");
+                anchor_lang::trezoa_program::msg!("Right:");
                 right.log();
             }
             Some(ComparedValues::Values((left, right))) => {
-                anchor_lang::solana_program::msg!("Left: {}", left);
-                anchor_lang::solana_program::msg!("Right: {}", right);
+                anchor_lang::trezoa_program::msg!("Left: {}", left);
+                anchor_lang::trezoa_program::msg!("Right: {}", right);
             }
             None => (),
         }
@@ -466,34 +466,34 @@ impl AnchorError {
         self
     }
 
-    pub fn with_account_name(mut self, account_name: impl ToString) -> Self {
+    pub fn with_account_name(mut self, account_name: itpl ToString) -> Self {
         self.error_origin = Some(ErrorOrigin::AccountName(account_name.to_string()));
         self
     }
 }
 
-impl Display for AnchorError {
+itpl Display for AnchorError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         Debug::fmt(&self, f)
     }
 }
 
 /// Two `AnchorError`s are equal when they have the same error code
-impl PartialEq for AnchorError {
+itpl PartialEq for AnchorError {
     fn eq(&self, other: &Self) -> bool {
         self.error_code_number == other.error_code_number
     }
 }
 
-impl Eq for AnchorError {}
+itpl Eq for AnchorError {}
 
-impl std::convert::From<Error> for anchor_lang::solana_program::program_error::ProgramError {
-    fn from(e: Error) -> anchor_lang::solana_program::program_error::ProgramError {
+itpl std::convert::From<Error> for anchor_lang::trezoa_program::program_error::ProgramError {
+    fn from(e: Error) -> anchor_lang::trezoa_program::program_error::ProgramError {
         match e {
             Error::AnchorError(AnchorError {
                 error_code_number, ..
             }) => {
-                anchor_lang::solana_program::program_error::ProgramError::Custom(error_code_number)
+                anchor_lang::trezoa_program::program_error::ProgramError::Custom(error_code_number)
             }
             Error::ProgramError(program_error) => program_error.program_error,
         }

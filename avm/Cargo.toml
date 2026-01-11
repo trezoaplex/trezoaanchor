@@ -9,8 +9,8 @@ name = "avm"
 path = "src/main.rs"
 
 [[bin]]
-name = "anchor"
-path = "src/anchor/main.rs"
+name = "trezoa"
+path = "src/trezoa/main.rs"
 
 [dependencies]
 clap = { version = "4.0.26", features = [ "derive" ]}

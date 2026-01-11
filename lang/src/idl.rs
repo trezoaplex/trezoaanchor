@@ -15,18 +15,18 @@
 //! the account's IDL data buffer.
 //!
 //! Note that IDL account instructions are automatically inserted into all
-//! Anchor programs. To remove them, one can use the `no-idl` feature.
+//! Trezoa programs. To remove them, one can use the `no-idl` feature.
 
 #[allow(deprecated)]
 use crate::accounts::program_account::ProgramAccount;
 use crate::prelude::*;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::pubkey::Pubkey;
 
 // The first 8 bytes of an instruction to create or modify the IDL account. This
 // instruction is defined outside the main program's instruction enum, so that
 // the enum variant tags can align with function source order.
 //
-// Sha256(anchor:idl)[..8];
+// Sha256(trezoa:idl)[..8];
 pub const IDL_IX_TAG: u64 = 0x0a69e9a778bcf440;
 
 // The Pubkey that is stored as the 'authority' on the IdlAccount when the authority
@@ -99,13 +99,13 @@ pub struct IdlAccount {
     pub data: Vec<u8>,
 }
 
-impl IdlAccount {
+itpl IdlAccount {
     pub fn address(program_id: &Pubkey) -> Pubkey {
         let program_signer = Pubkey::find_program_address(&[], program_id).0;
         Pubkey::create_with_seed(&program_signer, IdlAccount::seed(), program_id)
             .expect("Seed is always valid")
     }
     pub fn seed() -> &'static str {
-        "anchor:idl"
+        "trezoa:idl"
     }
 }

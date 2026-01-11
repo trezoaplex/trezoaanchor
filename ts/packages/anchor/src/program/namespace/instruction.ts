@@ -2,7 +2,7 @@ import {
   AccountMeta,
   PublicKey,
   TransactionInstruction,
-} from "@solana/web3.js";
+} from "@trezoa/web3.js";
 import {
   Idl,
   IdlAccount,
@@ -143,7 +143,7 @@ export default class InstructionNamespaceFactory {
  * 2. `ctx`  - [[Context]] non-argument parameters to pass to the method.
  *    Always the last parameter in the method call.
  *
- * ## Example
+ * ## Exatple
  *
  * To create an instruction for the `increment` method above,
  *

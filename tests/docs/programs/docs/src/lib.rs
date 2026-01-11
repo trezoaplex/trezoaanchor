@@ -1,4 +1,4 @@
-//! This example enforces the missing documentation lint.
+//! This exatple enforces the missing documentation lint.
 #![deny(missing_docs)]
 
 use anchor_lang::prelude::*;

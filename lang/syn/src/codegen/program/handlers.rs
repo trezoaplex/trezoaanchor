@@ -3,7 +3,7 @@ use crate::{Program, State};
 use heck::CamelCase;
 use quote::{quote, ToTokens};
 
-// Generate non-inlined wrappers for each instruction handler, since Solana's
+// Generate non-inlined wrappers for each instruction handler, since Trezoa's
 // BPF max stack size can't handle reasonable sized dispatch trees without doing
 // so.
 pub fn generate(program: &Program) -> proc_macro2::TokenStream {
@@ -11,7 +11,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
     let non_inlined_idl: proc_macro2::TokenStream = {
         quote! {
             // Entry for all IDL related instructions. Use the "no-idl" feature
-            // to eliminate this code, for example, if one wants to make the
+            // to eliminate this code, for exatple, if one wants to make the
             // IDL no longer mutable or if one doesn't want to store the IDL
             // on chain.
             #[inline(never)]
@@ -99,7 +99,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                 let rent = Rent::get()?;
                 let lamports = rent.minimum_balance(space);
                 let seeds = &[&[nonce][..]];
-                let ix = anchor_lang::solana_program::system_instruction::create_account_with_seed(
+                let ix = anchor_lang::trezoa_program::system_instruction::create_account_with_seed(
                     from,
                     &to,
                     &base,
@@ -108,7 +108,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                     space as u64,
                     owner,
                 );
-                anchor_lang::solana_program::program::invoke_signed(
+                anchor_lang::trezoa_program::program::invoke_signed(
                     &ix,
                     &[
                         accounts.from.clone(),
@@ -230,7 +230,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                             let mut ctor_user_def_accounts =
                             #anchor_ident::try_accounts(program_id, &mut remaining_accounts, ix_data, &mut __bumps, &mut __reallocs)?;
 
-                            // Create the solana account for the ctor data.
+                            // Create the trezoa account for the ctor data.
                             let from = ctor_accounts.from.key;
                             let (base, nonce) = Pubkey::find_program_address(&[], ctor_accounts.program.key);
                             let seed = anchor_lang::__private::PROGRAM_STATE_SEED;
@@ -240,7 +240,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                             let rent = Rent::get()?;
                             let lamports = rent.minimum_balance(std::convert::TryInto::try_into(space).unwrap());
                             let seeds = &[&[nonce][..]];
-                            let ix = anchor_lang::solana_program::system_instruction::create_account_with_seed(
+                            let ix = anchor_lang::trezoa_program::system_instruction::create_account_with_seed(
                                 from,
                                 &to,
                                 &base,
@@ -249,7 +249,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                                 space as u64,
                                 owner,
                             );
-                            anchor_lang::solana_program::program::invoke_signed(
+                            anchor_lang::trezoa_program::program::invoke_signed(
                                 &ix,
                                 &[
                                     ctor_accounts.from.clone(),
@@ -321,7 +321,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                                 #(#ctor_untyped_args),*
                             )?;
 
-                            // Create the solana account for the ctor data.
+                            // Create the trezoa account for the ctor data.
                             let from = ctor_accounts.from.key;
                             let (base, nonce) = Pubkey::find_program_address(&[], ctor_accounts.program.key);
                             let seed = anchor_lang::accounts::state::ProgramState::<#name>::seed();
@@ -331,7 +331,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                             let rent = Rent::get()?;
                             let lamports = rent.minimum_balance(std::convert::TryInto::try_into(space).unwrap());
                             let seeds = &[&[nonce][..]];
-                            let ix = anchor_lang::solana_program::system_instruction::create_account_with_seed(
+                            let ix = anchor_lang::trezoa_program::system_instruction::create_account_with_seed(
                                 from,
                                 &to,
                                 &base,
@@ -340,7 +340,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                                 space,
                                 owner,
                             );
-                            anchor_lang::solana_program::program::invoke_signed(
+                            anchor_lang::trezoa_program::program::invoke_signed(
                                 &ix,
                                 &[
                                     ctor_accounts.from.clone(),
@@ -370,9 +370,9 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
     let non_inlined_state_handlers: Vec<proc_macro2::TokenStream> = match &program.state {
         None => vec![],
         Some(state) => state
-            .impl_block_and_methods
+            .itpl_block_and_methods
             .as_ref()
-            .map(|(_impl_block, methods)| {
+            .map(|(_itpl_block, methods)| {
                 methods
                     .iter()
                     .map(|ix| {
@@ -542,9 +542,9 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                             .methods
                             .iter()
                             .map(|ix| {
-                                // Easy to implement. Just need to write a test.
+                                // Easy to itplement. Just need to write a test.
                                 // Feel free to open a PR.
-                                assert!(!state.is_zero_copy, "Trait implementations not yet implemented for zero copy state structs. Please file an issue.");
+                                assert!(!state.is_zero_copy, "Trait itplementations not yet itplemented for zero copy state structs. Please file an issue.");
 
                                 let ix_arg_names: Vec<&syn::Ident> =
                                     ix.args.iter().map(|arg| &arg.name).collect();
@@ -715,14 +715,14 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
             let ix_arg_names: Vec<&syn::Ident> = ix.args.iter().map(|arg| &arg.name).collect();
             let ix_name = generate_ix_variant_name(ix.raw_method.sig.ident.to_string());
             let ix_method_name = &ix.raw_method.sig.ident;
-            let anchor = &ix.anchor_ident;
+            let trezoa = &ix.anchor_ident;
             let variant_arm = generate_ix_variant(ix.raw_method.sig.ident.to_string(), &ix.args);
             let ix_name_log = format!("Instruction: {}", ix_name);
             let ret_type = &ix.returns.ty.to_token_stream();
             let maybe_set_return_data = match ret_type.to_string().as_str() {
                 "()" => quote! {},
                 _ => quote! {
-                    anchor_lang::solana_program::program::set_return_data(&result.try_to_vec().unwrap());
+                    anchor_lang::trezoa_program::program::set_return_data(&result.try_to_vec().unwrap());
                 },
             };
             quote! {
@@ -747,7 +747,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
 
                     // Deserialize accounts.
                     let mut remaining_accounts: &[AccountInfo] = accounts;
-                    let mut accounts = #anchor::try_accounts(
+                    let mut accounts = #trezoa::try_accounts(
                         program_id,
                         &mut remaining_accounts,
                         ix_data,
@@ -766,7 +766,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                         #(#ix_arg_names),*
                     )?;
 
-                    // Maybe set Solana return data.
+                    // Maybe set Trezoa return data.
                     #maybe_set_return_data
 
                     // Exit routine.
@@ -782,7 +782,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
         /// wrapper.
         mod __private {
             use super::*;
-            /// __idl mod defines handlers for injected Anchor IDL instructions.
+            /// __idl mod defines handlers for injected Trezoa IDL instructions.
             pub mod __idl {
                 use super::*;
 
@@ -798,7 +798,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
             }
 
             /// __interface mod defines wrapped handlers for `#[interface]` trait
-            /// implementations.
+            /// itplementations.
             pub mod __interface {
                 use super::*;
 

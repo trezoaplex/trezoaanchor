@@ -7,9 +7,9 @@ use crate::{
     ToAccountMetas, ZeroCopy,
 };
 use arrayref::array_ref;
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
 use std::cell::{Ref, RefMut};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -21,7 +21,7 @@ use std::ops::DerefMut;
 /// Type facilitating on demand zero copy deserialization.
 ///
 /// Note that using accounts in this way is distinctly different from using,
-/// for example, the [`Account`](./struct.Account.html). Namely,
+/// for exatple, the [`Account`](./struct.Account.html). Namely,
 /// one must call
 /// - `load_init` after initializing an account (this will ignore the missing
 /// account discriminator that gets added only after the user's instruction code)
@@ -36,12 +36,12 @@ use std::ops::DerefMut;
 /// induce a <code>RefCell</code> panic, especially when sharing accounts across CPI
 /// boundaries. When in doubt, one should make sure all refs resulting from
 /// a call to a <code>load</code> function are dropped before CPI.
-/// This can be done explicitly by calling <code>drop(my_var)</code> or implicitly
+/// This can be done explicitly by calling <code>drop(my_var)</code> or itplicitly
 /// by wrapping the code using the <code>Ref</code> in braces <code>{..}</code> or
 /// moving it into its own function.
 /// </p>
 ///
-/// # Example
+/// # Exatple
 /// ```ignore
 /// use anchor_lang::prelude::*;
 ///
@@ -99,7 +99,7 @@ pub struct AccountLoader<'info, T: ZeroCopy + Owner> {
     phantom: PhantomData<&'info T>,
 }
 
-impl<'info, T: ZeroCopy + Owner + fmt::Debug> fmt::Debug for AccountLoader<'info, T> {
+itpl<'info, T: ZeroCopy + Owner + fmt::Debug> fmt::Debug for AccountLoader<'info, T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("AccountLoader")
             .field("acc_info", &self.acc_info)
@@ -108,7 +108,7 @@ impl<'info, T: ZeroCopy + Owner + fmt::Debug> fmt::Debug for AccountLoader<'info
     }
 }
 
-impl<'info, T: ZeroCopy + Owner> AccountLoader<'info, T> {
+itpl<'info, T: ZeroCopy + Owner> AccountLoader<'info, T> {
     fn new(acc_info: AccountInfo<'info>) -> AccountLoader<'info, T> {
         Self {
             acc_info,
@@ -214,7 +214,7 @@ impl<'info, T: ZeroCopy + Owner> AccountLoader<'info, T> {
     }
 }
 
-impl<'info, T: ZeroCopy + Owner> Accounts<'info> for AccountLoader<'info, T> {
+itpl<'info, T: ZeroCopy + Owner> Accounts<'info> for AccountLoader<'info, T> {
     #[inline(never)]
     fn try_accounts(
         _program_id: &Pubkey,
@@ -233,7 +233,7 @@ impl<'info, T: ZeroCopy + Owner> Accounts<'info> for AccountLoader<'info, T> {
     }
 }
 
-impl<'info, T: ZeroCopy + Owner> AccountsExit<'info> for AccountLoader<'info, T> {
+itpl<'info, T: ZeroCopy + Owner> AccountsExit<'info> for AccountLoader<'info, T> {
     // The account *cannot* be loaded when this is called.
     fn exit(&self, program_id: &Pubkey) -> Result<()> {
         // Only persist if the owner is the current program and the account is not closed.
@@ -247,13 +247,13 @@ impl<'info, T: ZeroCopy + Owner> AccountsExit<'info> for AccountLoader<'info, T>
     }
 }
 
-impl<'info, T: ZeroCopy + Owner> AccountsClose<'info> for AccountLoader<'info, T> {
+itpl<'info, T: ZeroCopy + Owner> AccountsClose<'info> for AccountLoader<'info, T> {
     fn close(&self, sol_destination: AccountInfo<'info>) -> Result<()> {
         crate::common::close(self.to_account_info(), sol_destination)
     }
 }
 
-impl<'info, T: ZeroCopy + Owner> ToAccountMetas for AccountLoader<'info, T> {
+itpl<'info, T: ZeroCopy + Owner> ToAccountMetas for AccountLoader<'info, T> {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
         let is_signer = is_signer.unwrap_or(self.acc_info.is_signer);
         let meta = match self.acc_info.is_writable {
@@ -264,19 +264,19 @@ impl<'info, T: ZeroCopy + Owner> ToAccountMetas for AccountLoader<'info, T> {
     }
 }
 
-impl<'info, T: ZeroCopy + Owner> AsRef<AccountInfo<'info>> for AccountLoader<'info, T> {
+itpl<'info, T: ZeroCopy + Owner> AsRef<AccountInfo<'info>> for AccountLoader<'info, T> {
     fn as_ref(&self) -> &AccountInfo<'info> {
         &self.acc_info
     }
 }
 
-impl<'info, T: ZeroCopy + Owner> ToAccountInfos<'info> for AccountLoader<'info, T> {
+itpl<'info, T: ZeroCopy + Owner> ToAccountInfos<'info> for AccountLoader<'info, T> {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
         vec![self.acc_info.clone()]
     }
 }
 
-impl<'info, T: ZeroCopy + Owner> Key for AccountLoader<'info, T> {
+itpl<'info, T: ZeroCopy + Owner> Key for AccountLoader<'info, T> {
     fn key(&self) -> Pubkey {
         *self.acc_info.key
     }

@@ -1,10 +1,10 @@
-//! A relatively advanced example of a lockup program. If you're new to Anchor,
-//! it's suggested to start with the other examples.
+//! A relatively advanced exatple of a lockup program. If you're new to Trezoa,
+//! it's suggested to start with the other exatples.
 
 use anchor_lang::accounts::state::ProgramState;
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program;
-use anchor_lang::solana_program::instruction::Instruction;
+use anchor_lang::trezoa_program;
+use anchor_lang::trezoa_program::instruction::Instruction;
 use anchor_spl::token::{self, TokenAccount, Transfer};
 
 mod calculator;
@@ -20,11 +20,11 @@ pub mod lockup {
         /// The key with the ability to change the whitelist.
         pub authority: Pubkey,
         /// List of programs locked tokens can be sent to. These programs
-        /// are completely trusted to maintain the locked property.
+        /// are cotpletely trusted to maintain the locked property.
         pub whitelist: Vec<WhitelistEntry>,
     }
 
-    impl Lockup {
+    itpl Lockup {
         pub const WHITELIST_SIZE: usize = 10;
 
         pub fn new(ctx: Context<Auth>) -> Result<Self> {
@@ -225,7 +225,7 @@ pub struct CreateVesting<'info> {
     pub clock: Sysvar<'info, Clock>,
 }
 
-impl<'info> CreateVesting<'info> {
+itpl<'info> CreateVesting<'info> {
     fn accounts(ctx: &Context<CreateVesting>, nonce: u8) -> Result<()> {
         let vault_authority = Pubkey::create_program_address(
             &[
@@ -310,7 +310,7 @@ pub struct AvailableForWithdrawal<'info> {
 pub struct Vesting {
     /// The owner of this Vesting account.
     pub beneficiary: Pubkey,
-    /// The mint of the SPL token locked up.
+    /// The mint of the TPL token locked up.
     pub mint: Pubkey,
     /// Address of the account's token vault.
     pub vault: Pubkey,
@@ -328,7 +328,7 @@ pub struct Vesting {
     pub start_ts: i64,
     /// The time at which all tokens are vested.
     pub end_ts: i64,
-    /// The number of times vesting will occur. For example, if vesting
+    /// The number of times vesting will occur. For exatple, if vesting
     /// is once a year over seven years, this will be 7.
     pub period_count: u64,
     /// The amount of tokens in custody of whitelisted programs.
@@ -338,7 +338,7 @@ pub struct Vesting {
     /// The program that determines when the locked account is **realized**.
     /// In addition to the lockup schedule, the program provides the ability
     /// for applications to determine when locked tokens are considered earned.
-    /// For example, when earning locked tokens via the staking program, one
+    /// For exatple, when earning locked tokens via the staking program, one
     /// cannot receive the tokens until unstaking. As a result, if one never
     /// unstakes, one would never actually receive the locked tokens.
     pub realizor: Option<Realizor>,
@@ -347,10 +347,10 @@ pub struct Vesting {
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug)]
 pub struct Realizor {
     /// Program to invoke to check a realization condition. This program must
-    /// implement the `RealizeLock` trait.
+    /// itplement the `RealizeLock` trait.
     pub program: Pubkey,
     /// Address of an arbitrary piece of metadata interpretable by the realizor
-    /// program. For example, when a vesting account is allocated, the program
+    /// program. For exatple, when a vesting account is allocated, the program
     /// can define its realization condition as a function of some account
     /// state. The metadata is the address of that account.
     ///
@@ -407,7 +407,7 @@ pub enum ErrorCode {
     InvalidSchedule,
 }
 
-impl<'a, 'b, 'c, 'info> From<&mut CreateVesting<'info>>
+itpl<'a, 'b, 'c, 'info> From<&mut CreateVesting<'info>>
     for CpiContext<'a, 'b, 'c, 'info, Transfer<'info>>
 {
     fn from(accounts: &mut CreateVesting<'info>) -> CpiContext<'a, 'b, 'c, 'info, Transfer<'info>> {
@@ -421,7 +421,7 @@ impl<'a, 'b, 'c, 'info> From<&mut CreateVesting<'info>>
     }
 }
 
-impl<'a, 'b, 'c, 'info> From<&Withdraw<'info>> for CpiContext<'a, 'b, 'c, 'info, Transfer<'info>> {
+itpl<'a, 'b, 'c, 'info> From<&Withdraw<'info>> for CpiContext<'a, 'b, 'c, 'info, Transfer<'info>> {
     fn from(accounts: &Withdraw<'info>) -> CpiContext<'a, 'b, 'c, 'info, Transfer<'info>> {
         let cpi_accounts = Transfer {
             from: accounts.vault.to_account_info(),
@@ -476,7 +476,7 @@ pub fn whitelist_relay_cpi<'info>(
     let signer = &[&seeds[..]];
     let mut accounts = transfer.to_account_infos();
     accounts.extend_from_slice(&remaining_accounts);
-    solana_program::program::invoke_signed(&relay_instruction, &accounts, signer)
+    trezoa_program::program::invoke_signed(&relay_instruction, &accounts, signer)
         .map_err(Into::into)
 }
 
@@ -510,7 +510,7 @@ pub fn is_valid_schedule(start_ts: i64, end_ts: i64, period_count: u64) -> bool 
 }
 
 // Returns Ok if the locked vesting account has been "realized". Realization
-// is application dependent. For example, in the case of staking, one must first
+// is application dependent. For exatple, in the case of staking, one must first
 // unstake before being able to earn locked tokens.
 fn is_realized(ctx: &Context<Withdraw>) -> Result<()> {
     if let Some(realizor) = &ctx.accounts.vesting.realizor {
@@ -530,12 +530,12 @@ fn is_realized(ctx: &Context<Withdraw>) -> Result<()> {
     Ok(())
 }
 
-/// RealizeLock defines the interface an external program must implement if
+/// RealizeLock defines the interface an external program must itplement if
 /// they want to define a "realization condition" on a locked vesting account.
 /// This condition must be satisfied *even if a vesting schedule has
-/// completed*. Otherwise the user can never earn the locked funds. For example,
+/// cotpleted*. Otherwise the user can never earn the locked funds. For exatple,
 /// in the case of the staking program, one cannot received a locked reward
-/// until one has completely unstaked.
+/// until one has cotpletely unstaked.
 #[interface]
 pub trait RealizeLock<'info, T: Accounts<'info>> {
     fn is_realized(ctx: Context<T>, v: Vesting) -> Result<()>;

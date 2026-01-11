@@ -1,7 +1,7 @@
 [package]
 name = "caller"
 version = "0.1.0"
-description = "Created with Anchor"
+description = "Created with Trezoa"
 edition = "2018"
 
 [lib]
@@ -16,5 +16,5 @@ cpi = ["no-entrypoint"]
 default = []
 
 [dependencies]
-anchor-lang = { path = "../../../../lang", features = ["init-if-needed"] }
+trezoa-lang = { path = "../../../../lang", features = ["init-if-needed"] }
 callee = { path = "../callee", features = ["cpi"] }

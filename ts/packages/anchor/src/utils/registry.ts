@@ -1,10 +1,10 @@
 import BN from "bn.js";
 import fetch from "cross-fetch";
 import * as borsh from "@coral-xyz/borsh";
-import { Connection, PublicKey } from "@solana/web3.js";
+import { Connection, PublicKey } from "@trezoa/web3.js";
 
 /**
- * Returns a verified build from the anchor registry. null if no such
+ * Returns a verified build from the trezoa registry. null if no such
  * verified build exists, e.g., if the program has been upgraded since the
  * last verified build.
  */

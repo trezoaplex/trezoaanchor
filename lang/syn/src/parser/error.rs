@@ -79,7 +79,7 @@ pub struct ErrorInput {
     pub error_code: Expr,
 }
 
-impl Parse for ErrorInput {
+itpl Parse for ErrorInput {
     fn parse(stream: syn::parse::ParseStream) -> ParseResult<Self> {
         let error_code = stream.call(Expr::parse)?;
         Ok(Self { error_code })

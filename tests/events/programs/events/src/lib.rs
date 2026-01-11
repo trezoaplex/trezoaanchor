@@ -1,4 +1,4 @@
-//! This example demonstrates how to emit an event, which can be
+//! This exatple demonstrates how to emit an event, which can be
 //! subscribed to by a client.
 
 use anchor_lang::prelude::*;

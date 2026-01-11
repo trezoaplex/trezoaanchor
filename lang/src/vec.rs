@@ -1,10 +1,10 @@
 use crate::{Accounts, Result, ToAccountInfos, ToAccountMetas};
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
 use std::collections::{BTreeMap, BTreeSet};
 
-impl<'info, T: ToAccountInfos<'info>> ToAccountInfos<'info> for Vec<T> {
+itpl<'info, T: ToAccountInfos<'info>> ToAccountInfos<'info> for Vec<T> {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
         self.iter()
             .flat_map(|item| item.to_account_infos())
@@ -12,7 +12,7 @@ impl<'info, T: ToAccountInfos<'info>> ToAccountInfos<'info> for Vec<T> {
     }
 }
 
-impl<T: ToAccountMetas> ToAccountMetas for Vec<T> {
+itpl<T: ToAccountMetas> ToAccountMetas for Vec<T> {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
         self.iter()
             .flat_map(|item| (*item).to_account_metas(is_signer))
@@ -20,7 +20,7 @@ impl<T: ToAccountMetas> ToAccountMetas for Vec<T> {
     }
 }
 
-impl<'info, T: Accounts<'info>> Accounts<'info> for Vec<T> {
+itpl<'info, T: Accounts<'info>> Accounts<'info> for Vec<T> {
     fn try_accounts(
         program_id: &Pubkey,
         accounts: &mut &[AccountInfo<'info>],
@@ -37,8 +37,8 @@ impl<'info, T: Accounts<'info>> Accounts<'info> for Vec<T> {
 
 #[cfg(test)]
 mod tests {
-    use solana_program::clock::Epoch;
-    use solana_program::pubkey::Pubkey;
+    use trezoa_program::clock::Epoch;
+    use trezoa_program::pubkey::Pubkey;
 
     use super::*;
 

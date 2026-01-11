@@ -18,19 +18,19 @@ use reqwest::blocking::Client;
 use semver::{Version, VersionReq};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value as JsonValue};
-use solana_client::rpc_client::RpcClient;
-use solana_client::rpc_config::RpcSendTransactionConfig;
-use solana_program::instruction::{AccountMeta, Instruction};
-use solana_sdk::account_utils::StateMut;
-use solana_sdk::bpf_loader;
-use solana_sdk::bpf_loader_deprecated;
-use solana_sdk::bpf_loader_upgradeable::{self, UpgradeableLoaderState};
-use solana_sdk::commitment_config::CommitmentConfig;
-use solana_sdk::pubkey::Pubkey;
-use solana_sdk::signature::Keypair;
-use solana_sdk::signature::Signer;
-use solana_sdk::sysvar;
-use solana_sdk::transaction::Transaction;
+use trezoa_client::rpc_client::RpcClient;
+use trezoa_client::rpc_config::RpcSendTransactionConfig;
+use trezoa_program::instruction::{AccountMeta, Instruction};
+use trezoa_sdk::account_utils::StateMut;
+use trezoa_sdk::bpf_loader;
+use trezoa_sdk::bpf_loader_deprecated;
+use trezoa_sdk::bpf_loader_upgradeable::{self, UpgradeableLoaderState};
+use trezoa_sdk::commitment_config::CommitmentConfig;
+use trezoa_sdk::pubkey::Pubkey;
+use trezoa_sdk::signature::Keypair;
+use trezoa_sdk::signature::Signer;
+use trezoa_sdk::sysvar;
+use trezoa_sdk::transaction::Transaction;
 use std::collections::BTreeMap;
 use std::collections::HashMap;
 use std::collections::HashSet;
@@ -45,7 +45,7 @@ use tar::Archive;
 
 pub mod config;
 mod path;
-pub mod template;
+pub mod tetplate;
 
 // Version of the docker image.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -90,10 +90,10 @@ pub enum Command {
         verifiable: bool,
         #[clap(short, long)]
         program_name: Option<String>,
-        /// Version of the Solana toolchain to use. For --verifiable builds
+        /// Version of the Trezoa toolchain to use. For --verifiable builds
         /// only.
         #[clap(short, long)]
-        solana_version: Option<String>,
+        trezoa_version: Option<String>,
         /// Docker image to use. For --verifiable builds only.
         #[clap(short, long)]
         docker_image: Option<String>,
@@ -130,10 +130,10 @@ pub enum Command {
         program_id: Pubkey,
         #[clap(short, long)]
         program_name: Option<String>,
-        /// Version of the Solana toolchain to use. For --verifiable builds
+        /// Version of the Trezoa toolchain to use. For --verifiable builds
         /// only.
         #[clap(short, long)]
-        solana_version: Option<String>,
+        trezoa_version: Option<String>,
         /// Docker image to use. For --verifiable builds only.
         #[clap(short, long)]
         docker_image: Option<String>,
@@ -217,10 +217,10 @@ pub enum Command {
         #[clap(subcommand)]
         subcmd: ClusterCommand,
     },
-    /// Starts a node shell with an Anchor client setup according to the local
+    /// Starts a node shell with an Trezoa client setup according to the local
     /// config.
     Shell,
-    /// Runs the script defined by the current workspace's Anchor.toml.
+    /// Runs the script defined by the current workspace's Trezoa.toml.
     Run {
         /// The name of the script to run.
         script: String,
@@ -233,7 +233,7 @@ pub enum Command {
         /// API access token.
         token: String,
     },
-    /// Publishes a verified build to the Anchor registry.
+    /// Publishes a verified build to the Trezoa registry.
     Publish {
         /// The name of the program to publish.
         program: String,
@@ -383,7 +383,7 @@ pub fn entry(opts: Opts) -> Result<()> {
             idl_ts,
             verifiable,
             program_name,
-            solana_version,
+            trezoa_version,
             docker_image,
             bootstrap,
             cargo_args,
@@ -396,7 +396,7 @@ pub fn entry(opts: Opts) -> Result<()> {
             verifiable,
             skip_lint,
             program_name,
-            solana_version,
+            trezoa_version,
             docker_image,
             bootstrap,
             None,
@@ -407,7 +407,7 @@ pub fn entry(opts: Opts) -> Result<()> {
         Command::Verify {
             program_id,
             program_name,
-            solana_version,
+            trezoa_version,
             docker_image,
             bootstrap,
             cargo_args,
@@ -415,7 +415,7 @@ pub fn entry(opts: Opts) -> Result<()> {
             &opts.cfg_override,
             program_id,
             program_name,
-            solana_version,
+            trezoa_version,
             docker_image,
             bootstrap,
             cargo_args,
@@ -512,12 +512,12 @@ fn init(
     // Additional keywords that have not been added to the `syn` crate as reserved words
     // https://github.com/dtolnay/syn/pull/1098
     let extra_keywords = ["async", "await", "try"];
-    // Anchor converts to snake case before writing the program name
+    // Trezoa converts to snake case before writing the program name
     if syn::parse_str::<syn::Ident>(&rust_name).is_err()
         || extra_keywords.contains(&rust_name.as_str())
     {
         return Err(anyhow!(
-            "Anchor workspace name must be a valid Rust identifier. It may not be a Rust reserved word, start with a digit, or include certain disallowed characters. See https://doc.rust-lang.org/reference/identifiers.html for more detail.",
+            "Trezoa workspace name must be a valid Rust identifier. It may not be a Rust reserved word, start with a digit, or include certain disallowed characters. See https://doc.rust-lang.org/reference/identifiers.html for more detail.",
         ));
     }
 
@@ -552,23 +552,23 @@ fn init(
     localnet.insert(
         rust_name,
         ProgramDeployment {
-            address: template::default_program_id(),
+            address: tetplate::default_program_id(),
             path: None,
             idl: None,
         },
     );
     cfg.programs.insert(Cluster::Localnet, localnet);
     let toml = cfg.to_string();
-    fs::write("Anchor.toml", toml)?;
+    fs::write("Trezoa.toml", toml)?;
 
     // Build virtual manifest.
-    fs::write("Cargo.toml", template::virtual_manifest())?;
+    fs::write("Cargo.toml", tetplate::virtual_manifest())?;
 
     // Initialize .gitignore file
-    fs::write(".gitignore", template::git_ignore())?;
+    fs::write(".gitignore", tetplate::git_ignore())?;
 
     // Initialize .prettierignore file
-    fs::write(".prettierignore", template::prettier_ignore())?;
+    fs::write(".prettierignore", tetplate::prettier_ignore())?;
 
     // Build the program.
     fs::create_dir("programs")?;
@@ -583,31 +583,31 @@ fn init(
     if javascript {
         // Build javascript config
         let mut package_json = File::create("package.json")?;
-        package_json.write_all(template::package_json(jest).as_bytes())?;
+        package_json.write_all(tetplate::package_json(jest).as_bytes())?;
 
         if jest {
             let mut test = File::create(&format!("tests/{}.test.js", &project_name))?;
-            test.write_all(template::jest(&project_name).as_bytes())?;
+            test.write_all(tetplate::jest(&project_name).as_bytes())?;
         } else {
             let mut test = File::create(&format!("tests/{}.js", &project_name))?;
-            test.write_all(template::mocha(&project_name).as_bytes())?;
+            test.write_all(tetplate::mocha(&project_name).as_bytes())?;
         }
 
         let mut deploy = File::create("migrations/deploy.js")?;
-        deploy.write_all(template::deploy_script().as_bytes())?;
+        deploy.write_all(tetplate::deploy_script().as_bytes())?;
     } else {
         // Build typescript config
         let mut ts_config = File::create("tsconfig.json")?;
-        ts_config.write_all(template::ts_config(jest).as_bytes())?;
+        ts_config.write_all(tetplate::ts_config(jest).as_bytes())?;
 
         let mut ts_package_json = File::create("package.json")?;
-        ts_package_json.write_all(template::ts_package_json(jest).as_bytes())?;
+        ts_package_json.write_all(tetplate::ts_package_json(jest).as_bytes())?;
 
         let mut deploy = File::create("migrations/deploy.ts")?;
-        deploy.write_all(template::ts_deploy_script().as_bytes())?;
+        deploy.write_all(tetplate::ts_deploy_script().as_bytes())?;
 
         let mut mocha = File::create(&format!("tests/{}.ts", &project_name))?;
-        mocha.write_all(template::ts_mocha(&project_name).as_bytes())?;
+        mocha.write_all(tetplate::ts_mocha(&project_name).as_bytes())?;
     }
 
     let yarn_result = install_node_modules("yarn")?;
@@ -673,11 +673,11 @@ fn new_program(name: &str) -> Result<()> {
     fs::create_dir(&format!("programs/{}", name))?;
     fs::create_dir(&format!("programs/{}/src/", name))?;
     let mut cargo_toml = File::create(&format!("programs/{}/Cargo.toml", name))?;
-    cargo_toml.write_all(template::cargo_toml(name).as_bytes())?;
+    cargo_toml.write_all(tetplate::cargo_toml(name).as_bytes())?;
     let mut xargo_toml = File::create(&format!("programs/{}/Xargo.toml", name))?;
-    xargo_toml.write_all(template::xargo_toml().as_bytes())?;
+    xargo_toml.write_all(tetplate::xargo_toml().as_bytes())?;
     let mut lib_rs = File::create(&format!("programs/{}/src/lib.rs", name))?;
-    lib_rs.write_all(template::lib_rs(name).as_bytes())?;
+    lib_rs.write_all(tetplate::lib_rs(name).as_bytes())?;
     Ok(())
 }
 
@@ -692,10 +692,10 @@ pub fn expand(
     }
 
     let workspace_cfg = Config::discover(cfg_override)?.expect("Not in workspace.");
-    let cfg_parent = workspace_cfg.path().parent().expect("Invalid Anchor.toml");
+    let cfg_parent = workspace_cfg.path().parent().expect("Invalid Trezoa.toml");
     let cargo = Manifest::discover()?;
 
-    let expansions_path = cfg_parent.join(".anchor/expanded-macros");
+    let expansions_path = cfg_parent.join(".trezoa/expanded-macros");
     fs::create_dir_all(&expansions_path)?;
 
     match cargo {
@@ -759,7 +759,7 @@ fn expand_program(
         .output()
         .map_err(|e| anyhow::format_err!("{}", e.to_string()))?;
     if !exit.status.success() {
-        eprintln!("'anchor expand' failed. Perhaps you have not installed 'cargo-expand'? https://github.com/dtolnay/cargo-expand#installation");
+        eprintln!("'trezoa expand' failed. Perhaps you have not installed 'cargo-expand'? https://github.com/dtolnay/cargo-expand#installation");
         std::process::exit(exit.status.code().unwrap_or(1));
     }
 
@@ -785,7 +785,7 @@ pub fn build(
     verifiable: bool,
     skip_lint: bool,
     program_name: Option<String>,
-    solana_version: Option<String>,
+    trezoa_version: Option<String>,
     docker_image: Option<String>,
     bootstrap: BootstrapMode,
     stdout: Option<File>, // Used for the package registry server.
@@ -801,11 +801,11 @@ pub fn build(
     let cfg = Config::discover(cfg_override)?.expect("Not in workspace.");
     let build_config = BuildConfig {
         verifiable,
-        solana_version: solana_version.or_else(|| cfg.solana_version.clone()),
+        trezoa_version: trezoa_version.or_else(|| cfg.trezoa_version.clone()),
         docker_image: docker_image.unwrap_or_else(|| cfg.docker()),
         bootstrap,
     };
-    let cfg_parent = cfg.path().parent().expect("Invalid Anchor.toml");
+    let cfg_parent = cfg.path().parent().expect("Invalid Trezoa.toml");
 
     let cargo = Manifest::discover()?;
 
@@ -887,7 +887,7 @@ fn build_all(
 ) -> Result<()> {
     let cur_dir = std::env::current_dir()?;
     let r = match cfg_path.parent() {
-        None => Err(anyhow!("Invalid Anchor.toml at {}", cfg_path.display())),
+        None => Err(anyhow!("Invalid Trezoa.toml at {}", cfg_path.display())),
         Some(_parent) => {
             for p in cfg.get_program_list()? {
                 build_cwd(
@@ -943,7 +943,7 @@ fn build_cwd(
     }
 }
 
-// Builds an anchor program in a docker image and copies the build artifacts
+// Builds an trezoa program in a docker image and copies the build artifacts
 // into the `target/` directory.
 #[allow(clippy::too_many_arguments)]
 fn build_cwd_verifiable(
@@ -965,7 +965,7 @@ fn build_cwd_verifiable(
         fs::create_dir_all(workspace_dir.join(&cfg.workspace.types))?;
     }
 
-    let container_name = "anchor-program";
+    let container_name = "trezoa-program";
 
     // Build the binary in docker.
     let result = docker_build(
@@ -994,7 +994,7 @@ fn build_cwd_verifiable(
                 // Write out the TypeScript type.
                 println!("Writing the .ts file");
                 let ts_file = workspace_dir.join(format!("target/types/{}.ts", idl.name));
-                fs::write(&ts_file, template::idl_ts(&idl)?)?;
+                fs::write(&ts_file, tetplate::idl_ts(&idl)?)?;
 
                 // Copy out the TypeScript type.
                 if !&cfg.workspace.types.is_empty() {
@@ -1086,7 +1086,7 @@ fn docker_build(
 }
 
 fn docker_prep(container_name: &str, build_config: &BuildConfig) -> Result<()> {
-    // Set the solana version in the container, if given. Otherwise use the
+    // Set the trezoa version in the container, if given. Otherwise use the
     // default.
     match build_config.bootstrap {
         BootstrapMode::Debian => {
@@ -1108,22 +1108,22 @@ fn docker_prep(container_name: &str, build_config: &BuildConfig) -> Result<()> {
         BootstrapMode::None => {}
     }
 
-    if let Some(solana_version) = &build_config.solana_version {
-        println!("Using solana version: {}", solana_version);
+    if let Some(trezoa_version) = &build_config.trezoa_version {
+        println!("Using trezoa version: {}", trezoa_version);
 
-        // Install Solana CLI
+        // Install Trezoa CLI
         docker_exec(
             container_name,
             &[
                 "curl",
                 "-sSfL",
-                &format!("https://release.solana.com/v{0}/install", solana_version,),
+                &format!("https://release.trezoa.com/v{0}/install", trezoa_version,),
                 "-o",
-                "solana_installer.sh",
+                "trezoa_installer.sh",
             ],
         )?;
-        docker_exec(container_name, &["sh", "solana_installer.sh"])?;
-        docker_exec(container_name, &["rm", "-f", "solana_installer.sh"])?;
+        docker_exec(container_name, &["sh", "trezoa_installer.sh"])?;
+        docker_exec(container_name, &["rm", "-f", "trezoa_installer.sh"])?;
     }
     Ok(())
 }
@@ -1153,7 +1153,7 @@ fn docker_build_bpf(
         .args([
             "exec",
             "--env",
-            "PATH=/root/.local/share/solana/install/active_release/bin:/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "PATH=/root/.local/share/trezoa/install/active_release/bin:/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
             container_name,
             "cargo",
             "build-bpf",
@@ -1275,9 +1275,9 @@ fn _build_cwd(
         // Write out the JSON file.
         write_idl(&idl, OutFile::File(out))?;
         // Write out the TypeScript type.
-        fs::write(&ts_out, template::idl_ts(&idl)?)?;
+        fs::write(&ts_out, tetplate::idl_ts(&idl)?)?;
         // Copy out the TypeScript type.
-        let cfg_parent = cfg.path().parent().expect("Invalid Anchor.toml");
+        let cfg_parent = cfg.path().parent().expect("Invalid Trezoa.toml");
         if !&cfg.workspace.types.is_empty() {
             fs::copy(
                 &ts_out,
@@ -1296,7 +1296,7 @@ fn verify(
     cfg_override: &ConfigOverride,
     program_id: Pubkey,
     program_name: Option<String>,
-    solana_version: Option<String>,
+    trezoa_version: Option<String>,
     docker_image: Option<String>,
     bootstrap: BootstrapMode,
     cargo_args: Vec<String>,
@@ -1319,7 +1319,7 @@ fn verify(
         true,                                                  // verifiable
         true,                                                  // skip lint
         None,                                                  // program name
-        solana_version.or_else(|| cfg.solana_version.clone()), // solana version
+        trezoa_version.or_else(|| cfg.trezoa_version.clone()), // trezoa version
         docker_image,                                          // docker image
         bootstrap,                                             // bootstrap docker image
         None,                                                  // stdout
@@ -1487,13 +1487,13 @@ fn fetch_idl(cfg_override: &ConfigOverride, idl_addr: Pubkey) -> Result<Idl> {
         Some(cfg) => cluster_url(&cfg, &cfg.test_validator),
         None => {
             // If the command is not run inside a workspace,
-            // cluster_url will be used from default solana config
+            // cluster_url will be used from default trezoa config
             // provider.cluster option can be used to override this
 
             if let Some(cluster) = cfg_override.cluster.clone() {
                 cluster.url().to_string()
             } else {
-                config::get_solana_cfg_url()?
+                config::get_trezoa_cfg_url()?
             }
         }
     };
@@ -1612,7 +1612,7 @@ fn idl_write_buffer(
 
 fn idl_set_buffer(cfg_override: &ConfigOverride, program_id: Pubkey, buffer: Pubkey) -> Result<()> {
     with_workspace(cfg_override, |cfg| {
-        let keypair = solana_sdk::signature::read_keypair_file(&cfg.provider.wallet.to_string())
+        let keypair = trezoa_sdk::signature::read_keypair_file(&cfg.provider.wallet.to_string())
             .map_err(|_| anyhow!("Unable to read keypair file"))?;
         let url = cluster_url(cfg, &cfg.test_validator);
         let client = RpcClient::new(url);
@@ -1703,7 +1703,7 @@ fn idl_set_authority(
             None => IdlAccount::address(&program_id),
             Some(addr) => addr,
         };
-        let keypair = solana_sdk::signature::read_keypair_file(&cfg.provider.wallet.to_string())
+        let keypair = trezoa_sdk::signature::read_keypair_file(&cfg.provider.wallet.to_string())
             .map_err(|_| anyhow!("Unable to read keypair file"))?;
         let url = cluster_url(cfg, &cfg.test_validator);
         let client = RpcClient::new(url);
@@ -1741,7 +1741,7 @@ fn idl_set_authority(
             },
         )?;
 
-        println!("Authority update complete.");
+        println!("Authority update cotplete.");
 
         Ok(())
     })
@@ -1772,7 +1772,7 @@ fn idl_write(cfg: &Config, program_id: &Pubkey, idl: &Idl, idl_address: Pubkey) 
     idl.metadata = None;
 
     // Misc.
-    let keypair = solana_sdk::signature::read_keypair_file(&cfg.provider.wallet.to_string())
+    let keypair = trezoa_sdk::signature::read_keypair_file(&cfg.provider.wallet.to_string())
         .map_err(|_| anyhow!("Unable to read keypair file"))?;
     let url = cluster_url(cfg, &cfg.test_validator);
     let client = RpcClient::new(url);
@@ -1845,7 +1845,7 @@ fn idl_parse(
 
     // Write out the TypeScript IDL.
     if let Some(out) = out_ts {
-        fs::write(out, template::idl_ts(&idl)?)?;
+        fs::write(out, tetplate::idl_ts(&idl)?)?;
     }
 
     Ok(())
@@ -1921,7 +1921,7 @@ fn account(
     let data = RpcClient::new(cluster.url()).get_account_data(&address)?;
     if data.len() < 8 {
         return Err(anyhow!(
-            "The account has less than 8 bytes and is not an Anchor account."
+            "The account has less than 8 bytes and is not an Trezoa account."
         ));
     }
     let mut data_view = &data[8..];
@@ -2053,8 +2053,8 @@ fn deserialize_idl_type_to_json(
             // TODO: Remove to_string once serde_json supports i128 deserialization
             json!(<i128 as AnchorDeserialize>::deserialize(data)?.to_string())
         }
-        IdlType::U256 => todo!("Upon completion of u256 IDL standard"),
-        IdlType::I256 => todo!("Upon completion of i256 IDL standard"),
+        IdlType::U256 => todo!("Upon cotpletion of u256 IDL standard"),
+        IdlType::I256 => todo!("Upon cotpletion of i256 IDL standard"),
         IdlType::Bytes => JsonValue::Array(
             <Vec<u8> as AnchorDeserialize>::deserialize(data)?
                 .iter()
@@ -2163,7 +2163,7 @@ fn test(
         let mut is_first_suite = true;
         if cfg.scripts.get("test").is_some() {
             is_first_suite = false;
-            println!("\nFound a 'test' script in the Anchor.toml. Running it as a test suite!");
+            println!("\nFound a 'test' script in the Trezoa.toml. Running it as a test suite!");
             run_test_suite(
                 cfg.path(),
                 cfg,
@@ -2210,7 +2210,7 @@ fn test(
 
 #[allow(clippy::too_many_arguments)]
 fn run_test_suite(
-    test_suite_path: impl AsRef<Path>,
+    test_suite_path: itpl AsRef<Path>,
     cfg: &WithPath<Config>,
     is_localnet: bool,
     skip_local_validator: bool,
@@ -2304,9 +2304,9 @@ fn run_test_suite(
 
     Ok(())
 }
-// Returns the solana-test-validator flags. This will embed the workspace
+// Returns the trezoa-test-validator flags. This will embed the workspace
 // programs in the genesis block so we don't have to deploy every time. It also
-// allows control of other solana-test-validator features.
+// allows control of other trezoa-test-validator features.
 fn validator_flags(
     cfg: &WithPath<Config>,
     test_validator: &Option<TestValidator>,
@@ -2376,7 +2376,7 @@ fn validator_flags(
                         RpcClient::new(url.to_string())
                     } else {
                         return Err(anyhow!(
-                    "Validator url for Solana's JSON RPC should be provided in order to clone accounts from it"
+                    "Validator url for Trezoa's JSON RPC should be provided in order to clone accounts from it"
                 ));
                     };
 
@@ -2441,7 +2441,7 @@ fn validator_flags(
 }
 
 fn stream_logs(config: &WithPath<Config>, rpc_url: &str) -> Result<Vec<std::process::Child>> {
-    let program_logs_dir = ".anchor/program-logs";
+    let program_logs_dir = ".trezoa/program-logs";
     if Path::new(program_logs_dir).exists() {
         fs::remove_dir_all(program_logs_dir)?;
     }
@@ -2465,7 +2465,7 @@ fn stream_logs(config: &WithPath<Config>, rpc_url: &str) -> Result<Vec<std::proc
             program_logs_dir, metadata.address, program.lib_name,
         ))?;
         let stdio = std::process::Stdio::from(log_file);
-        let child = std::process::Command::new("solana")
+        let child = std::process::Command::new("trezoa")
             .arg("logs")
             .arg(metadata.address)
             .arg("--url")
@@ -2479,7 +2479,7 @@ fn stream_logs(config: &WithPath<Config>, rpc_url: &str) -> Result<Vec<std::proc
             for entry in genesis {
                 let log_file = File::create(format!("{}/{}.log", program_logs_dir, entry.address))?;
                 let stdio = std::process::Stdio::from(log_file);
-                let child = std::process::Command::new("solana")
+                let child = std::process::Command::new("trezoa")
                     .arg("logs")
                     .arg(entry.address.clone())
                     .arg("--url")
@@ -2528,7 +2528,7 @@ fn start_test_validator(
         .test_validator
         .as_ref()
         .and_then(|test| test.validator.as_ref().map(|v| v.rpc_port))
-        .unwrap_or(solana_sdk::rpc_port::DEFAULT_RPC_PORT);
+        .unwrap_or(trezoa_sdk::rpc_port::DEFAULT_RPC_PORT);
     if !portpicker::is_free(rpc_port) {
         return Err(anyhow!(
             "Your configured rpc port: {rpc_port} is already in use"
@@ -2538,14 +2538,14 @@ fn start_test_validator(
         .test_validator
         .as_ref()
         .and_then(|test| test.validator.as_ref().and_then(|v| v.faucet_port))
-        .unwrap_or(solana_faucet::faucet::FAUCET_PORT);
+        .unwrap_or(trezoa_faucet::faucet::FAUCET_PORT);
     if !portpicker::is_free(faucet_port) {
         return Err(anyhow!(
             "Your configured faucet port: {faucet_port} is already in use"
         ));
     }
 
-    let mut validator_handle = std::process::Command::new("solana-test-validator")
+    let mut validator_handle = std::process::Command::new("trezoa-test-validator")
         .arg("--ledger")
         .arg(test_ledger_directory)
         .arg("--mint")
@@ -2573,7 +2573,7 @@ fn start_test_validator(
     }
     if count == ms_wait {
         eprintln!(
-            "Unable to get latest blockhash. Test validator does not look started. Check {} for errors. Consider increasing [test.startup_wait] in Anchor.toml.",
+            "Unable to get latest blockhash. Test validator does not look started. Check {} for errors. Consider increasing [test.startup_wait] in Trezoa.toml.",
             test_ledger_log_filename
         );
         validator_handle.kill()?;
@@ -2582,7 +2582,7 @@ fn start_test_validator(
     Ok(validator_handle)
 }
 
-// Return the URL that solana-test-validator should be running on given the
+// Return the URL that trezoa-test-validator should be running on given the
 // configuration
 fn test_validator_rpc_url(test_validator: &Option<TestValidator>) -> String {
     match test_validator {
@@ -2594,7 +2594,7 @@ fn test_validator_rpc_url(test_validator: &Option<TestValidator>) -> String {
     }
 }
 
-// Setup and return paths to the solana-test-validator ledger directory and log
+// Setup and return paths to the trezoa-test-validator ledger directory and log
 // files given the configuration
 fn test_validator_file_paths(test_validator: &Option<TestValidator>) -> (String, String) {
     let ledger_directory = match test_validator {
@@ -2602,7 +2602,7 @@ fn test_validator_file_paths(test_validator: &Option<TestValidator>) -> (String,
             validator: Some(validator),
             ..
         }) => &validator.ledger,
-        _ => ".anchor/test-ledger",
+        _ => ".trezoa/test-ledger",
     };
 
     if !Path::new(&ledger_directory).is_relative() {
@@ -2627,7 +2627,7 @@ fn cluster_url(cfg: &Config, test_validator: &Option<TestValidator>) -> String {
     let is_localnet = cfg.provider.cluster == Cluster::Localnet;
     match is_localnet {
         // Cluster is Localnet, assume the intent is to use the configuration
-        // for solana-test-validator
+        // for trezoa-test-validator
         true => test_validator_rpc_url(test_validator),
         false => cfg.provider.cluster.url().to_string(),
     }
@@ -2635,7 +2635,7 @@ fn cluster_url(cfg: &Config, test_validator: &Option<TestValidator>) -> String {
 
 fn clean(cfg_override: &ConfigOverride) -> Result<()> {
     let cfg = Config::discover(cfg_override)?.expect("Not in workspace.");
-    let cfg_parent = cfg.path().parent().expect("Invalid Anchor.toml");
+    let cfg_parent = cfg.path().parent().expect("Invalid Trezoa.toml");
     let target_dir = cfg_parent.join("target");
     let deploy_dir = target_dir.join("deploy");
 
@@ -2696,7 +2696,7 @@ fn deploy(
             };
 
             // Send deploy transactions.
-            let exit = std::process::Command::new("solana")
+            let exit = std::process::Command::new("trezoa")
                 .arg("program")
                 .arg("deploy")
                 .arg("--url")
@@ -2746,7 +2746,7 @@ fn upgrade(
 
     with_workspace(cfg_override, |cfg| {
         let url = cluster_url(cfg, &cfg.test_validator);
-        let exit = std::process::Command::new("solana")
+        let exit = std::process::Command::new("trezoa")
             .arg("program")
             .arg("deploy")
             .arg("--url")
@@ -2776,7 +2776,7 @@ fn create_idl_account(
 ) -> Result<Pubkey> {
     // Misc.
     let idl_address = IdlAccount::address(program_id);
-    let keypair = solana_sdk::signature::read_keypair_file(keypair_path)
+    let keypair = trezoa_sdk::signature::read_keypair_file(keypair_path)
         .map_err(|_| anyhow!("Unable to read keypair file"))?;
     let url = cluster_url(cfg, &cfg.test_validator);
     let client = RpcClient::new(url);
@@ -2792,9 +2792,9 @@ fn create_idl_account(
             AccountMeta::new_readonly(keypair.pubkey(), true),
             AccountMeta::new(idl_address, false),
             AccountMeta::new_readonly(program_signer, false),
-            AccountMeta::new_readonly(solana_program::system_program::ID, false),
+            AccountMeta::new_readonly(trezoa_program::system_program::ID, false),
             AccountMeta::new_readonly(*program_id, false),
-            AccountMeta::new_readonly(solana_program::sysvar::rent::ID, false),
+            AccountMeta::new_readonly(trezoa_program::sysvar::rent::ID, false),
         ];
         let ix = Instruction {
             program_id: *program_id,
@@ -2830,7 +2830,7 @@ fn create_idl_buffer(
     program_id: &Pubkey,
     idl: &Idl,
 ) -> Result<Pubkey> {
-    let keypair = solana_sdk::signature::read_keypair_file(keypair_path)
+    let keypair = trezoa_sdk::signature::read_keypair_file(keypair_path)
         .map_err(|_| anyhow!("Unable to read keypair file"))?;
     let url = cluster_url(cfg, &cfg.test_validator);
     let client = RpcClient::new(url);
@@ -2841,7 +2841,7 @@ fn create_idl_buffer(
     let create_account_ix = {
         let space = 8 + 32 + 4 + serialize_idl(idl)?.len() as usize;
         let lamports = client.get_minimum_balance_for_rent_exemption(space)?;
-        solana_sdk::system_instruction::create_account(
+        trezoa_sdk::system_instruction::create_account(
             &keypair.pubkey(),
             &buffer.pubkey(),
             lamports,
@@ -2912,15 +2912,15 @@ fn migrate(cfg_override: &ConfigOverride) -> Result<()> {
         let use_ts =
             Path::new("tsconfig.json").exists() && Path::new("migrations/deploy.ts").exists();
 
-        if !Path::new(".anchor").exists() {
-            fs::create_dir(".anchor")?;
+        if !Path::new(".trezoa").exists() {
+            fs::create_dir(".trezoa")?;
         }
-        std::env::set_current_dir(".anchor")?;
+        std::env::set_current_dir(".trezoa")?;
 
         let exit = if use_ts {
             let module_path = cur_dir.join("migrations/deploy.ts");
             let deploy_script_host_str =
-                template::deploy_ts_script_host(&url, &module_path.display().to_string());
+                tetplate::deploy_ts_script_host(&url, &module_path.display().to_string());
             fs::write("deploy.ts", deploy_script_host_str)?;
             std::process::Command::new("ts-node")
                 .arg("deploy.ts")
@@ -2931,7 +2931,7 @@ fn migrate(cfg_override: &ConfigOverride) -> Result<()> {
         } else {
             let module_path = cur_dir.join("migrations/deploy.js");
             let deploy_script_host_str =
-                template::deploy_js_script_host(&url, &module_path.display().to_string());
+                tetplate::deploy_js_script_host(&url, &module_path.display().to_string());
             fs::write("deploy.js", deploy_script_host_str)?;
             std::process::Command::new("node")
                 .arg("deploy.js")
@@ -2946,7 +2946,7 @@ fn migrate(cfg_override: &ConfigOverride) -> Result<()> {
             std::process::exit(exit.status.code().unwrap());
         }
 
-        println!("Deploy complete.");
+        println!("Deploy cotplete.");
         Ok(())
     })
 }
@@ -2961,7 +2961,7 @@ fn set_workspace_dir_or_exit() {
     };
     match d {
         None => {
-            println!("Not in anchor workspace.");
+            println!("Not in trezoa workspace.");
             std::process::exit(1);
         }
         Some(cfg) => {
@@ -2971,7 +2971,7 @@ fn set_workspace_dir_or_exit() {
                 }
                 Some(parent) => {
                     if std::env::set_current_dir(parent).is_err() {
-                        println!("Not in anchor workspace.");
+                        println!("Not in trezoa workspace.");
                         std::process::exit(1);
                     }
                 }
@@ -2988,7 +2988,7 @@ fn airdrop(cfg_override: &ConfigOverride) -> Result<()> {
         .unwrap_or_else(|| &Cluster::Devnet)
         .url();
     loop {
-        let exit = std::process::Command::new("solana")
+        let exit = std::process::Command::new("trezoa")
             .arg("airdrop")
             .arg("10")
             .arg("--url")
@@ -3007,10 +3007,10 @@ fn airdrop(cfg_override: &ConfigOverride) -> Result<()> {
 
 fn cluster(_cmd: ClusterCommand) -> Result<()> {
     println!("Cluster Endpoints:\n");
-    println!("* Mainnet - https://solana-api.projectserum.com");
-    println!("* Mainnet - https://api.mainnet-beta.solana.com");
-    println!("* Devnet  - https://api.devnet.solana.com");
-    println!("* Testnet - https://api.testnet.solana.com");
+    println!("* Mainnet - https://trezoa-api.projectserum.com");
+    println!("* Mainnet - https://api.mainnet-beta.trezoa.com");
+    println!("* Devnet  - https://api.devnet.trezoa.com");
+    println!("* Testnet - https://api.testnet.trezoa.com");
     Ok(())
 }
 
@@ -3063,7 +3063,7 @@ fn shell(cfg_override: &ConfigOverride) -> Result<()> {
             }
         };
         let url = cluster_url(cfg, &cfg.test_validator);
-        let js_code = template::node_shell(&url, &cfg.provider.wallet.to_string(), programs)?;
+        let js_code = tetplate::node_shell(&url, &cfg.provider.wallet.to_string(), programs)?;
         let mut child = std::process::Command::new("node")
             .args(["-e", &js_code, "-i", "--experimental-repl-await"])
             .stdout(Stdio::inherit())
@@ -3104,7 +3104,7 @@ fn run(cfg_override: &ConfigOverride, script: String, script_args: Vec<String>) 
 }
 
 fn login(_cfg_override: &ConfigOverride, token: String) -> Result<()> {
-    let dir = shellexpand::tilde("~/.config/anchor");
+    let dir = shellexpand::tilde("~/.config/trezoa");
     if !Path::new(&dir.to_string()).exists() {
         fs::create_dir(dir.to_string())?;
     }
@@ -3113,7 +3113,7 @@ fn login(_cfg_override: &ConfigOverride, token: String) -> Result<()> {
 
     // Freely overwrite the entire file since it's not used for anything else.
     let mut file = File::create("credentials")?;
-    file.write_all(template::credentials(&token).as_bytes())?;
+    file.write_all(tetplate::credentials(&token).as_bytes())?;
     Ok(())
 }
 
@@ -3158,7 +3158,7 @@ fn publish(
     std::env::set_current_dir(workspace_dir)?;
 
     // Create the workspace tarball.
-    let dot_anchor = workspace_dir.join(".anchor");
+    let dot_anchor = workspace_dir.join(".trezoa");
     fs::create_dir_all(&dot_anchor)?;
     let tarball_filename = dot_anchor.join(format!("{}.tar.gz", program_name));
     let tar_gz = File::create(&tarball_filename)?;
@@ -3166,8 +3166,8 @@ fn publish(
     let mut tar = tar::Builder::new(enc);
 
     // Files that will always be included if they exist.
-    println!("PACKING: Anchor.toml");
-    tar.append_path("Anchor.toml")?;
+    println!("PACKING: Trezoa.toml");
+    tar.append_path("Trezoa.toml")?;
     if cargo_lock.exists() {
         println!("PACKING: Cargo.lock");
         tar.append_path(cargo_lock)?;
@@ -3222,7 +3222,7 @@ fn publish(
         }
     }
 
-    // Tar pack complete.
+    // Tar pack cotplete.
     tar.into_inner()?;
 
     // Create tmp directory for workspace.
@@ -3283,7 +3283,7 @@ fn publish(
 }
 
 // Unpacks the tarball into the current directory.
-fn unpack_archive(tar_path: impl AsRef<Path>) -> Result<()> {
+fn unpack_archive(tar_path: itpl AsRef<Path>) -> Result<()> {
     let tar = GzDecoder::new(std::fs::File::open(tar_path)?);
     let mut archive = Archive::new(tar);
     archive.unpack(".")?;
@@ -3301,7 +3301,7 @@ fn registry_api_token(_cfg_override: &ConfigOverride) -> Result<String> {
     struct Credentials {
         registry: Registry,
     }
-    let filename = shellexpand::tilde("~/.config/anchor/credentials");
+    let filename = shellexpand::tilde("~/.config/trezoa/credentials");
     let mut file = File::open(filename.to_string())?;
     let mut contents = String::new();
     file.read_to_string(&mut contents)?;
@@ -3387,20 +3387,20 @@ fn localnet(
 }
 
 // with_workspace ensures the current working directory is always the top level
-// workspace directory, i.e., where the `Anchor.toml` file is located, before
+// workspace directory, i.e., where the `Trezoa.toml` file is located, before
 // and after the closure invocation.
 //
 // The closure passed into this function must never change the working directory
 // to be outside the workspace. Doing so will have undefined behavior.
 fn with_workspace<R>(
     cfg_override: &ConfigOverride,
-    f: impl FnOnce(&mut WithPath<Config>) -> R,
+    f: itpl FnOnce(&mut WithPath<Config>) -> R,
 ) -> R {
     set_workspace_dir_or_exit();
 
     let mut cfg = Config::discover(cfg_override)
         .expect("Previously set the workspace dir")
-        .expect("Anchor.toml must always exist");
+        .expect("Trezoa.toml must always exist");
 
     let r = f(&mut cfg);
 
@@ -3441,10 +3441,10 @@ fn get_node_dns_option() -> Result<&'static str> {
 }
 
 // Remove the current workspace directory if it prefixes a string.
-// This is used as a workaround for the Solana CLI using the uriparse crate to
+// This is used as a workaround for the Trezoa CLI using the uriparse crate to
 // parse args but not handling percent encoding/decoding when using the path as
 // a local filesystem path. Removing the workspace prefix handles most/all cases
-// of spaces in keypair/binary paths, but this should be fixed in the Solana CLI
+// of spaces in keypair/binary paths, but this should be fixed in the Trezoa CLI
 // and removed here.
 fn strip_workspace_prefix(absolute_path: String) -> String {
     let workspace_prefix = std::env::current_dir().unwrap().display().to_string() + "/";
@@ -3459,7 +3459,7 @@ mod tests {
     use super::*;
 
     #[test]
-    #[should_panic(expected = "Anchor workspace name must be a valid Rust identifier.")]
+    #[should_panic(expected = "Trezoa workspace name must be a valid Rust identifier.")]
     fn test_init_reserved_word() {
         init(
             &ConfigOverride {
@@ -3475,7 +3475,7 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "Anchor workspace name must be a valid Rust identifier.")]
+    #[should_panic(expected = "Trezoa workspace name must be a valid Rust identifier.")]
     fn test_init_reserved_word_from_syn() {
         init(
             &ConfigOverride {
@@ -3491,7 +3491,7 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "Anchor workspace name must be a valid Rust identifier.")]
+    #[should_panic(expected = "Trezoa workspace name must be a valid Rust identifier.")]
     fn test_init_starting_with_digit() {
         init(
             &ConfigOverride {

@@ -1,11 +1,11 @@
-//! An example of an escrow program, inspired by PaulX tutorial seen here
-//! https://paulx.dev/blog/2021/01/14/programming-on-solana-an-introduction/
-//! This example has some changes to implementation, but more or less should be the same overall
-//! Also gives examples on how to use some newer anchor features and CPI
+//! An exatple of an escrow program, inspired by PaulX tutorial seen here
+//! https://paulx.dev/blog/2021/01/14/programming-on-trezoa-an-introduction/
+//! This exatple has some changes to itplementation, but more or less should be the same overall
+//! Also gives exatples on how to use some newer trezoa features and CPI
 //!
 //! User (Initializer) constructs an escrow deal:
-//! - SPL token (X) they will offer and amount
-//! - SPL token (Y) count they want in return and amount
+//! - TPL token (X) they will offer and amount
+//! - TPL token (Y) count they want in return and amount
 //! - Program will take ownership of initializer's token X account
 //!
 //! Once this escrow is initialised, either:
@@ -17,7 +17,7 @@
 
 use anchor_lang::prelude::*;
 use anchor_spl::token::{self, SetAuthority, Token, TokenAccount, Transfer};
-use spl_token::instruction::AuthorityType;
+use tpl_token::instruction::AuthorityType;
 
 declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
 
@@ -168,11 +168,11 @@ pub struct EscrowAccount {
     pub taker_amount: u64,
 }
 
-impl EscrowAccount {
+itpl EscrowAccount {
     pub const LEN: usize = 32 + 32 + 32 + 8 + 8;
 }
 
-impl<'info> From<&mut InitializeEscrow<'info>>
+itpl<'info> From<&mut InitializeEscrow<'info>>
     for CpiContext<'_, '_, '_, 'info, SetAuthority<'info>>
 {
     fn from(accounts: &mut InitializeEscrow<'info>) -> Self {
@@ -188,7 +188,7 @@ impl<'info> From<&mut InitializeEscrow<'info>>
     }
 }
 
-impl<'info> CancelEscrow<'info> {
+itpl<'info> CancelEscrow<'info> {
     fn into_set_authority_context(&self) -> CpiContext<'_, '_, '_, 'info, SetAuthority<'info>> {
         let cpi_accounts = SetAuthority {
             account_or_mint: self.pda_deposit_token_account.to_account_info().clone(),
@@ -199,7 +199,7 @@ impl<'info> CancelEscrow<'info> {
     }
 }
 
-impl<'info> Exchange<'info> {
+itpl<'info> Exchange<'info> {
     fn into_set_authority_context(&self) -> CpiContext<'_, '_, '_, 'info, SetAuthority<'info>> {
         let cpi_accounts = SetAuthority {
             account_or_mint: self.pda_deposit_token_account.to_account_info().clone(),
@@ -210,7 +210,7 @@ impl<'info> Exchange<'info> {
     }
 }
 
-impl<'info> Exchange<'info> {
+itpl<'info> Exchange<'info> {
     fn into_transfer_to_taker_context(&self) -> CpiContext<'_, '_, '_, 'info, Transfer<'info>> {
         let cpi_accounts = Transfer {
             from: self.pda_deposit_token_account.to_account_info().clone(),
@@ -222,7 +222,7 @@ impl<'info> Exchange<'info> {
     }
 }
 
-impl<'info> Exchange<'info> {
+itpl<'info> Exchange<'info> {
     fn into_transfer_to_initializer_context(
         &self,
     ) -> CpiContext<'_, '_, '_, 'info, Transfer<'info>> {

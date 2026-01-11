@@ -1,4 +1,4 @@
-//! The typescript example serves to show how one would setup an Anchor
+//! The typescript exatple serves to show how one would setup an Trezoa
 //! workspace with TypeScript tests and migrations.
 
 use anchor_lang::prelude::*;

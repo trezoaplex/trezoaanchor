@@ -1,6 +1,6 @@
 [provider]
 cluster = "localnet"
-wallet = "~/.config/solana/id.json"
+wallet = "~/.config/trezoa/id.json"
 
 [programs.localnet]
 cfo = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
@@ -12,15 +12,15 @@ lockup = { address = "6ebQNeTPZ1j7k3TtkCCtEPRvG7GQsucQrZ7sSEDQi9Ks", idl = "./de
 # Testing.
 #
 test = "yarn run mocha -t 1000000 tests/"
-test-with-build = "anchor run build && anchor test --skip-build --skip-lint"
+test-with-build = "trezoa run build && trezoa test --skip-build --skip-lint"
 #
 # Build the program and all CPI dependencies.
 #
-build = "anchor run build-deps && anchor build --skip-lint"
-build-deps = "anchor run build-dex && anchor run build-swap && anchor run build-stake"
+build = "trezoa run build-deps && trezoa build --skip-lint"
+build-deps = "trezoa run build-dex && trezoa run build-swap && trezoa run build-stake"
 build-dex = "pushd deps/openbook-dex/dex/ && cargo build-bpf && popd"
-build-swap = "cd deps/swap && pwd && anchor build --skip-lint && cd ../../"
-build-stake = "pushd deps/stake && anchor build --skip-lint && popd"
+build-swap = "cd deps/swap && pwd && trezoa build --skip-lint && cd ../../"
+build-stake = "pushd deps/stake && trezoa build --skip-lint && popd"
 #
 # Runs a localnet with all the programs deployed.
 #

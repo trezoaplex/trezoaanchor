@@ -1,7 +1,7 @@
 use crate::{AccountField, AccountsStruct};
 use quote::quote;
 
-// Generates the `ToAccountMetas` trait implementation.
+// Generates the `ToAccountMetas` trait itplementation.
 pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
     let name = &accs.ident;
 
@@ -35,12 +35,12 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
         })
         .collect();
 
-    let (impl_gen, ty_gen, where_clause) = accs.generics.split_for_impl();
+    let (itpl_gen, ty_gen, where_clause) = accs.generics.split_for_itpl();
 
     quote! {
         #[automatically_derived]
-        impl #impl_gen anchor_lang::ToAccountMetas for #name #ty_gen #where_clause{
-            fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<anchor_lang::solana_program::instruction::AccountMeta> {
+        itpl #itpl_gen anchor_lang::ToAccountMetas for #name #ty_gen #where_clause{
+            fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<anchor_lang::trezoa_program::instruction::AccountMeta> {
                 let mut account_metas = vec![];
 
                 #(#to_acc_metas)*

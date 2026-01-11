@@ -2,14 +2,14 @@
 
 const process = require("process");
 const fs = require("fs");
-const anchor = require("@project-serum/anchor");
-const { Market, OpenOrders } = require("@project-serum/serum");
-const Account = anchor.web3.Account;
-const Program = anchor.Program;
-const provider = anchor.AnchorProvider.local();
+const trezoa = require("@trezoa-serum/trezoa");
+const { Market, OpenOrders } = require("@trezoa-serum/serum");
+const Account = trezoa.web3.Account;
+const Program = trezoa.Program;
+const provider = trezoa.AnchorProvider.local();
 const secret = JSON.parse(fs.readFileSync("./scripts/market-maker.json"));
 const MARKET_MAKER = new Account(secret);
-const PublicKey = anchor.web3.PublicKey;
+const PublicKey = trezoa.web3.PublicKey;
 
 const DEX_PID = new PublicKey("srmqPvymJeFKQ4zGQed1GFppgkRHL9kaELCbyksJtPX");
 

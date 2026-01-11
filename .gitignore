@@ -6,7 +6,7 @@ target/
 *~
 *.swp
 *.swo
-.anchor
+.trezoa
 test-ledger
 examples/*/Cargo.lock
 examples/**/Cargo.lock
@@ -17,7 +17,7 @@ tests/**/yarn.lock
 .DS_Store
 docs/yarn.lock
 ts/docs/
-cli/npm-package/anchor
+cli/npm-package/trezoa
 cli/npm-package/*.tgz
 docker-target
 .rollup.cache/

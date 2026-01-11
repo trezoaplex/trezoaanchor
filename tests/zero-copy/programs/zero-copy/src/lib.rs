@@ -1,9 +1,9 @@
-//! This example demonstrates the use of zero-copy deserialization for accounts.
+//! This exatple demonstrates the use of zero-copy deserialization for accounts.
 //! Zero-copy is a deserialization technique that creates data structures by borrowing
 //! (not copying!) from the array holding the input, avoiding the expensive memory
 //! allocation and processing of traditional deserialization.
 //! With zero-copy, we can create accounts larger than the size of the stack or heap,
-//! as is demonstrated by the event queue in this example.
+//! as is demonstrated by the event queue in this exatple.
 
 use anchor_lang::prelude::*;
 
@@ -149,7 +149,7 @@ pub struct Bar {
     pub data: u64,         // 8
 }
 
-impl Bar {
+itpl Bar {
     pub const LEN: usize = 32 + 8;
 }
 
@@ -166,11 +166,11 @@ pub struct Event {
 
 // A separate type is used for the RPC interface for two main reasons.
 //
-// 1. AnchorSerialize and AnchorDeserialize must be derived. Anchor requires
-//    *all* instructions to implement the AnchorSerialize and AnchorDeserialize
+// 1. AnchorSerialize and AnchorDeserialize must be derived. Trezoa requires
+//    *all* instructions to itplement the AnchorSerialize and AnchorDeserialize
 //    traits, so any types in method signatures must as well.
 // 2. All types for zero copy deserialization are `#[repr(packed)]`. However,
-//    the implementation of AnchorSerialize (i.e. borsh), uses references
+//    the itplementation of AnchorSerialize (i.e. borsh), uses references
 //    to the fields it serializes. So if we were to just throw tehse derives
 //    onto the other `Event` struct, we would have references to
 //    `#[repr(packed)]` fields, which is unsafe. To avoid the unsafeness, we
@@ -181,7 +181,7 @@ pub struct RpcEvent {
     pub data: u64,
 }
 
-impl From<RpcEvent> for Event {
+itpl From<RpcEvent> for Event {
     fn from(e: RpcEvent) -> Event {
         Event {
             from: e.from,

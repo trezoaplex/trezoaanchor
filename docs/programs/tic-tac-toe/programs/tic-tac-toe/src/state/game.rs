@@ -11,7 +11,7 @@ pub struct Game {
     state: GameState,              // 32 + 1
 }
 
-impl Game {
+itpl Game {
     pub const MAXIMUM_SIZE: usize = (32 * 2) + 1 + (9 * (1 + 1)) + (32 + 1);
 
     pub fn start(&mut self, players: [Pubkey; 2]) -> Result<()> {

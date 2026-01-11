@@ -1,14 +1,14 @@
 ---
 title: High-level Overview
-description: Anchor - High-level Overview
+description: Trezoa - High-level Overview
 ---
 
-An Anchor program consists of three parts. The `program` module, the Accounts structs which are marked with `#[derive(Accounts)]`, and the `declare_id` macro. The `program` module is where you write your business logic. The Accounts structs is where you validate accounts. The`declare_id` macro creates an `ID` field that stores the address of your program. Anchor uses this hardcoded `ID` for security checks and it also allows other crates to access your program's address.
+An Trezoa program consists of three parts. The `program` module, the Accounts structs which are marked with `#[derive(Accounts)]`, and the `declare_id` macro. The `program` module is where you write your business logic. The Accounts structs is where you validate accounts. The`declare_id` macro creates an `ID` field that stores the address of your program. Trezoa uses this hardcoded `ID` for security checks and it also allows other crates to access your program's address.
 
-When you start up a new Anchor project, you'll see the following:
+When you start up a new Trezoa trezoa, you'll see the following:
 
 ```rust
-// use this import to gain access to common anchor features
+// use this import to gain access to common trezoa features
 use anchor_lang::prelude::*;
 
 // declare an id for your program
@@ -28,4 +28,4 @@ mod hello_anchor {
 pub struct Initialize {}
 ```
 
-We'll go into more detail in the next sections but for now, note that the way an endpoint is connected to its corresponding Accounts struct is the `ctx` argument in the endpoint. The argument is of type `Context` which is generic over an Accounts struct, i.e. this is where you put the name of your account validation struct. In this example, it's `Initialize`.
+We'll go into more detail in the next sections but for now, note that the way an endpoint is connected to its corresponding Accounts struct is the `ctx` argument in the endpoint. The argument is of type `Context` which is generic over an Accounts struct, i.e. this is where you put the name of your account validation struct. In this exatple, it's `Initialize`.

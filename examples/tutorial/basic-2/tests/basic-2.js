@@ -1,18 +1,18 @@
 const assert = require("assert");
-const anchor = require("@project-serum/anchor");
-const { SystemProgram } = anchor.web3;
+const trezoa = require("@trezoa-serum/trezoa");
+const { SystemProgram } = trezoa.web3;
 
 describe("basic-2", () => {
-  const provider = anchor.AnchorProvider.local();
+  const provider = trezoa.AnchorProvider.local();
 
   // Configure the client to use the local cluster.
-  anchor.setProvider(provider);
+  trezoa.setProvider(provider);
 
   // Counter for the tests.
-  const counter = anchor.web3.Keypair.generate();
+  const counter = trezoa.web3.Keypair.generate();
 
   // Program for the tests.
-  const program = anchor.workspace.Basic2;
+  const program = trezoa.workspace.Basic2;
 
   it("Creates a counter", async () => {
     await program.methods

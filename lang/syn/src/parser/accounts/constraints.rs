@@ -359,7 +359,7 @@ pub struct ConstraintGroupBuilder<'ty> {
     pub realloc_zero: Option<Context<ConstraintReallocZero>>,
 }
 
-impl<'ty> ConstraintGroupBuilder<'ty> {
+itpl<'ty> ConstraintGroupBuilder<'ty> {
     pub fn new(f_ty: Option<&'ty Ty>) -> Self {
         Self {
             f_ty,
@@ -400,7 +400,7 @@ impl<'ty> ConstraintGroupBuilder<'ty> {
             if cfg!(not(feature = "init-if-needed")) && i.if_needed {
                 return Err(ParseError::new(
                     i.span(),
-                    "init_if_needed requires that anchor-lang be imported \
+                    "init_if_needed requires that trezoa-lang be imported \
                     with the init-if-needed cargo feature enabled. \
                     Carefully read the init_if_needed docs before using this feature \
                     to make sure you know how to protect yourself against \
@@ -549,7 +549,7 @@ impl<'ty> ConstraintGroupBuilder<'ty> {
                 (true, true) => {
                     return Err(ParseError::new(
                         self.space.as_ref().unwrap().span(),
-                        "space is not required for initializing an spl account",
+                        "space is not required for initializing an tpl account",
                     ));
                 }
                 (false, false) => {

@@ -7,9 +7,9 @@ use heck::ToSnakeCase;
 use reqwest::Url;
 use serde::de::{self, MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
-use solana_cli_config::{Config as SolanaConfig, CONFIG_FILE};
-use solana_sdk::pubkey::Pubkey;
-use solana_sdk::signature::{Keypair, Signer};
+use trezoa_cli_config::{Config as TrezoaConfig, CONFIG_FILE};
+use trezoa_sdk::pubkey::Pubkey;
+use trezoa_sdk::signature::{Keypair, Signer};
 use std::collections::{BTreeMap, HashMap};
 use std::convert::TryFrom;
 use std::fs::{self, File};
@@ -42,7 +42,7 @@ pub struct WithPath<T> {
     path: PathBuf,
 }
 
-impl<T> WithPath<T> {
+itpl<T> WithPath<T> {
     pub fn new(inner: T, path: PathBuf) -> Self {
         Self { inner, path }
     }
@@ -56,7 +56,7 @@ impl<T> WithPath<T> {
     }
 }
 
-impl<T> std::convert::AsRef<T> for WithPath<T> {
+itpl<T> std::convert::AsRef<T> for WithPath<T> {
     fn as_ref(&self) -> &T {
         &self.inner
     }
@@ -65,8 +65,8 @@ impl<T> std::convert::AsRef<T> for WithPath<T> {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Manifest(cargo_toml::Manifest);
 
-impl Manifest {
-    pub fn from_path(p: impl AsRef<Path>) -> Result<Self> {
+itpl Manifest {
+    pub fn from_path(p: itpl AsRef<Path>) -> Result<Self> {
         cargo_toml::Manifest::from_path(&p)
             .map(Manifest)
             .map_err(anyhow::Error::from)
@@ -136,7 +136,7 @@ impl Manifest {
     }
 }
 
-impl Deref for Manifest {
+itpl Deref for Manifest {
     type Target = cargo_toml::Manifest;
 
     fn deref(&self) -> &Self::Target {
@@ -144,7 +144,7 @@ impl Deref for Manifest {
     }
 }
 
-impl WithPath<Config> {
+itpl WithPath<Config> {
     pub fn get_program_list(&self) -> Result<Vec<PathBuf>> {
         // Canonicalize the workspace filepaths to compare with relative paths.
         let (members, exclude) = self.canonicalize_workspace()?;
@@ -255,14 +255,14 @@ impl WithPath<Config> {
     }
 }
 
-impl<T> std::ops::Deref for WithPath<T> {
+itpl<T> std::ops::Deref for WithPath<T> {
     type Target = T;
     fn deref(&self) -> &Self::Target {
         &self.inner
     }
 }
 
-impl<T> std::ops::DerefMut for WithPath<T> {
+itpl<T> std::ops::DerefMut for WithPath<T> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.inner
     }
@@ -271,7 +271,7 @@ impl<T> std::ops::DerefMut for WithPath<T> {
 #[derive(Debug, Default)]
 pub struct Config {
     pub anchor_version: Option<String>,
-    pub solana_version: Option<String>,
+    pub trezoa_version: Option<String>,
     pub features: FeaturesConfig,
     pub registry: RegistryConfig,
     pub provider: ProviderConfig,
@@ -279,7 +279,7 @@ pub struct Config {
     pub scripts: ScriptsConfig,
     pub workspace: WorkspaceConfig,
     // Separate entry next to test_config because
-    // "anchor localnet" only has access to the Anchor.toml,
+    // "trezoa localnet" only has access to the Trezoa.toml,
     // not the Test.toml files
     pub test_validator: Option<TestValidator>,
     pub test_config: Option<TestConfig>,
@@ -298,7 +298,7 @@ pub struct RegistryConfig {
     pub url: String,
 }
 
-impl Default for RegistryConfig {
+itpl Default for RegistryConfig {
     fn default() -> Self {
         Self {
             url: "https://api.apr.dev".to_string(),
@@ -335,15 +335,15 @@ pub enum BootstrapMode {
 #[derive(Debug, Clone)]
 pub struct BuildConfig {
     pub verifiable: bool,
-    pub solana_version: Option<String>,
+    pub trezoa_version: Option<String>,
     pub docker_image: String,
     pub bootstrap: BootstrapMode,
 }
 
-impl Config {
+itpl Config {
     pub fn add_test_config(
         &mut self,
-        root: impl AsRef<Path>,
+        root: itpl AsRef<Path>,
         test_paths: Vec<PathBuf>,
     ) -> Result<()> {
         self.test_config = TestConfig::discover(root, test_paths)?;
@@ -372,7 +372,7 @@ impl Config {
         })
     }
 
-    // Climbs each parent directory until we find an Anchor.toml.
+    // Climbs each parent directory until we find an Trezoa.toml.
     fn _discover() -> Result<Option<WithPath<Config>>> {
         let _cwd = std::env::current_dir()?;
         let mut cwd_opt = Some(_cwd.as_path());
@@ -387,7 +387,7 @@ impl Config {
                     })?
                     .path();
                 if let Some(filename) = p.file_name() {
-                    if filename.to_str() == Some("Anchor.toml") {
+                    if filename.to_str() == Some("Trezoa.toml") {
                         let cfg = Config::from_path(&p)?;
                         return Ok(Some(WithPath::new(cfg, p)));
                     }
@@ -400,14 +400,14 @@ impl Config {
         Ok(None)
     }
 
-    fn from_path(p: impl AsRef<Path>) -> Result<Self> {
+    fn from_path(p: itpl AsRef<Path>) -> Result<Self> {
         fs::read_to_string(&p)
             .with_context(|| format!("Error reading the file with path: {}", p.as_ref().display()))?
             .parse::<Self>()
     }
 
     pub fn wallet_kp(&self) -> Result<Keypair> {
-        solana_sdk::signature::read_keypair_file(&self.provider.wallet.to_string())
+        trezoa_sdk::signature::read_keypair_file(&self.provider.wallet.to_string())
             .map_err(|_| anyhow!("Unable to read keypair file"))
     }
 }
@@ -415,7 +415,7 @@ impl Config {
 #[derive(Debug, Serialize, Deserialize)]
 struct _Config {
     anchor_version: Option<String>,
-    solana_version: Option<String>,
+    trezoa_version: Option<String>,
     features: Option<FeaturesConfig>,
     programs: Option<BTreeMap<String, BTreeMap<String, serde_json::Value>>>,
     registry: Option<RegistryConfig>,
@@ -438,7 +438,7 @@ where
 {
     struct StringOrCustomCluster(PhantomData<fn() -> Cluster>);
 
-    impl<'de> Visitor<'de> for StringOrCustomCluster {
+    itpl<'de> Visitor<'de> for StringOrCustomCluster {
         type Value = Cluster;
 
         fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
@@ -479,7 +479,7 @@ where
     deserializer.deserialize_any(StringOrCustomCluster(PhantomData))
 }
 
-impl ToString for Config {
+itpl ToString for Config {
     fn to_string(&self) -> String {
         let programs = {
             let c = ser_programs(&self.programs);
@@ -491,7 +491,7 @@ impl ToString for Config {
         };
         let cfg = _Config {
             anchor_version: self.anchor_version.clone(),
-            solana_version: self.solana_version.clone(),
+            trezoa_version: self.trezoa_version.clone(),
             features: Some(self.features.clone()),
             registry: Some(self.registry.clone()),
             provider: Provider {
@@ -512,7 +512,7 @@ impl ToString for Config {
     }
 }
 
-impl FromStr for Config {
+itpl FromStr for Config {
     type Err = Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
@@ -520,7 +520,7 @@ impl FromStr for Config {
             .map_err(|e| anyhow::format_err!("Unable to deserialize config: {}", e.to_string()))?;
         Ok(Config {
             anchor_version: cfg.anchor_version,
-            solana_version: cfg.solana_version,
+            trezoa_version: cfg.trezoa_version,
             features: cfg.features.unwrap_or_default(),
             registry: cfg.registry.unwrap_or_default(),
             provider: ProviderConfig {
@@ -536,14 +536,14 @@ impl FromStr for Config {
     }
 }
 
-pub fn get_solana_cfg_url() -> Result<String, io::Error> {
+pub fn get_trezoa_cfg_url() -> Result<String, io::Error> {
     let config_file = CONFIG_FILE.as_ref().ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::NotFound,
-            "Default Solana config was not found",
+            "Default Trezoa config was not found",
         )
     })?;
-    SolanaConfig::load(config_file).map(|config| config.json_rpc_url)
+    TrezoaConfig::load(config_file).map(|config| config.json_rpc_url)
 }
 
 fn ser_programs(
@@ -630,7 +630,7 @@ pub struct _TestValidator {
 pub const STARTUP_WAIT: i32 = 5000;
 pub const SHUTDOWN_WAIT: i32 = 2000;
 
-impl From<_TestValidator> for TestValidator {
+itpl From<_TestValidator> for TestValidator {
     fn from(_test_validator: _TestValidator) -> Self {
         Self {
             shutdown_wait: _test_validator.shutdown_wait.unwrap_or(SHUTDOWN_WAIT),
@@ -641,7 +641,7 @@ impl From<_TestValidator> for TestValidator {
     }
 }
 
-impl From<TestValidator> for _TestValidator {
+itpl From<TestValidator> for _TestValidator {
     fn from(test_validator: TestValidator) -> Self {
         Self {
             shutdown_wait: Some(test_validator.shutdown_wait),
@@ -657,7 +657,7 @@ pub struct TestConfig {
     pub test_suite_configs: HashMap<PathBuf, TestToml>,
 }
 
-impl Deref for TestConfig {
+itpl Deref for TestConfig {
     type Target = HashMap<PathBuf, TestToml>;
 
     fn deref(&self) -> &Self::Target {
@@ -665,8 +665,8 @@ impl Deref for TestConfig {
     }
 }
 
-impl TestConfig {
-    pub fn discover(root: impl AsRef<Path>, test_paths: Vec<PathBuf>) -> Result<Option<Self>> {
+itpl TestConfig {
+    pub fn discover(root: itpl AsRef<Path>, test_paths: Vec<PathBuf>) -> Result<Option<Self>> {
         let walker = WalkDir::new(root).into_iter();
         let mut test_suite_configs = HashMap::new();
         for entry in walker.filter_entry(|e| !is_hidden(e)) {
@@ -687,8 +687,8 @@ impl TestConfig {
     }
 }
 
-// This file needs to have the same (sub)structure as Anchor.toml
-// so it can be parsed as a base test file from an Anchor.toml
+// This file needs to have the same (sub)structure as Trezoa.toml
+// so it can be parsed as a base test file from an Trezoa.toml
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct _TestToml {
     pub extends: Option<Vec<String>>,
@@ -696,8 +696,8 @@ pub struct _TestToml {
     pub scripts: Option<ScriptsConfig>,
 }
 
-impl _TestToml {
-    fn from_path(path: impl AsRef<Path>) -> Result<Self, Error> {
+itpl _TestToml {
+    fn from_path(path: itpl AsRef<Path>) -> Result<Self, Error> {
         let s = fs::read_to_string(&path)?;
         let parsed_toml: Self = toml::from_str(&s)?;
         let mut current_toml = _TestToml {
@@ -740,8 +740,8 @@ impl _TestToml {
 /// from which to turn the relative path
 /// into a canonical one
 fn canonicalize_filepath_from_origin(
-    file_path: impl AsRef<Path>,
-    origin: impl AsRef<Path>,
+    file_path: itpl AsRef<Path>,
+    origin: itpl AsRef<Path>,
 ) -> Result<String> {
     let previous_dir = std::env::current_dir()?;
     std::env::set_current_dir(origin.as_ref().parent().unwrap())?;
@@ -766,13 +766,13 @@ pub struct TestToml {
     pub scripts: ScriptsConfig,
 }
 
-impl TestToml {
-    pub fn from_path(p: impl AsRef<Path>) -> Result<Self> {
+itpl TestToml {
+    pub fn from_path(p: itpl AsRef<Path>) -> Result<Self> {
         WithPath::new(_TestToml::from_path(&p)?, p.as_ref().into()).try_into()
     }
 }
 
-impl Merge for _TestToml {
+itpl Merge for _TestToml {
     fn merge(&mut self, other: Self) {
         let mut my_scripts = self.scripts.take();
         match &mut my_scripts {
@@ -836,7 +836,7 @@ impl Merge for _TestToml {
     }
 }
 
-impl TryFrom<WithPath<_TestToml>> for TestToml {
+itpl TryFrom<WithPath<_TestToml>> for TestToml {
     type Error = Error;
 
     fn try_from(mut value: WithPath<_TestToml>) -> Result<Self, Self::Error> {
@@ -889,7 +889,7 @@ pub struct _Validator {
     // Enable the faucet on this port [default: 9900].
     #[serde(skip_serializing_if = "Option::is_none")]
     pub faucet_port: Option<u16>,
-    // Give the faucet address this much SOL in genesis. [default: 1000000]
+    // Give the faucet address this much TRZ in genesis. [default: 1000000]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub faucet_sol: Option<String>,
     // Geyser plugin config location
@@ -901,7 +901,7 @@ pub struct _Validator {
     // Gossip port number for the validator
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gossip_port: Option<u16>,
-    // URL for Solana's JSON RPC or moniker.
+    // URL for Trezoa's JSON RPC or moniker.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
     // Use DIR as ledger location
@@ -957,7 +957,7 @@ pub struct Validator {
     pub warp_slot: Option<String>,
 }
 
-impl From<_Validator> for Validator {
+itpl From<_Validator> for Validator {
     fn from(_validator: _Validator) -> Self {
         Self {
             account: _validator.account,
@@ -978,7 +978,7 @@ impl From<_Validator> for Validator {
             limit_ledger_size: _validator.limit_ledger_size,
             rpc_port: _validator
                 .rpc_port
-                .unwrap_or(solana_sdk::rpc_port::DEFAULT_RPC_PORT),
+                .unwrap_or(trezoa_sdk::rpc_port::DEFAULT_RPC_PORT),
             slots_per_epoch: _validator.slots_per_epoch,
             ticks_per_slot: _validator.ticks_per_slot,
             warp_slot: _validator.warp_slot,
@@ -986,7 +986,7 @@ impl From<_Validator> for Validator {
     }
 }
 
-impl From<Validator> for _Validator {
+itpl From<Validator> for _Validator {
     fn from(validator: Validator) -> Self {
         Self {
             account: validator.account,
@@ -1009,10 +1009,10 @@ impl From<Validator> for _Validator {
     }
 }
 
-const DEFAULT_LEDGER_PATH: &str = ".anchor/test-ledger";
+const DEFAULT_LEDGER_PATH: &str = ".trezoa/test-ledger";
 const DEFAULT_BIND_ADDRESS: &str = "0.0.0.0";
 
-impl Merge for _Validator {
+itpl Merge for _Validator {
     fn merge(&mut self, other: Self) {
         // Instantiating a new Self object here ensures that
         // this function will fail to compile if new fields get added
@@ -1088,14 +1088,14 @@ pub struct Program {
     pub idl: Option<Idl>,
 }
 
-impl Program {
+itpl Program {
     pub fn pubkey(&self) -> Result<Pubkey> {
         self.keypair().map(|kp| kp.pubkey())
     }
 
     pub fn keypair(&self) -> Result<Keypair> {
         let file = self.keypair_file()?;
-        solana_sdk::signature::read_keypair_file(file.path())
+        trezoa_sdk::signature::read_keypair_file(file.path())
             .map_err(|_| anyhow!("failed to read keypair for program: {}", self.lib_name))
     }
 
@@ -1135,7 +1135,7 @@ pub struct ProgramDeployment {
     pub idl: Option<String>,
 }
 
-impl TryFrom<_ProgramDeployment> for ProgramDeployment {
+itpl TryFrom<_ProgramDeployment> for ProgramDeployment {
     type Error = anyhow::Error;
     fn try_from(pd: _ProgramDeployment) -> Result<Self, Self::Error> {
         Ok(ProgramDeployment {
@@ -1153,7 +1153,7 @@ pub struct _ProgramDeployment {
     pub idl: Option<String>,
 }
 
-impl From<&ProgramDeployment> for _ProgramDeployment {
+itpl From<&ProgramDeployment> for _ProgramDeployment {
     fn from(pd: &ProgramDeployment) -> Self {
         Self {
             address: pd.address.to_string(),
@@ -1176,7 +1176,7 @@ pub struct AnchorPackage {
     pub idl: Option<String>,
 }
 
-impl AnchorPackage {
+itpl AnchorPackage {
     pub fn from(name: String, cfg: &WithPath<Config>) -> Result<Self> {
         let cluster = &cfg.provider.cluster;
         if cluster != &Cluster::Mainnet {
@@ -1185,16 +1185,16 @@ impl AnchorPackage {
         let program_details = cfg
             .programs
             .get(cluster)
-            .ok_or_else(|| anyhow!("Program not provided in Anchor.toml"))?
+            .ok_or_else(|| anyhow!("Program not provided in Trezoa.toml"))?
             .get(&name)
-            .ok_or_else(|| anyhow!("Program not provided in Anchor.toml"))?;
+            .ok_or_else(|| anyhow!("Program not provided in Trezoa.toml"))?;
         let idl = program_details.idl.clone();
         let address = program_details.address.to_string();
         Ok(Self { name, address, idl })
     }
 }
 
-crate::home_path!(WalletPath, ".config/solana/id.json");
+crate::home_path!(WalletPath, ".config/trezoa/id.json");
 
 #[cfg(test)]
 mod tests {

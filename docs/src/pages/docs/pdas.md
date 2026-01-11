@@ -1,10 +1,10 @@
 ---
 title: Program Derived Addresses
-description: Anchor - Program Derived Addresses
+description: Trezoa - Program Derived Addresses
 ---
 
-Knowing how to use PDAs is one of the most important skills for Solana Programming.
-They simplify the programming model and make programs more secure. So what are they?
+Knowing how to use PDAs is one of the most important skills for Trezoa Programming.
+They sitplify the programming model and make programs more secure. So what are they?
 
 ---
 
@@ -14,7 +14,7 @@ Unlike normal addresses, PDAs are not public keys and therefore do not have an a
 
 ## Creation of a PDA
 
-Before we dive into how to use PDAs in anchor, here's a short explainer on what PDAs are.
+Before we dive into how to use PDAs in trezoa, here's a short explainer on what PDAs are.
 
 PDAs are created by hashing a number of seeds the user can choose and the id of a program:
 
@@ -42,17 +42,17 @@ fn find_pda(seeds, program_id) {
 ```
 
 It is technically possible that no bump is found within 256 tries but this probability is negligible.
-If you're interested in the exact calculation of a PDA, check out the [`solana_program` source code](https://docs.rs/solana-program/latest/solana_program/pubkey/struct.Pubkey.html#method.find_program_address).
+If you're interested in the exact calculation of a PDA, check out the [`trezoa_program` source code](https://docs.rs/trezoa-program/latest/trezoa_program/pubkey/struct.Pubkey.html#method.find_program_address).
 
 The first bump that results in a PDA is commonly called the "canonical bump". Other bumps may also result in a PDA but it's recommended to only use the canonical bump to avoid confusion.
 
 ## Using PDAs
 
-We are now going to show you what you can do with PDAs and how to do it in Anchor!
+We are now going to show you what you can do with PDAs and how to do it in Trezoa!
 
 ### Hashmap-like structures using PDAs
 
-Before we dive into the specifics of creating hashmaps in anchor, let's look at how to create a hashmap with PDAs in general.
+Before we dive into the specifics of creating hashmaps in trezoa, let's look at how to create a hashmap with PDAs in general.
 
 #### Building hashmaps with PDAs
 
@@ -71,7 +71,7 @@ pub struct UserStats {
 
 The `authority` would be the user the accounts belongs to.
 
-This approach creates the following problem. It's easy to go from the user stats account to the user account address (just read the `authority` field) but if you just have the user account address (which is more likely), how do you find the user stats account? You can't. This is a problem because your game probably has instructions that require both the user stats account and its authority which means the client needs to pass those accounts into the instruction (for example, a `ChangeName` instruction). So maybe the frontend could store a mapping between a user's account address and a user's info address in local storage. This works until the user accidentally wipes their local storage.
+This approach creates the following problem. It's easy to go from the user stats account to the user account address (just read the `authority` field) but if you just have the user account address (which is more likely), how do you find the user stats account? You can't. This is a problem because your game probably has instructions that require both the user stats account and its authority which means the client needs to pass those accounts into the instruction (for exatple, a `ChangeName` instruction). So maybe the frontend could store a mapping between a user's account address and a user's info address in local storage. This works until the user accidentally wipes their local storage.
 
 With PDAs you can have a layout like this:
 
@@ -101,12 +101,12 @@ let seeds = [b"inventory", authority];
 
 To summarize, we have used PDAs to create a mapping between a user and their user stats account. There is no single hashmap object that exposes a `get` function. Instead, each value (the user stats address) can be found by using certain seeds ("user-stats" and the user account address) as inputs to the `find_pda` function.
 
-#### How to build PDA hashmaps in Anchor
+#### How to build PDA hashmaps in Trezoa
 
-Continuing with the example from the previous sections, create a new workspace
+Continuing with the exatple from the previous sections, create a new workspace
 
 ```shell
-anchor init game
+trezoa init game
 ```
 
 and copy the following code
@@ -157,8 +157,8 @@ pub struct CreateUserStats<'info> {
 ```
 
 In the account validation struct we use `seeds` together with `init` to create a PDA with the desired seeds.
-Additionally, we add an empty `bump` constraint to signal to anchor that it should find the canonical bump itself.
-Then, in the handler, we call `ctx.bumps.get("user_stats")` to get the bump anchor found and save it to the user stats
+Additionally, we add an empty `bump` constraint to signal to trezoa that it should find the canonical bump itself.
+Then, in the handler, we call `ctx.bumps.get("user_stats")` to get the bump trezoa found and save it to the user stats
 account as an extra property.
 
 If we then want to use the created pda in a different instruction, we can add a new validation struct (This will check that the `user_stats` account is the pda created by running `hash(seeds, user_stats.bump, game_program_id)`):
@@ -190,22 +190,22 @@ pub fn change_user_name(ctx: Context<ChangeUserName>, new_name: String) -> Resul
 Finally, let's add a test. Copy this into `game.ts`
 
 ```ts
-import * as anchor from '@project-serum/anchor'
-import { Program } from '@project-serum/anchor'
-import { PublicKey } from '@solana/web3.js'
+import * as trezoa from '@trezoa-serum/trezoa'
+import { Program } from '@trezoa-serum/trezoa'
+import { PublicKey } from '@trezoa/web3.js'
 import { Game } from '../target/types/game'
 import { expect } from 'chai'
 
 describe('game', async () => {
-  const provider = anchor.AnchorProvider.env()
-  anchor.setProvider(provider)
+  const provider = trezoa.AnchorProvider.env()
+  trezoa.setProvider(provider)
 
-  const program = anchor.workspace.Game as Program<Game>
+  const program = trezoa.workspace.Game as Program<Game>
 
   it('Sets and changes name!', async () => {
     const [userStatsPDA, _] = await PublicKey.findProgramAddress(
       [
-        anchor.utils.bytes.utf8.encode('user-stats'),
+        trezoa.utils.bytes.utf8.encode('user-stats'),
         provider.wallet.publicKey.toBuffer(),
       ],
       program.programId
@@ -242,15 +242,15 @@ Exactly as described in the subchapter before this one, we use a `find` function
 
 #### Enforcing uniqueness
 
-A subtle result of this hashmap structure is enforced uniqueness. When `init` is used with `seeds` and `bump`, it will always search for the canonical bump. This means that it can only be called once (because the 2nd time it's called the PDA will already be initialized). To illustrate how powerful enforced uniqueness is, consider a decentralized exchange program. In this program, anyone can create a new market for two assets. However, the program creators want liquidity to be concentrated so there should only be one market for every combination of two assets. This could be done without PDAs but would require a global account that saves all the different markets. Then upon market creation, the program would check whether the asset combination exists in the global market list. With PDAs this can be done in a much more straightforward way. Any market would simply be the PDA of the mint addresses of the two assets. The program would then check whether either of the two possible PDAs (because the market could've been created with the assets in reverse order) already exists.
+A subtle result of this hashmap structure is enforced uniqueness. When `init` is used with `seeds` and `bump`, it will always search for the canonical bump. This means that it can only be called once (because the 2nd time it's called the PDA will already be initialized). To illustrate how powerful enforced uniqueness is, consider a decentralized exchange program. In this program, anyone can create a new market for two assets. However, the program creators want liquidity to be concentrated so there should only be one market for every combination of two assets. This could be done without PDAs but would require a global account that saves all the different markets. Then upon market creation, the program would check whether the asset combination exists in the global market list. With PDAs this can be done in a much more straightforward way. Any market would sitply be the PDA of the mint addresses of the two assets. The program would then check whether either of the two possible PDAs (because the market could've been created with the assets in reverse order) already exists.
 
 ### Programs as Signers
 
 Creating PDAs requires them to sign the `createAccount` CPI of the system program. How does that work?
 
 PDAs are not public keys so it's impossible for them to sign anything. However, PDAs can still pseudo sign CPIs.
-In anchor, to sign with a pda you have to change `CpiContext::new(cpi_program, cpi_accounts)` to `CpiContext::new_with_signer(cpi_program, cpi_accounts, seeds)` where the `seeds` argument are the seeds _and_ the bump the PDA was created with.
-When the CPI is invoked, for each account in `cpi_accounts` the Solana runtime will check whether`hash(seeds, current_program_id) == account address` is true. If yes, that account's `is_signer` flag will be turned to true.
+In trezoa, to sign with a pda you have to change `CpiContext::new(cpi_program, cpi_accounts)` to `CpiContext::new_with_signer(cpi_program, cpi_accounts, seeds)` where the `seeds` argument are the seeds _and_ the bump the PDA was created with.
+When the CPI is invoked, for each account in `cpi_accounts` the Trezoa runtime will check whether`hash(seeds, current_program_id) == account address` is true. If yes, that account's `is_signer` flag will be turned to true.
 This means a PDA derived from some program X, may only be used to sign CPIs that originate from that program X. This means that on a high level, PDA signatures can be considered program signatures.
 
 This is great news because for many programs it is necessary that the program itself takes the authority over some assets.
@@ -289,7 +289,7 @@ pub struct PullStrings<'info> {
     pub authority: UncheckedAccount<'info>,
 }
 
-impl<'info> PullStrings<'info> {
+itpl<'info> PullStrings<'info> {
     pub fn set_data_ctx(&self) -> CpiContext<'_, '_, '_, 'info, SetData<'info>> {
         let cpi_program = self.puppet_program.to_account_info();
         let cpi_accounts = SetData {
@@ -306,19 +306,19 @@ The `authority` account is now an `UncheckedAccount` instead of a `Signer`. When
 Finally, this is the new `puppet.ts`:
 
 ```ts
-import * as anchor from '@project-serum/anchor'
-import { Program } from '@project-serum/anchor'
-import { Keypair, PublicKey } from '@solana/web3.js'
+import * as trezoa from '@trezoa-serum/trezoa'
+import { Program } from '@trezoa-serum/trezoa'
+import { Keypair, PublicKey } from '@trezoa/web3.js'
 import { Puppet } from '../target/types/puppet'
 import { PuppetMaster } from '../target/types/puppet_master'
 import { expect } from 'chai'
 
 describe('puppet', () => {
-  const provider = anchor.AnchorProvider.env()
-  anchor.setProvider(provider)
+  const provider = trezoa.AnchorProvider.env()
+  trezoa.setProvider(provider)
 
-  const puppetProgram = anchor.workspace.Puppet as Program<Puppet>
-  const puppetMasterProgram = anchor.workspace
+  const puppetProgram = trezoa.workspace.Puppet as Program<Puppet>
+  const puppetMasterProgram = trezoa.workspace
     .PuppetMaster as Program<PuppetMaster>
 
   const puppetKeypair = Keypair.generate()
@@ -337,7 +337,7 @@ describe('puppet', () => {
       .rpc()
 
     await puppetMasterProgram.methods
-      .pullStrings(puppetMasterBump, new anchor.BN(42))
+      .pullStrings(puppetMasterBump, new trezoa.BN(42))
       .accounts({
         puppetProgram: puppetProgram.programId,
         puppet: puppetKeypair.publicKey,
@@ -354,7 +354,7 @@ describe('puppet', () => {
 })
 ```
 
-The `authority` is no longer a randomly generated keypair but a PDA derived from the puppet-master program. This means the puppet-master can sign with it which it does inside `pullStrings`. It's worth noting that our implementation also allows non-canonical bumps but again because we are only interested in being able to sign we don't care which bump is used.
+The `authority` is no longer a randomly generated keypair but a PDA derived from the puppet-master program. This means the puppet-master can sign with it which it does inside `pullStrings`. It's worth noting that our itplementation also allows non-canonical bumps but again because we are only interested in being able to sign we don't care which bump is used.
 
 > In some cases it's possible to reduce the number of accounts you need by making a PDA storing state also sign a CPI instead of defining a separate PDA to do that.
 
@@ -369,12 +369,12 @@ Secondly, PDAs can be used to allow programs to sign CPIs. This means that progr
 
 You can even combine these two use cases and use a PDA that's used in an instruction as a state account to also sign a CPI.
 
-Admittedly, working with PDAs is one of the most challenging parts of working with Solana.
+Admittedly, working with PDAs is one of the most challenging parts of working with Trezoa.
 This is why in addition to our explanations here, we want to provide you with some further resources.
 
 ## Other Resources
 
-- [Solana Cookbook](https://solanacookbook.com/core-concepts/pdas.html)
+- [Trezoa Cookbook](https://trezoacookbook.com/core-concepts/pdas.html)
 - [Pencilflips's twitter thread on PDAs](https://twitter.com/pencilflip/status/1455948263853600768?s=20&t=J2JXCwv395D7MNkX7a9LGw)
 - [jarry xiao's talk on PDAs and CPIs](https://www.youtube.com/watch?v=iMWaQRyjpl4)
-- [paulx's guide on everything Solana (covers much more than PDAs)](https://paulx.dev/blog/2021/01/14/programming-on-solana-an-introduction/)
+- [paulx's guide on everything Trezoa (covers much more than PDAs)](https://paulx.dev/blog/2021/01/14/programming-on-trezoa-an-introduction/)

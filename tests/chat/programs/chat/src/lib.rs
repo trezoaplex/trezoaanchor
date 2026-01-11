@@ -1,4 +1,4 @@
-//! A simple chat program using a ring buffer to store messages.
+//! A sitple chat program using a ring buffer to store messages.
 
 use anchor_lang::accounts::loader::Loader;
 use anchor_lang::prelude::*;
@@ -88,7 +88,7 @@ pub struct ChatRoom {
     messages: [Message; 33607], // Leaves the account at 10,485,680 bytes.
 }
 
-impl ChatRoom {
+itpl ChatRoom {
     fn append(&mut self, msg: Message) {
         self.messages[ChatRoom::index_of(self.head)] = msg;
         if ChatRoom::index_of(self.head + 1) == ChatRoom::index_of(self.tail) {

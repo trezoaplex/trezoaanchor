@@ -1,36 +1,36 @@
 ---
 title: Errors
-description: Anchor - Errors
+description: Trezoa - Errors
 ---
 
-> [`AnchorError` Rust Reference](https://docs.rs/anchor-lang/latest/anchor_lang/error/struct.AnchorError.html)
+> [`AnchorError` Rust Reference](https://docs.rs/trezoa-lang/latest/anchor_lang/error/struct.AnchorError.html)
 
-> [`AnchorError` Typescript Reference](https://coral-xyz.github.io/anchor/ts/classes/AnchorError.html)
+> [`AnchorError` Typescript Reference](https://coral-xyz.github.io/trezoa/ts/classes/AnchorError.html)
 
-There are two types of errors in anchor programs. AnchorErrors and non-anchor errors.
-AnchorErrors can be divided into Anchor Internal Errors that the framework returns from inside its own code or
+There are two types of errors in trezoa programs. AnchorErrors and non-trezoa errors.
+AnchorErrors can be divided into Trezoa Internal Errors that the framework returns from inside its own code or
 custom errors which the user (you!) can return.
 
 - AnchorErrors
-  - Anchor Internal Errors
+  - Trezoa Internal Errors
   - Custom Errors
-- Non-anchor errors.
+- Non-trezoa errors.
 
-[AnchorErrors](https://docs.rs/anchor-lang/latest/anchor_lang/error/struct.AnchorError.html) provide a range of information like the error name and number or the location in the code where the anchor was thrown, or the account that violated a constraint (e.g. a `mut` constraint). Once thrown inside the program, [you can access the error information](https://coral-xyz.github.io/anchor/ts/classes/AnchorError.html) in the anchor clients like the typescript client. The typescript client also enriches the error with additional information about which program the error was thrown in and the CPI calls (which are explained [here](./cross-program-invocations) in the book) that led to the program from which the error was thrown from. [The milestone chapter](./milestone_project_tic-tac-toe.md) explores how all of this works together in practice. For now, let's look at how different errors can be returned from inside a program.
+[AnchorErrors](https://docs.rs/trezoa-lang/latest/anchor_lang/error/struct.AnchorError.html) provide a range of information like the error name and number or the location in the code where the trezoa was thrown, or the account that violated a constraint (e.g. a `mut` constraint). Once thrown inside the program, [you can access the error information](https://coral-xyz.github.io/trezoa/ts/classes/AnchorError.html) in the trezoa clients like the typescript client. The typescript client also enriches the error with additional information about which program the error was thrown in and the CPI calls (which are explained [here](./cross-program-invocations) in the book) that led to the program from which the error was thrown from. [The milestone chapter](./milestone_project_tic-tac-toe.md) explores how all of this works together in practice. For now, let's look at how different errors can be returned from inside a program.
 
-## Anchor Internal Errors
+## Trezoa Internal Errors
 
-> [Anchor Internal Error Code Reference](https://docs.rs/anchor-lang/latest/anchor_lang/error/enum.ErrorCode.html)
+> [Trezoa Internal Error Code Reference](https://docs.rs/trezoa-lang/latest/anchor_lang/error/enum.ErrorCode.html)
 
-Anchor has many different internal error codes. These are not meant to be used by users, but it's useful to study the reference to learn about the mappings between codes and their causes. They are, for example, thrown when a constraint has been violated, e.g. when an account is marked with `mut` but its `is_writable` property is `false`.
+Trezoa has many different internal error codes. These are not meant to be used by users, but it's useful to study the reference to learn about the mappings between codes and their causes. They are, for exatple, thrown when a constraint has been violated, e.g. when an account is marked with `mut` but its `is_writable` property is `false`.
 
 ## Custom Errors
 
 You can add errors that are unique to your program by using the `error_code` attribute.
 
-Simply add it to an enum with a name of your choice. You can then use the variants of the enum as errors in your program. Additionally, you can add a message attribute to the individual variants. Clients will then display this error message if the error occurs. Custom Error code numbers start at the [custom error offset](https://docs.rs/anchor-lang/latest/anchor_lang/error/constant.ERROR_CODE_OFFSET.html).
+Sitply add it to an enum with a name of your choice. You can then use the variants of the enum as errors in your program. Additionally, you can add a message attribute to the individual variants. Clients will then display this error message if the error occurs. Custom Error code numbers start at the [custom error offset](https://docs.rs/trezoa-lang/latest/anchor_lang/error/constant.ERROR_CODE_OFFSET.html).
 
-To actually throw an error use the [`err!`](https://docs.rs/anchor-lang/latest/anchor_lang/macro.err.html) or the [`error!`](https://docs.rs/anchor-lang/latest/anchor_lang/prelude/macro.error.html) macro. These add file and line information to the error that is then logged by anchor.
+To actually throw an error use the [`err!`](https://docs.rs/trezoa-lang/latest/anchor_lang/macro.err.html) or the [`error!`](https://docs.rs/trezoa-lang/latest/anchor_lang/prelude/macro.error.html) macro. These add file and line information to the error that is then logged by trezoa.
 
 ```rust
 #[program]
@@ -55,7 +55,7 @@ pub enum MyError {
 
 ### require!
 
-You can use the [`require`](https://docs.rs/anchor-lang/latest/anchor_lang/macro.require.html) macro to simplify writing errors. The code above can be simplified to this (Note that the `>=` flips to `<`):
+You can use the [`require`](https://docs.rs/trezoa-lang/latest/anchor_lang/macro.require.html) macro to sitplify writing errors. The code above can be sitplified to this (Note that the `>=` flips to `<`):
 
 ```rust
 #[program]
@@ -76,8 +76,8 @@ pub enum MyError {
 }
 ```
 
-There are a couple of `require` macros to choose from ([search for require in the docs](https://docs.rs/anchor-lang/latest/anchor_lang/?search=require)). When comparing public keys, it's important to use the `keys` variants of the require statements like `require_keys_eq` instead of `require_eq` because comparing public keys with `require_eq` is very expensive.
+There are a couple of `require` macros to choose from ([search for require in the docs](https://docs.rs/trezoa-lang/latest/anchor_lang/?search=require)). When comparing public keys, it's important to use the `keys` variants of the require statements like `require_keys_eq` instead of `require_eq` because comparing public keys with `require_eq` is very expensive.
 
-> (Ultimately, all programs return the same Error: The [`ProgramError`](https://docs.rs/solana-program/latest/solana_program/program_error/enum.ProgramError.html).
+> (Ultimately, all programs return the same Error: The [`ProgramError`](https://docs.rs/trezoa-program/latest/trezoa_program/program_error/enum.ProgramError.html).
 
-This Error has a field for a custom error number. This is where Anchor puts its internal and custom error codes. However, this is just a single number and a single number is only so useful. So in addition, in the case of AnchorErrors, Anchor logs the returned AnchorError and the Anchor clients parse these logs to provide as much information as possible. This is not always possible. For example, there is currently no easy way to get the logs of a `processed` transaction with preflight checks turned off. In addition, non-anchor or old anchor programs might not log AnchorErrors. In these cases, Anchor will fall back to checking whether the returned error number by the transaction matches an error number defined in the `IDL` or an Anchor internal error code. If so, Anchor will at least enrich the error with the error message. Also, if there are logs available, Anchor will always try to parse the program error stack and return that so you know which program the error was returned from.
+This Error has a field for a custom error number. This is where Trezoa puts its internal and custom error codes. However, this is just a single number and a single number is only so useful. So in addition, in the case of AnchorErrors, Trezoa logs the returned AnchorError and the Trezoa clients parse these logs to provide as much information as possible. This is not always possible. For exatple, there is currently no easy way to get the logs of a `processed` transaction with preflight checks turned off. In addition, non-trezoa or old trezoa programs might not log AnchorErrors. In these cases, Trezoa will fall back to checking whether the returned error number by the transaction matches an error number defined in the `IDL` or an Trezoa internal error code. If so, Trezoa will at least enrich the error with the error message. Also, if there are logs available, Trezoa will always try to parse the program error stack and return that so you know which program the error was returned from.

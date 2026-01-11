@@ -39,22 +39,22 @@ pub fn parse(program_mod: &syn::ItemMod) -> ParseResult<Option<State>> {
         })
         .next();
 
-    // Parse `impl` block for the state struct.
-    let impl_block: Option<syn::ItemImpl> = match strct {
+    // Parse `itpl` block for the state struct.
+    let itpl_block: Option<syn::ItemItpl> = match strct {
         None => None,
         Some((strct, _)) => mod_content
             .iter()
             .filter_map(|item| match item {
-                syn::Item::Impl(item_impl) => {
-                    let impl_ty_str = parser::tts_to_string(&item_impl.self_ty);
+                syn::Item::Itpl(item_itpl) => {
+                    let itpl_ty_str = parser::tts_to_string(&item_itpl.self_ty);
                     let strct_name = strct.ident.to_string();
-                    if item_impl.trait_.is_some() {
+                    if item_itpl.trait_.is_some() {
                         return None;
                     }
-                    if strct_name != impl_ty_str {
+                    if strct_name != itpl_ty_str {
                         return None;
                     }
-                    Some(item_impl.clone())
+                    Some(item_itpl.clone())
                 }
                 _ => None,
             })
@@ -62,23 +62,23 @@ pub fn parse(program_mod: &syn::ItemMod) -> ParseResult<Option<State>> {
     };
 
     // Parse ctor and the generic type in `Context<MY-TYPE>`.
-    let ctor_and_anchor: Option<(syn::ImplItemMethod, syn::Ident)> = impl_block
+    let ctor_and_anchor: Option<(syn::ItplItemMethod, syn::Ident)> = itpl_block
         .as_ref()
-        .map(|impl_block| {
-            let r: Option<ParseResult<_>> = impl_block
+        .map(|itpl_block| {
+            let r: Option<ParseResult<_>> = itpl_block
                 .items
                 .iter()
-                .filter_map(|item: &syn::ImplItem| match item {
-                    syn::ImplItem::Method(m) => match m.sig.ident == CTOR_METHOD_NAME {
+                .filter_map(|item: &syn::ItplItem| match item {
+                    syn::ItplItem::Method(m) => match m.sig.ident == CTOR_METHOD_NAME {
                         false => None,
                         true => Some(m),
                     },
                     _ => None,
                 })
-                .map(|m: &syn::ImplItemMethod| {
+                .map(|m: &syn::ItplItemMethod| {
                     let (_, is_zero_copy) = strct
                         .as_ref()
-                        .expect("impl_block exists therefore the struct exists");
+                        .expect("itpl_block exists therefore the struct exists");
                     let ctx_arg = {
                         if *is_zero_copy {
                             // Second param is context.
@@ -152,21 +152,21 @@ pub fn parse(program_mod: &syn::ItemMod) -> ParseResult<Option<State>> {
         .transpose()?
         .unwrap_or(None);
 
-    // Parse all methods in the above `impl` block.
-    let methods: Option<Vec<StateIx>> = impl_block
+    // Parse all methods in the above `itpl` block.
+    let methods: Option<Vec<StateIx>> = itpl_block
         .as_ref()
-        .map(|impl_block| {
-            impl_block
+        .map(|itpl_block| {
+            itpl_block
                 .items
                 .iter()
                 .filter_map(|item| match item {
-                    syn::ImplItem::Method(m) => match m.sig.ident != CTOR_METHOD_NAME {
+                    syn::ItplItem::Method(m) => match m.sig.ident != CTOR_METHOD_NAME {
                         false => None,
                         true => Some(m),
                     },
                     _ => None,
                 })
-                .map(|m: &syn::ImplItemMethod| {
+                .map(|m: &syn::ItplItemMethod| {
                     let mut args = m
                         .sig
                         .inputs
@@ -193,9 +193,9 @@ pub fn parse(program_mod: &syn::ItemMod) -> ParseResult<Option<State>> {
                             })
                         })
                         .collect::<ParseResult<Vec<IxArg>>>()?;
-                    // Remove the Anchor accounts argument
-                    let anchor = args.remove(0);
-                    let anchor_ident = ctx_accounts_ident(&anchor.raw_arg)?;
+                    // Remove the Trezoa accounts argument
+                    let trezoa = args.remove(0);
+                    let anchor_ident = ctx_accounts_ident(&trezoa.raw_arg)?;
 
                     Ok(StateIx {
                         raw_method: m.clone(),
@@ -209,13 +209,13 @@ pub fn parse(program_mod: &syn::ItemMod) -> ParseResult<Option<State>> {
         })
         .transpose()?;
 
-    // Parse all trait implementations for the above `#[state]` struct.
-    let trait_impls: Option<Vec<StateInterface>> = strct
+    // Parse all trait itplementations for the above `#[state]` struct.
+    let trait_itpls: Option<Vec<StateInterface>> = strct
         .map(|_strct| {
             mod_content
                 .iter()
                 .filter_map(|item| match item {
-                    syn::Item::Impl(item_impl) => match &item_impl.trait_ {
+                    syn::Item::Itpl(item_itpl) => match &item_itpl.trait_ {
                         None => None,
                         Some((_, path, _)) => {
                             let trait_name = path
@@ -226,20 +226,20 @@ pub fn parse(program_mod: &syn::ItemMod) -> ParseResult<Option<State>> {
                                 .ident
                                 .clone()
                                 .to_string();
-                            Some((item_impl, trait_name))
+                            Some((item_itpl, trait_name))
                         }
                     },
                     _ => None,
                 })
-                .map(|(item_impl, trait_name)| {
-                    let methods = item_impl
+                .map(|(item_itpl, trait_name)| {
+                    let methods = item_itpl
                         .items
                         .iter()
-                        .filter_map(|item: &syn::ImplItem| match item {
-                            syn::ImplItem::Method(m) => Some(m),
+                        .filter_map(|item: &syn::ItplItem| match item {
+                            syn::ItplItem::Method(m) => Some(m),
                             _ => None,
                         })
-                        .map(|m: &syn::ImplItemMethod| {
+                        .map(|m: &syn::ItplItemMethod| {
                             match m.sig.inputs.first() {
                                 None => Err(ParseError::new(
                                     m.sig.inputs.span(),
@@ -271,9 +271,9 @@ pub fn parse(program_mod: &syn::ItemMod) -> ParseResult<Option<State>> {
                                             }
                                         })
                                         .collect::<Vec<IxArg>>();
-                                    // Remove the Anchor accounts argument
-                                    let anchor = args.remove(0);
-                                    let anchor_ident = ctx_accounts_ident(&anchor.raw_arg)?;
+                                    // Remove the Trezoa accounts argument
+                                    let trezoa = args.remove(0);
+                                    let anchor_ident = ctx_accounts_ident(&trezoa.raw_arg)?;
 
                                     Ok(StateIx {
                                         raw_method: m.clone(),
@@ -298,7 +298,7 @@ pub fn parse(program_mod: &syn::ItemMod) -> ParseResult<Option<State>> {
     Ok(strct.map(|(strct, is_zero_copy)| {
         // Chop off the `#[state]` attribute. It's just a marker.
         //
-        // TODO: instead of mutating the syntax, we should just implement
+        // TODO: instead of mutating the syntax, we should just itplement
         //       a macro that does nothing.
         let mut strct = strct.clone();
         strct.attrs = vec![];
@@ -306,8 +306,8 @@ pub fn parse(program_mod: &syn::ItemMod) -> ParseResult<Option<State>> {
         State {
             name: strct.ident.to_string(),
             strct,
-            interfaces: trait_impls,
-            impl_block_and_methods: impl_block.map(|impl_block| (impl_block, methods.unwrap())),
+            interfaces: trait_itpls,
+            itpl_block_and_methods: itpl_block.map(|itpl_block| (itpl_block, methods.unwrap())),
             ctor_and_anchor,
             is_zero_copy,
         }

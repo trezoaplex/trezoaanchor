@@ -12,7 +12,7 @@ pub mod misc2 {
         pub auth: Pubkey,
     }
 
-    impl MyState {
+    itpl MyState {
         pub fn new(ctx: Context<Auth>) -> Result<Self> {
             Ok(Self {
                 data: 0,

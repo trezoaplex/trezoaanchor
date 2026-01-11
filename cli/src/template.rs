@@ -3,7 +3,7 @@ use crate::VERSION;
 use anchor_syn::idl::Idl;
 use anyhow::Result;
 use heck::{ToLowerCamelCase, ToSnakeCase, ToUpperCamelCase};
-use solana_sdk::pubkey::Pubkey;
+use trezoa_sdk::pubkey::Pubkey;
 use std::fmt::Write;
 
 pub fn default_program_id() -> Pubkey {
@@ -61,7 +61,7 @@ pub fn cargo_toml(name: &str) -> String {
         r#"[package]
 name = "{0}"
 version = "0.1.0"
-description = "Created with Anchor"
+description = "Created with Trezoa"
 edition = "2021"
 
 [lib]
@@ -76,7 +76,7 @@ cpi = ["no-entrypoint"]
 default = []
 
 [dependencies]
-anchor-lang = "{2}"
+trezoa-lang = "{2}"
 "#,
         name,
         name.to_snake_case(),
@@ -87,7 +87,7 @@ anchor-lang = "{2}"
 pub fn deploy_js_script_host(cluster_url: &str, script_path: &str) -> String {
     format!(
         r#"
-const anchor = require('@project-serum/anchor');
+const trezoa = require('@trezoa-serum/trezoa');
 
 // Deploy script defined by the user.
 const userScript = require("{0}");
@@ -95,10 +95,10 @@ const userScript = require("{0}");
 async function main() {{
     const url = "{1}";
     const preflightCommitment = 'recent';
-    const connection = new anchor.web3.Connection(url, preflightCommitment);
-    const wallet = anchor.Wallet.local();
+    const connection = new trezoa.web3.Connection(url, preflightCommitment);
+    const wallet = trezoa.Wallet.local();
 
-    const provider = new anchor.AnchorProvider(connection, wallet, {{
+    const provider = new trezoa.AnchorProvider(connection, wallet, {{
         preflightCommitment,
         commitment: 'recent',
     }});
@@ -114,7 +114,7 @@ main();
 
 pub fn deploy_ts_script_host(cluster_url: &str, script_path: &str) -> String {
     format!(
-        r#"import * as anchor from '@project-serum/anchor';
+        r#"import * as trezoa from '@trezoa-serum/trezoa';
 
 // Deploy script defined by the user.
 const userScript = require("{0}");
@@ -122,10 +122,10 @@ const userScript = require("{0}");
 async function main() {{
     const url = "{1}";
     const preflightCommitment = 'recent';
-    const connection = new anchor.web3.Connection(url, preflightCommitment);
-    const wallet = anchor.Wallet.local();
+    const connection = new trezoa.web3.Connection(url, preflightCommitment);
+    const wallet = trezoa.Wallet.local();
 
-    const provider = new anchor.AnchorProvider(connection, wallet, {{
+    const provider = new trezoa.AnchorProvider(connection, wallet, {{
         preflightCommitment,
         commitment: 'recent',
     }});
@@ -142,13 +142,13 @@ main();
 pub fn deploy_script() -> &'static str {
     r#"// Migrations are an early feature. Currently, they're nothing more than this
 // single deploy script that's invoked from the CLI, injecting a provider
-// configured from the workspace's Anchor.toml.
+// configured from the workspace's Trezoa.toml.
 
-const anchor = require("@project-serum/anchor");
+const trezoa = require("@trezoa-serum/trezoa");
 
 module.exports = async function (provider) {
   // Configure client to use the provider.
-  anchor.setProvider(provider);
+  trezoa.setProvider(provider);
 
   // Add your deploy script here.
 };
@@ -158,13 +158,13 @@ module.exports = async function (provider) {
 pub fn ts_deploy_script() -> &'static str {
     r#"// Migrations are an early feature. Currently, they're nothing more than this
 // single deploy script that's invoked from the CLI, injecting a provider
-// configured from the workspace's Anchor.toml.
+// configured from the workspace's Trezoa.toml.
 
-const anchor = require("@project-serum/anchor");
+const trezoa = require("@trezoa-serum/trezoa");
 
 module.exports = async function (provider) {
   // Configure client to use the provider.
-  anchor.setProvider(provider);
+  trezoa.setProvider(provider);
 
   // Add your deploy script here.
 };
@@ -202,15 +202,15 @@ pub struct Initialize {{}}
 
 pub fn mocha(name: &str) -> String {
     format!(
-        r#"const anchor = require("@project-serum/anchor");
+        r#"const trezoa = require("@trezoa-serum/trezoa");
 
 describe("{}", () => {{
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
   it("Is initialized!", async () => {{
     // Add your test here.
-    const program = anchor.workspace.{};
+    const program = trezoa.workspace.{};
     const tx = await program.methods.initialize().rpc();
     console.log("Your transaction signature", tx);
   }});
@@ -223,15 +223,15 @@ describe("{}", () => {{
 
 pub fn jest(name: &str) -> String {
     format!(
-        r#"const anchor = require("@project-serum/anchor");
+        r#"const trezoa = require("@trezoa-serum/trezoa");
 
 describe("{}", () => {{
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
   it("Is initialized!", async () => {{
     // Add your test here.
-    const program = anchor.workspace.{};
+    const program = trezoa.workspace.{};
     const tx = await program.methods.initialize().rpc();
     console.log("Your transaction signature", tx);
   }});
@@ -251,7 +251,7 @@ pub fn package_json(jest: bool) -> String {
             "lint": "prettier */*.js \"*/**/*{{.js,.ts}}\" --check"
         }},
         "dependencies": {{
-            "@project-serum/anchor": "^{0}"
+            "@trezoa-serum/trezoa": "^{0}"
         }},
         "devDependencies": {{
             "jest": "^29.0.3",
@@ -269,7 +269,7 @@ pub fn package_json(jest: bool) -> String {
         "lint": "prettier */*.js \"*/**/*{{.js,.ts}}\" --check"
     }},
     "dependencies": {{
-        "@project-serum/anchor": "^{0}"
+        "@trezoa-serum/trezoa": "^{0}"
     }},
     "devDependencies": {{
         "chai": "^4.3.4",
@@ -292,7 +292,7 @@ pub fn ts_package_json(jest: bool) -> String {
             "lint": "prettier */*.js \"*/**/*{{.js,.ts}}\" --check"
         }},
         "dependencies": {{
-            "@project-serum/anchor": "^{0}"
+            "@trezoa-serum/trezoa": "^{0}"
         }},
         "devDependencies": {{
             "@types/bn.js": "^5.1.0",
@@ -314,7 +314,7 @@ pub fn ts_package_json(jest: bool) -> String {
         "lint": "prettier */*.js \"*/**/*{{.js,.ts}}\" --check"
     }},
     "dependencies": {{
-        "@project-serum/anchor": "^{0}"
+        "@trezoa-serum/trezoa": "^{0}"
     }},
     "devDependencies": {{
         "chai": "^4.3.4",
@@ -335,15 +335,15 @@ pub fn ts_package_json(jest: bool) -> String {
 
 pub fn ts_mocha(name: &str) -> String {
     format!(
-        r#"import * as anchor from "@project-serum/anchor";
-import {{ Program }} from "@project-serum/anchor";
+        r#"import * as trezoa from "@trezoa-serum/trezoa";
+import {{ Program }} from "@trezoa-serum/trezoa";
 import {{ {} }} from "../target/types/{}";
 
 describe("{}", () => {{
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
-  const program = anchor.workspace.{} as Program<{}>;
+  const program = trezoa.workspace.{} as Program<{}>;
 
   it("Is initialized!", async () => {{
     // Add your test here.
@@ -362,15 +362,15 @@ describe("{}", () => {{
 
 pub fn ts_jest(name: &str) -> String {
     format!(
-        r#"import * as anchor from "@project-serum/anchor";
-import {{ Program }} from "@project-serum/anchor";
+        r#"import * as trezoa from "@trezoa-serum/trezoa";
+import {{ Program }} from "@trezoa-serum/trezoa";
 import {{ {} }} from "../target/types/{}";
 
 describe("{}", () => {{
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
-  const program = anchor.workspace.{} as Program<{}>;
+  const program = trezoa.workspace.{} as Program<{}>;
 
   it("Is initialized!", async () => {{
     // Add your test here.
@@ -417,7 +417,7 @@ pub fn ts_config(jest: bool) -> &'static str {
 
 pub fn git_ignore() -> &'static str {
     r#"
-.anchor
+.trezoa
 .DS_Store
 target
 **/*.rs.bk
@@ -428,7 +428,7 @@ test-ledger
 
 pub fn prettier_ignore() -> &'static str {
     r#"
-.anchor
+.trezoa
 .DS_Store
 target
 node_modules
@@ -445,12 +445,12 @@ pub fn node_shell(
 ) -> Result<String> {
     let mut eval_string = format!(
         r#"
-const anchor = require('@project-serum/anchor');
-const web3 = anchor.web3;
-const PublicKey = anchor.web3.PublicKey;
-const Keypair = anchor.web3.Keypair;
+const trezoa = require('@trezoa-serum/trezoa');
+const web3 = trezoa.web3;
+const PublicKey = trezoa.web3.PublicKey;
+const Keypair = trezoa.web3.Keypair;
 
-const __wallet = new anchor.Wallet(
+const __wallet = new trezoa.Wallet(
   Keypair.fromSecretKey(
     Buffer.from(
       JSON.parse(
@@ -465,11 +465,11 @@ const __wallet = new anchor.Wallet(
   ),
 );
 const __connection = new web3.Connection("{}", "processed");
-const provider = new anchor.AnchorProvider(__connection, __wallet, {{
+const provider = new trezoa.AnchorProvider(__connection, __wallet, {{
   commitment: "processed",
   preflightcommitment: "processed",
 }});
-anchor.setProvider(provider);
+trezoa.setProvider(provider);
 "#,
         wallet_path, cluster_url,
     );
@@ -478,7 +478,7 @@ anchor.setProvider(provider);
         write!(
             &mut eval_string,
             r#"
-anchor.workspace.{} = new anchor.Program({}, new PublicKey("{}"), provider);
+trezoa.workspace.{} = new trezoa.Program({}, new PublicKey("{}"), provider);
 "#,
             program.name.to_upper_camel_case(),
             serde_json::to_string(&program.idl)?,

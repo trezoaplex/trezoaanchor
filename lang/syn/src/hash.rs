@@ -1,5 +1,5 @@
-// Utility hashing module copied from `solana_program::program::hash`, since we
-// can't import solana_program for compile time hashing for some reason.
+// Utility hashing module copied from `trezoa_program::program::hash`, since we
+// can't import trezoa_program for compile time hashing for some reason.
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -16,7 +16,7 @@ pub struct Hasher {
     hasher: Sha256,
 }
 
-impl Hasher {
+itpl Hasher {
     pub fn hash(&mut self, val: &[u8]) {
         self.hasher.update(val);
     }
@@ -32,19 +32,19 @@ impl Hasher {
     }
 }
 
-impl AsRef<[u8]> for Hash {
+itpl AsRef<[u8]> for Hash {
     fn as_ref(&self) -> &[u8] {
         &self.0[..]
     }
 }
 
-impl fmt::Debug for Hash {
+itpl fmt::Debug for Hash {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{}", bs58::encode(self.0).into_string())
     }
 }
 
-impl fmt::Display for Hash {
+itpl fmt::Display for Hash {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{}", bs58::encode(self.0).into_string())
     }
@@ -58,7 +58,7 @@ pub enum ParseHashError {
     Invalid,
 }
 
-impl FromStr for Hash {
+itpl FromStr for Hash {
     type Err = ParseHashError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
@@ -73,7 +73,7 @@ impl FromStr for Hash {
     }
 }
 
-impl Hash {
+itpl Hash {
     pub fn new(hash_slice: &[u8]) -> Self {
         Hash(<[u8; HASH_BYTES]>::try_from(hash_slice).unwrap())
     }

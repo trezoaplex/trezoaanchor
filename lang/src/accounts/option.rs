@@ -1,24 +1,24 @@
 //! Option<T> type for optional accounts.
 //!
-//! # Example
+//! # Exatple
 //! ```ignore
 //! #[derive(Accounts)]
-//! pub struct Example {
+//! pub struct Exatple {
 //!     pub my_acc: Option<Account<'info, MyData>>
 //! }
 //! ```
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
 
 use crate::{
     error::ErrorCode, Accounts, AccountsClose, AccountsExit, Result, ToAccountInfos, ToAccountMetas,
 };
 
-impl<'info, T: Accounts<'info>> Accounts<'info> for Option<T> {
+itpl<'info, T: Accounts<'info>> Accounts<'info> for Option<T> {
     fn try_accounts(
         program_id: &Pubkey,
         accounts: &mut &[AccountInfo<'info>],
@@ -48,21 +48,21 @@ impl<'info, T: Accounts<'info>> Accounts<'info> for Option<T> {
             Ok(None)
         } else {
             // If the program_id doesn't equal the account key, we default to
-            // the try_accounts implementation for the inner type and then wrap that with
+            // the try_accounts itplementation for the inner type and then wrap that with
             // Some. This should handle all possible valid cases.
             T::try_accounts(program_id, accounts, ix_data, bumps, reallocs).map(Some)
         }
     }
 }
 
-impl<'info, T: ToAccountInfos<'info>> ToAccountInfos<'info> for Option<T> {
+itpl<'info, T: ToAccountInfos<'info>> ToAccountInfos<'info> for Option<T> {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
         self.as_ref()
             .map_or_else(Vec::new, |account| account.to_account_infos())
     }
 }
 
-impl<T: ToAccountMetas> ToAccountMetas for Option<T> {
+itpl<T: ToAccountMetas> ToAccountMetas for Option<T> {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
         self.as_ref()
             .expect("Cannot run `to_account_metas` on None")
@@ -70,14 +70,14 @@ impl<T: ToAccountMetas> ToAccountMetas for Option<T> {
     }
 }
 
-impl<'info, T: AccountsClose<'info>> AccountsClose<'info> for Option<T> {
+itpl<'info, T: AccountsClose<'info>> AccountsClose<'info> for Option<T> {
     fn close(&self, sol_destination: AccountInfo<'info>) -> Result<()> {
         self.as_ref()
             .map_or(Ok(()), |t| T::close(t, sol_destination))
     }
 }
 
-impl<'info, T: AccountsExit<'info>> AccountsExit<'info> for Option<T> {
+itpl<'info, T: AccountsExit<'info>> AccountsExit<'info> for Option<T> {
     fn exit(&self, program_id: &Pubkey) -> Result<()> {
         self.as_ref().map_or(Ok(()), |t| t.exit(program_id))
     }

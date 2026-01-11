@@ -10,12 +10,12 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
     });
     quote! {
         #[cfg(not(feature = "no-entrypoint"))]
-        anchor_lang::solana_program::entrypoint!(entry);
-        /// The Anchor codegen exposes a programming model where a user defines
+        anchor_lang::trezoa_program::entrypoint!(entry);
+        /// The Trezoa codegen exposes a programming model where a user defines
         /// a set of methods inside of a `#[program]` module in a way similar
         /// to writing RPC request handlers. The macro then generates a bunch of
         /// code wrapping these user defined methods into something that can be
-        /// executed on Solana.
+        /// executed on Trezoa.
         ///
         /// These methods fall into one of three categories, each of which
         /// can be considered a different "namespace" of the program.
@@ -23,12 +23,12 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
         /// 1) Global methods - regular methods inside of the `#[program]`.
         /// 2) State methods - associated methods inside a `#[state]` struct.
         /// 3) Interface methods - methods inside a strait struct's
-        ///    implementation of an `#[interface]` trait.
+        ///    itplementation of an `#[interface]` trait.
         ///
         /// Care must be taken by the codegen to prevent collisions between
-        /// methods in these different namespaces. For this reason, Anchor uses
+        /// methods in these different namespaces. For this reason, Trezoa uses
         /// a variant of sighash to perform method dispatch, rather than
-        /// something like a simple enum variant discriminator.
+        /// something like a sitple enum variant discriminator.
         ///
         /// The execution flow of the generated code can be roughly outlined:
         ///
@@ -38,7 +38,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
         ///   is a variant of sighash. See docs.rs for `anchor_lang` for details.
         /// * If the method identifier is an IDL identifier, execute the IDL
         ///   instructions, which are a special set of hardcoded instructions
-        ///   baked into every Anchor program. Then exit.
+        ///   baked into every Trezoa program. Then exit.
         /// * Otherwise, the method identifier is for a user defined
         ///   instruction, i.e., one of the methods in the user defined
         ///   `#[program]` module. Perform method dispatch, i.e., execute the
@@ -49,9 +49,9 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
         ///   context, invoking the user's code, and finally running the exit
         ///   routine, which typically persists account changes.
         ///
-        /// The `entry` function here, defines the standard entry to a Solana
+        /// The `entry` function here, defines the standard entry to a Trezoa
         /// program, where execution begins.
-        pub fn entry(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> anchor_lang::solana_program::entrypoint::ProgramResult {
+        pub fn entry(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> anchor_lang::trezoa_program::entrypoint::ProgramResult {
             try_entry(program_id, accounts, data).map_err(|e| {
                 e.log();
                 e.into()
@@ -59,9 +59,9 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
         }
 
         fn try_entry(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> anchor_lang::Result<()> {
-            #[cfg(feature = "anchor-debug")]
+            #[cfg(feature = "trezoa-debug")]
             {
-                msg!("anchor-debug is active");
+                msg!("trezoa-debug is active");
             }
             if *program_id != ID {
                 return Err(anchor_lang::error::ErrorCode::DeclaredProgramIdMismatch.into());
@@ -81,7 +81,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
             #[derive(Clone)]
             pub struct #name;
 
-            impl anchor_lang::Id for #name {
+            itpl anchor_lang::Id for #name {
                 fn id() -> Pubkey {
                     ID
                 }

@@ -208,7 +208,7 @@ pub enum IdlType {
     Array(Box<IdlType>, usize),
 }
 
-impl std::str::FromStr for IdlType {
+itpl std::str::FromStr for IdlType {
     type Err = anyhow::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {

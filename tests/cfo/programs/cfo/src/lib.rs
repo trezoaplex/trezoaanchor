@@ -1,7 +1,7 @@
 // WIP. This program has been checkpointed and is not production ready.
 
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::sysvar::instructions as tx_instructions;
+use anchor_lang::trezoa_program::sysvar::instructions as tx_instructions;
 use anchor_spl::dex::{self, Dex};
 use anchor_spl::token::{self, Mint, Token, TokenAccount};
 use lockup::program::Lockup;
@@ -583,7 +583,7 @@ pub struct DexMarketAccounts<'info> {
     bids: UncheckedAccount<'info>,
     #[account(mut)]
     asks: UncheckedAccount<'info>,
-    // The `spl_token::Account` that funds will be taken from, i.e., transferred
+    // The `tpl_token::Account` that funds will be taken from, i.e., transferred
     // from the user into the market's vault.
     //
     // For bids, this is the base currency. For asks, the quote.
@@ -691,7 +691,7 @@ pub struct Officer {
     pub bumps: OfficerBumps, // OfficerBumps::LEN
 }
 
-impl Officer {
+itpl Officer {
     pub const LEN: usize = 8 * 32 + Distribution::LEN + OfficerBumps::LEN;
 }
 
@@ -712,7 +712,7 @@ pub struct MarketAuth {
     pub bump: u8, // 1
 }
 
-impl MarketAuth {
+itpl MarketAuth {
     pub const LEN: usize = 1;
 }
 
@@ -725,7 +725,7 @@ pub struct OfficerBumps {
     pub treasury: u8, // 1
 }
 
-impl OfficerBumps {
+itpl OfficerBumps {
     pub const LEN: usize = 5;
 }
 
@@ -736,13 +736,13 @@ pub struct Distribution {
     treasury: u8, // 1
 }
 
-impl Distribution {
+itpl Distribution {
     pub const LEN: usize = 3;
 }
 
 // CpiContext transformations.
 
-impl<'info> From<&CreateOfficerOpenOrders<'info>>
+itpl<'info> From<&CreateOfficerOpenOrders<'info>>
     for CpiContext<'_, '_, '_, 'info, dex::InitOpenOrders<'info>>
 {
     fn from(accs: &CreateOfficerOpenOrders<'info>) -> Self {
@@ -757,7 +757,7 @@ impl<'info> From<&CreateOfficerOpenOrders<'info>>
     }
 }
 
-impl<'info> From<&SweepFees<'info>> for CpiContext<'_, '_, '_, 'info, dex::SweepFees<'info>> {
+itpl<'info> From<&SweepFees<'info>> for CpiContext<'_, '_, '_, 'info, dex::SweepFees<'info>> {
     fn from(sweep: &SweepFees<'info>) -> Self {
         let program = sweep.dex.dex_program.to_account_info();
         let accounts = dex::SweepFees {
@@ -772,7 +772,7 @@ impl<'info> From<&SweepFees<'info>> for CpiContext<'_, '_, '_, 'info, dex::Sweep
     }
 }
 
-impl<'info> From<&SwapToSrm<'info>>
+itpl<'info> From<&SwapToSrm<'info>>
     for CpiContext<'_, '_, '_, 'info, swap::cpi::accounts::Swap<'info>>
 {
     fn from(accs: &SwapToSrm<'info>) -> Self {
@@ -801,7 +801,7 @@ impl<'info> From<&SwapToSrm<'info>>
     }
 }
 
-impl<'info> From<&SwapToUsdc<'info>>
+itpl<'info> From<&SwapToUsdc<'info>>
     for CpiContext<'_, '_, '_, 'info, swap::cpi::accounts::Swap<'info>>
 {
     fn from(accs: &SwapToUsdc<'info>) -> Self {
@@ -830,7 +830,7 @@ impl<'info> From<&SwapToUsdc<'info>>
     }
 }
 
-impl<'info> Distribute<'info> {
+itpl<'info> Distribute<'info> {
     fn into_burn(&self) -> CpiContext<'_, '_, '_, 'info, token::Burn<'info>> {
         let program = self.token_program.to_account_info();
         let accounts = token::Burn {
@@ -862,7 +862,7 @@ impl<'info> Distribute<'info> {
     }
 }
 
-impl<'info> DropStakeReward<'info> {
+itpl<'info> DropStakeReward<'info> {
     fn into_srm_reward(
         &self,
     ) -> CpiContext<'_, '_, '_, 'info, registry::cpi::accounts::DropReward<'info>> {
@@ -967,7 +967,7 @@ fn is_stake_reward_ready(accounts: &DropStakeReward) -> Result<()> {
 // Redefintions.
 //
 // The following types are redefined so that they can be parsed into the IDL,
-// since Anchor doesn't yet support idl parsing across multiple crates.
+// since Trezoa doesn't yet support idl parsing across multiple crates.
 
 #[derive(AnchorSerialize, AnchorDeserialize)]
 pub struct ExchangeRate {
@@ -977,7 +977,7 @@ pub struct ExchangeRate {
     strict: bool,
 }
 
-impl From<ExchangeRate> for swap::ExchangeRate {
+itpl From<ExchangeRate> for swap::ExchangeRate {
     fn from(e: ExchangeRate) -> Self {
         let ExchangeRate {
             rate,

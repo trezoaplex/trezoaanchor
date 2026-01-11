@@ -1,7 +1,7 @@
 [package]
 name = "ido-pool"
 version = "0.1.0"
-description = "Created with Anchor"
+description = "Created with Trezoa"
 rust-version = "1.59"
 edition = "2021"
 
@@ -16,5 +16,5 @@ cpi = ["no-entrypoint"]
 default = []
 
 [dependencies]
-anchor-lang = { path = "../../../../lang" }
-anchor-spl = { path = "../../../../spl" }
+trezoa-lang = { path = "../../../../lang" }
+trezoa-tpl = { path = "../../../../tpl" }

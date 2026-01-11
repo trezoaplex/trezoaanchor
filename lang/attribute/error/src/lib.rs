@@ -9,13 +9,13 @@ use anchor_syn::ErrorArgs;
 use syn::{parse_macro_input, Expr};
 
 /// Generates `Error` and `type Result<T> = Result<T, Error>` types to be
-/// used as return types from Anchor instruction handlers. Importantly, the
-/// attribute implements
+/// used as return types from Trezoa instruction handlers. Importantly, the
+/// attribute itplements
 /// [`From`](https://doc.rust-lang.org/std/convert/trait.From.html) on the
 /// `ErrorCode` to support converting from the user defined error enum *into*
 /// the generated `Error`.
 ///
-/// # Example
+/// # Exatple
 ///
 /// ```ignore
 /// use anchor_lang::prelude::*;
@@ -40,10 +40,10 @@ use syn::{parse_macro_input, Expr};
 ///
 /// Note that we generate a new `Error` type so that we can return either the
 /// user defined error enum *or* a
-/// [`ProgramError`](../solana_program/enum.ProgramError.html), which is used
-/// pervasively, throughout solana program crates. The generated `Error` type
+/// [`ProgramError`](../trezoa_program/enum.ProgramError.html), which is used
+/// pervasively, throughout trezoa program crates. The generated `Error` type
 /// should almost never be used directly, as the user defined error is
-/// preferred. In the example above, `error!(MyError::Hello)`.
+/// preferred. In the exatple above, `error!(MyError::Hello)`.
 ///
 /// # Msg
 ///
@@ -65,12 +65,12 @@ pub fn error_code(
 
 /// Generates an [`Error::AnchorError`](../../anchor_lang/error/enum.Error.html) that includes file and line information.
 ///
-/// # Example
+/// # Exatple
 /// ```rust,ignore
 /// #[program]
 /// mod errors {
 ///     use super::*;
-///     pub fn example(_ctx: Context<Example>) -> Result<()> {
+///     pub fn exatple(_ctx: Context<Exatple>) -> Result<()> {
 ///         Err(error!(MyError::Hello))
 ///     }
 /// }

@@ -1,24 +1,24 @@
-const anchor = require("@project-serum/anchor");
-const serumCmn = require("@project-serum/common");
-const { TOKEN_PROGRAM_ID } = require("@solana/spl-token");
+const trezoa = require("@trezoa-serum/trezoa");
+const serumCmn = require("@trezoa-serum/common");
+const { TOKEN_PROGRAM_ID } = require("@trezoa/tpl-token");
 const utils = require("./utils");
 const { assert, expect } = require("chai");
 const nativeAssert = require("assert");
 
-anchor.utils.features.set("anchor-deprecated-state");
+trezoa.utils.features.set("trezoa-deprecated-state");
 
 describe("Lockup and Registry", () => {
   // Read the provider from the configured environmnet.
-  const provider = anchor.AnchorProvider.env();
+  const provider = trezoa.AnchorProvider.env();
   // hack so we don't have to update serum-common library
   // to the new AnchorProvider class and Provider interface
   provider.send = provider.sendAndConfirm;
 
   // Configure the client to use the provider.
-  anchor.setProvider(provider);
+  trezoa.setProvider(provider);
 
-  const lockup = anchor.workspace.Lockup;
-  const registry = anchor.workspace.Registry;
+  const lockup = trezoa.workspace.Lockup;
+  const registry = trezoa.workspace.Registry;
 
   let lockupAddress = null;
   const WHITELIST_SIZE = 10;
@@ -29,7 +29,7 @@ describe("Lockup and Registry", () => {
   it("Sets up initial test state", async () => {
     const [_mint, _god] = await serumCmn.createMintAndVault(
       provider,
-      new anchor.BN(1000000)
+      new trezoa.BN(1000000)
     );
     mint = _mint;
     god = _god;
@@ -48,12 +48,12 @@ describe("Lockup and Registry", () => {
     assert.isTrue(lockupAccount.authority.equals(provider.wallet.publicKey));
     assert.strictEqual(lockupAccount.whitelist.length, WHITELIST_SIZE);
     lockupAccount.whitelist.forEach((e) => {
-      assert.isTrue(e.programId.equals(anchor.web3.PublicKey.default));
+      assert.isTrue(e.programId.equals(trezoa.web3.PublicKey.default));
     });
   });
 
   it("Deletes the default whitelisted addresses", async () => {
-    const defaultEntry = { programId: anchor.web3.PublicKey.default };
+    const defaultEntry = { programId: trezoa.web3.PublicKey.default };
     await lockup.state.rpc.whitelistDelete(defaultEntry, {
       accounts: {
         authority: provider.wallet.publicKey,
@@ -62,7 +62,7 @@ describe("Lockup and Registry", () => {
   });
 
   it("Sets a new authority", async () => {
-    const newAuthority = anchor.web3.Keypair.generate();
+    const newAuthority = trezoa.web3.Keypair.generate();
     await lockup.state.rpc.setAuthority(newAuthority.publicKey, {
       accounts: {
         authority: provider.wallet.publicKey,
@@ -87,7 +87,7 @@ describe("Lockup and Registry", () => {
 
   it("Adds to the whitelist", async () => {
     const generateEntry = async () => {
-      let programId = anchor.web3.Keypair.generate().publicKey;
+      let programId = trezoa.web3.Keypair.generate().publicKey;
       return {
         programId,
       };
@@ -139,20 +139,20 @@ describe("Lockup and Registry", () => {
     assert.deepStrictEqual(lockupAccount.whitelist, entries.slice(1));
   });
 
-  const vesting = anchor.web3.Keypair.generate();
+  const vesting = trezoa.web3.Keypair.generate();
   let vestingAccount = null;
   let vestingSigner = null;
 
   it("Creates a vesting account", async () => {
-    const startTs = new anchor.BN(Date.now() / 1000);
-    const endTs = new anchor.BN(startTs.toNumber() + 5);
-    const periodCount = new anchor.BN(2);
+    const startTs = new trezoa.BN(Date.now() / 1000);
+    const endTs = new trezoa.BN(startTs.toNumber() + 5);
+    const periodCount = new trezoa.BN(2);
     const beneficiary = provider.wallet.publicKey;
-    const depositAmount = new anchor.BN(100);
+    const depositAmount = new trezoa.BN(100);
 
-    const vault = anchor.web3.Keypair.generate();
+    const vault = trezoa.web3.Keypair.generate();
     let [_vestingSigner, nonce] =
-      await anchor.web3.PublicKey.findProgramAddress(
+      await trezoa.web3.PublicKey.findProgramAddress(
         [vesting.publicKey.toBuffer()],
         lockup.programId
       );
@@ -173,8 +173,8 @@ describe("Lockup and Registry", () => {
           depositor: god,
           depositorAuthority: provider.wallet.publicKey,
           tokenProgram: TOKEN_PROGRAM_ID,
-          rent: anchor.web3.SYSVAR_RENT_PUBKEY,
-          clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
+          rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
+          clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
         },
         signers: [vesting, vault],
         instructions: [
@@ -196,9 +196,9 @@ describe("Lockup and Registry", () => {
     assert.isTrue(vestingAccount.grantor.equals(provider.wallet.publicKey));
     assert.isTrue(vestingAccount.outstanding.eq(depositAmount));
     assert.isTrue(vestingAccount.startBalance.eq(depositAmount));
-    assert.isTrue(vestingAccount.whitelistOwned.eq(new anchor.BN(0)));
+    assert.isTrue(vestingAccount.whitelistOwned.eq(new trezoa.BN(0)));
     assert.strictEqual(vestingAccount.nonce, nonce);
-    assert.isTrue(vestingAccount.createdTs.gt(new anchor.BN(0)));
+    assert.isTrue(vestingAccount.createdTs.gt(new trezoa.BN(0)));
     assert.isTrue(vestingAccount.startTs.eq(startTs));
     assert.isTrue(vestingAccount.endTs.eq(endTs));
     assert.isNull(vestingAccount.realizor);
@@ -207,7 +207,7 @@ describe("Lockup and Registry", () => {
   it("Fails to withdraw from a vesting account before vesting", async () => {
     await nativeAssert.rejects(
       async () => {
-        await lockup.rpc.withdraw(new anchor.BN(100), {
+        await lockup.rpc.withdraw(new trezoa.BN(100), {
           accounts: {
             vesting: vesting.publicKey,
             beneficiary: provider.wallet.publicKey,
@@ -215,7 +215,7 @@ describe("Lockup and Registry", () => {
             vault: vestingAccount.vault,
             vestingSigner: vestingSigner,
             tokenProgram: TOKEN_PROGRAM_ID,
-            clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
+            clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
           },
         });
       },
@@ -241,7 +241,7 @@ describe("Lockup and Registry", () => {
       provider.wallet.publicKey
     );
 
-    await lockup.rpc.withdraw(new anchor.BN(100), {
+    await lockup.rpc.withdraw(new trezoa.BN(100), {
       accounts: {
         vesting: vesting.publicKey,
         beneficiary: provider.wallet.publicKey,
@@ -249,27 +249,27 @@ describe("Lockup and Registry", () => {
         vault: vestingAccount.vault,
         vestingSigner,
         tokenProgram: TOKEN_PROGRAM_ID,
-        clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
+        clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
       },
     });
 
     vestingAccount = await lockup.account.vesting.fetch(vesting.publicKey);
-    assert.isTrue(vestingAccount.outstanding.eq(new anchor.BN(0)));
+    assert.isTrue(vestingAccount.outstanding.eq(new trezoa.BN(0)));
 
     const vaultAccount = await serumCmn.getTokenAccount(
       provider,
       vestingAccount.vault
     );
-    assert.isTrue(vaultAccount.amount.eq(new anchor.BN(0)));
+    assert.isTrue(vaultAccount.amount.eq(new trezoa.BN(0)));
 
     const tokenAccount = await serumCmn.getTokenAccount(provider, token);
-    assert.isTrue(tokenAccount.amount.eq(new anchor.BN(100)));
+    assert.isTrue(tokenAccount.amount.eq(new trezoa.BN(100)));
   });
 
-  const registrar = anchor.web3.Keypair.generate();
-  const rewardQ = anchor.web3.Keypair.generate();
-  const withdrawalTimelock = new anchor.BN(4);
-  const stakeRate = new anchor.BN(2);
+  const registrar = trezoa.web3.Keypair.generate();
+  const rewardQ = trezoa.web3.Keypair.generate();
+  const withdrawalTimelock = new trezoa.BN(4);
+  const stakeRate = new trezoa.BN(2);
   const rewardQLen = 170;
   let registrarAccount = null;
   let registrarSigner = null;
@@ -278,7 +278,7 @@ describe("Lockup and Registry", () => {
 
   it("Creates registry genesis", async () => {
     const [_registrarSigner, _nonce] =
-      await anchor.web3.PublicKey.findProgramAddress(
+      await trezoa.web3.PublicKey.findProgramAddress(
         [registrar.publicKey.toBuffer()],
         registry.programId
       );
@@ -319,7 +319,7 @@ describe("Lockup and Registry", () => {
           registrar: registrar.publicKey,
           poolMint,
           rewardEventQ: rewardQ.publicKey,
-          rent: anchor.web3.SYSVAR_RENT_PUBKEY,
+          rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
         },
         signers: [registrar, rewardQ],
         instructions: [
@@ -342,7 +342,7 @@ describe("Lockup and Registry", () => {
     assert.isTrue(registrarAccount.withdrawalTimelock.eq(withdrawalTimelock));
   });
 
-  const member = anchor.web3.Keypair.generate();
+  const member = trezoa.web3.Keypair.generate();
   let memberAccount = null;
   let memberSigner = null;
   let balances = null;
@@ -350,7 +350,7 @@ describe("Lockup and Registry", () => {
 
   it("Creates a member", async () => {
     const [_memberSigner, nonce] =
-      await anchor.web3.PublicKey.findProgramAddress(
+      await trezoa.web3.PublicKey.findProgramAddress(
         [registrar.publicKey.toBuffer(), member.publicKey.toBuffer()],
         registry.programId
       );
@@ -379,7 +379,7 @@ describe("Lockup and Registry", () => {
         balances,
         balancesLocked,
         tokenProgram: TOKEN_PROGRAM_ID,
-        rent: anchor.web3.SYSVAR_RENT_PUBKEY,
+        rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
       },
       instructions: [await registry.account.member.createInstruction(member)],
     });
@@ -394,7 +394,7 @@ describe("Lockup and Registry", () => {
 
     assert.isTrue(memberAccount.registrar.equals(registrar.publicKey));
     assert.isTrue(memberAccount.beneficiary.equals(provider.wallet.publicKey));
-    assert.isTrue(memberAccount.metadata.equals(anchor.web3.PublicKey.default));
+    assert.isTrue(memberAccount.metadata.equals(trezoa.web3.PublicKey.default));
     assert.strictEqual(
       JSON.stringify(memberAccount.balances),
       JSON.stringify(balances)
@@ -404,11 +404,11 @@ describe("Lockup and Registry", () => {
       JSON.stringify(balancesLocked)
     );
     assert.strictEqual(memberAccount.rewardsCursor, 0);
-    assert.isTrue(memberAccount.lastStakeTs.eq(new anchor.BN(0)));
+    assert.isTrue(memberAccount.lastStakeTs.eq(new trezoa.BN(0)));
   });
 
   it("Deposits (unlocked) to a member", async () => {
-    const depositAmount = new anchor.BN(120);
+    const depositAmount = new trezoa.BN(120);
     await registry.rpc.deposit(depositAmount, {
       accounts: {
         depositor: god,
@@ -429,7 +429,7 @@ describe("Lockup and Registry", () => {
 
   /*
   it("Stakes to a member (unlocked)", async () => {
-    const stakeAmount = new anchor.BN(10);
+    const stakeAmount = new trezoa.BN(10);
     await registry.rpc.stake(stakeAmount, false, {
       accounts: {
         // Stake instance.
@@ -445,7 +445,7 @@ describe("Lockup and Registry", () => {
         memberSigner,
         registrarSigner,
         // Misc.
-        clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
+        clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
         tokenProgram: TOKEN_PROGRAM_ID,
       },
     });
@@ -463,23 +463,23 @@ describe("Lockup and Registry", () => {
       memberAccount.balances.spt
     );
 
-    assert.isTrue(vault.amount.eq(new anchor.BN(100)));
-    assert.isTrue(vaultStake.amount.eq(new anchor.BN(20)));
-    assert.isTrue(spt.amount.eq(new anchor.BN(10)));
+    assert.isTrue(vault.amount.eq(new trezoa.BN(100)));
+    assert.isTrue(vaultStake.amount.eq(new trezoa.BN(20)));
+    assert.isTrue(spt.amount.eq(new trezoa.BN(10)));
   });
 
-  const unlockedVendor = anchor.web3.Keypair.generate();
-  const unlockedVendorVault = anchor.web3.Keypair.generate();
+  const unlockedVendor = trezoa.web3.Keypair.generate();
+  const unlockedVendorVault = trezoa.web3.Keypair.generate();
   let unlockedVendorSigner = null;
 
   it("Drops an unlocked reward", async () => {
     const rewardKind = {
       unlocked: {},
     };
-    const rewardAmount = new anchor.BN(200);
-    const expiry = new anchor.BN(Date.now() / 1000 + 5);
+    const rewardAmount = new trezoa.BN(200);
+    const expiry = new trezoa.BN(Date.now() / 1000 + 5);
     const [_vendorSigner, nonce] =
-      await anchor.web3.PublicKey.findProgramAddress(
+      await trezoa.web3.PublicKey.findProgramAddress(
         [registrar.publicKey.toBuffer(), unlockedVendor.publicKey.toBuffer()],
         registry.programId
       );
@@ -504,8 +504,8 @@ describe("Lockup and Registry", () => {
           depositorAuthority: provider.wallet.publicKey,
 
           tokenProgram: TOKEN_PROGRAM_ID,
-          clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
-          rent: anchor.web3.SYSVAR_RENT_PUBKEY,
+          clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
+          rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
         },
         signers: [unlockedVendorVault, unlockedVendor],
         instructions: [
@@ -527,7 +527,7 @@ describe("Lockup and Registry", () => {
     assert.isTrue(vendorAccount.registrar.equals(registrar.publicKey));
     assert.isTrue(vendorAccount.vault.equals(unlockedVendorVault.publicKey));
     assert.strictEqual(vendorAccount.nonce, nonce);
-    assert.isTrue(vendorAccount.poolTokenSupply.eq(new anchor.BN(10)));
+    assert.isTrue(vendorAccount.poolTokenSupply.eq(new trezoa.BN(10)));
     assert.isTrue(vendorAccount.expiryTs.eq(expiry));
     assert.isTrue(
       vendorAccount.expiryReceiver.equals(provider.wallet.publicKey)
@@ -569,20 +569,20 @@ describe("Lockup and Registry", () => {
           vendorSigner: unlockedVendorSigner,
 
           tokenProgram: TOKEN_PROGRAM_ID,
-          clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
+          clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
         },
       },
     });
 
     let tokenAccount = await serumCmn.getTokenAccount(provider, token);
-    assert.isTrue(tokenAccount.amount.eq(new anchor.BN(200)));
+    assert.isTrue(tokenAccount.amount.eq(new trezoa.BN(200)));
 
     const memberAccount = await registry.account.member.fetch(member.publicKey);
     assert.strictEqual(memberAccount.rewardsCursor, 1);
   });
 
-  const lockedVendor = anchor.web3.Keypair.generate();
-  const lockedVendorVault = anchor.web3.Keypair.generate();
+  const lockedVendor = trezoa.web3.Keypair.generate();
+  const lockedVendorVault = trezoa.web3.Keypair.generate();
   let lockedVendorSigner = null;
   let lockedRewardAmount = null;
   let lockedRewardKind = null;
@@ -590,15 +590,15 @@ describe("Lockup and Registry", () => {
   it("Drops a locked reward", async () => {
     lockedRewardKind = {
       locked: {
-        startTs: new anchor.BN(Date.now() / 1000),
-        endTs: new anchor.BN(Date.now() / 1000 + 6),
-        periodCount: new anchor.BN(2),
+        startTs: new trezoa.BN(Date.now() / 1000),
+        endTs: new trezoa.BN(Date.now() / 1000 + 6),
+        periodCount: new trezoa.BN(2),
       },
     };
-    lockedRewardAmount = new anchor.BN(200);
-    const expiry = new anchor.BN(Date.now() / 1000 + 5);
+    lockedRewardAmount = new trezoa.BN(200);
+    const expiry = new trezoa.BN(Date.now() / 1000 + 5);
     const [_vendorSigner, nonce] =
-      await anchor.web3.PublicKey.findProgramAddress(
+      await trezoa.web3.PublicKey.findProgramAddress(
         [registrar.publicKey.toBuffer(), lockedVendor.publicKey.toBuffer()],
         registry.programId
       );
@@ -623,8 +623,8 @@ describe("Lockup and Registry", () => {
           depositorAuthority: provider.wallet.publicKey,
 
           tokenProgram: TOKEN_PROGRAM_ID,
-          clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
-          rent: anchor.web3.SYSVAR_RENT_PUBKEY,
+          clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
+          rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
         },
         signers: [lockedVendorVault, lockedVendor],
         instructions: [
@@ -646,7 +646,7 @@ describe("Lockup and Registry", () => {
     assert.isTrue(vendorAccount.registrar.equals(registrar.publicKey));
     assert.isTrue(vendorAccount.vault.equals(lockedVendorVault.publicKey));
     assert.strictEqual(vendorAccount.nonce, nonce);
-    assert.isTrue(vendorAccount.poolTokenSupply.eq(new anchor.BN(10)));
+    assert.isTrue(vendorAccount.poolTokenSupply.eq(new trezoa.BN(10)));
     assert.isTrue(vendorAccount.expiryTs.eq(expiry));
     assert.isTrue(
       vendorAccount.expiryReceiver.equals(provider.wallet.publicKey)
@@ -674,10 +674,10 @@ describe("Lockup and Registry", () => {
   let vendoredVestingSigner = null;
 
   it("Claims a locked reward", async () => {
-    vendoredVesting = anchor.web3.Keypair.generate();
-    vendoredVestingVault = anchor.web3.Keypair.generate();
+    vendoredVesting = trezoa.web3.Keypair.generate();
+    vendoredVestingVault = trezoa.web3.Keypair.generate();
     let [_vendoredVestingSigner, nonce] =
-      await anchor.web3.PublicKey.findProgramAddress(
+      await trezoa.web3.PublicKey.findProgramAddress(
         [vendoredVesting.publicKey.toBuffer()],
         lockup.programId
       );
@@ -689,8 +689,8 @@ describe("Lockup and Registry", () => {
         depositor: lockedVendorVault.publicKey,
         depositorAuthority: lockedVendorSigner,
         tokenProgram: TOKEN_PROGRAM_ID,
-        rent: anchor.web3.SYSVAR_RENT_PUBKEY,
-        clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
+        rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
+        clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
       })
       // Change the signer status on the vendor signer since it's signed by the program, not the
       // client.
@@ -715,7 +715,7 @@ describe("Lockup and Registry", () => {
           vendorSigner: lockedVendorSigner,
 
           tokenProgram: TOKEN_PROGRAM_ID,
-          clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
+          clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
         },
       },
       remainingAccounts,
@@ -744,7 +744,7 @@ describe("Lockup and Registry", () => {
     assert.isTrue(
       lockupAccount.periodCount.eq(lockedRewardKind.locked.periodCount)
     );
-    assert.isTrue(lockupAccount.whitelistOwned.eq(new anchor.BN(0)));
+    assert.isTrue(lockupAccount.whitelistOwned.eq(new trezoa.BN(0)));
     assert.isTrue(lockupAccount.realizor.program.equals(registry.programId));
     assert.isTrue(lockupAccount.realizor.metadata.equals(member.publicKey));
   });
@@ -761,7 +761,7 @@ describe("Lockup and Registry", () => {
     );
     await nativeAssert.rejects(
       async () => {
-        const withdrawAmount = new anchor.BN(10);
+        const withdrawAmount = new trezoa.BN(10);
         await lockup.rpc.withdraw(withdrawAmount, {
           accounts: {
             vesting: vendoredVesting.publicKey,
@@ -770,7 +770,7 @@ describe("Lockup and Registry", () => {
             vault: vendoredVestingVault.publicKey,
             vestingSigner: vendoredVestingSigner,
             tokenProgram: TOKEN_PROGRAM_ID,
-            clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
+            clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
           },
           // TODO: trait methods generated on the client. Until then, we need to manually
           //       specify the account metas here.
@@ -783,7 +783,7 @@ describe("Lockup and Registry", () => {
         });
       },
       (err) => {
-        // Solana doesn't propagate errors across CPI. So we receive the registry's error code,
+        // Trezoa doesn't propagate errors across CPI. So we receive the registry's error code,
         // not the lockup's.
         assert.strictEqual(err.error.errorCode.number, 6020);
         assert.strictEqual(err.error.errorCode.code, "UnrealizedReward");
@@ -808,10 +808,10 @@ describe("Lockup and Registry", () => {
     );
   });
 
-  const pendingWithdrawal = anchor.web3.Keypair.generate();
+  const pendingWithdrawal = trezoa.web3.Keypair.generate();
 
   it("Unstakes (unlocked)", async () => {
-    const unstakeAmount = new anchor.BN(10);
+    const unstakeAmount = new trezoa.BN(10);
 
     await registry.rpc.startUnstake(unstakeAmount, false, {
       accounts: {
@@ -828,8 +828,8 @@ describe("Lockup and Registry", () => {
         memberSigner,
 
         tokenProgram: TOKEN_PROGRAM_ID,
-        clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
-        rent: anchor.web3.SYSVAR_RENT_PUBKEY,
+        clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
+        rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
       },
       signers: [pendingWithdrawal],
       instructions: [
@@ -852,9 +852,9 @@ describe("Lockup and Registry", () => {
       memberAccount.balances.spt
     );
 
-    assert.isTrue(vaultPw.amount.eq(new anchor.BN(20)));
-    assert.isTrue(vaultStake.amount.eq(new anchor.BN(0)));
-    assert.isTrue(spt.amount.eq(new anchor.BN(0)));
+    assert.isTrue(vaultPw.amount.eq(new trezoa.BN(20)));
+    assert.isTrue(vaultStake.amount.eq(new trezoa.BN(0)));
+    assert.isTrue(spt.amount.eq(new trezoa.BN(0)));
   });
 
   const tryEndUnstake = async () => {
@@ -871,7 +871,7 @@ describe("Lockup and Registry", () => {
 
         memberSigner,
 
-        clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
+        clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
         tokenProgram: TOKEN_PROGRAM_ID,
       },
     });
@@ -909,8 +909,8 @@ describe("Lockup and Registry", () => {
       memberAccount.balances.vaultPw
     );
 
-    assert.isTrue(vault.amount.eq(new anchor.BN(120)));
-    assert.isTrue(vaultPw.amount.eq(new anchor.BN(0)));
+    assert.isTrue(vault.amount.eq(new trezoa.BN(120)));
+    assert.isTrue(vaultPw.amount.eq(new trezoa.BN(0)));
   });
 
   it("Withdraws deposits (unlocked)", async () => {
@@ -919,7 +919,7 @@ describe("Lockup and Registry", () => {
       mint,
       provider.wallet.publicKey
     );
-    const withdrawAmount = new anchor.BN(100);
+    const withdrawAmount = new trezoa.BN(100);
     await registry.rpc.withdraw(withdrawAmount, {
       accounts: {
         registrar: registrar.publicKey,
@@ -943,7 +943,7 @@ describe("Lockup and Registry", () => {
       provider.wallet.publicKey
     );
 
-    const withdrawAmount = new anchor.BN(7);
+    const withdrawAmount = new trezoa.BN(7);
     await lockup.rpc.withdraw(withdrawAmount, {
       accounts: {
         vesting: vendoredVesting.publicKey,
@@ -952,7 +952,7 @@ describe("Lockup and Registry", () => {
         vault: vendoredVestingVault.publicKey,
         vestingSigner: vendoredVestingSigner,
         tokenProgram: TOKEN_PROGRAM_ID,
-        clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
+        clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
       },
       // TODO: trait methods generated on the client. Until then, we need to manually
       //       specify the account metas here.

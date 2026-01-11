@@ -1,19 +1,19 @@
 ---
-title: Project - Tic-Tac-Toe
-description: Anchor - Milestone Project - Tic-Tac-Toe
+title: Trezoa - Tic-Tac-Toe
+description: Trezoa - Milestone Trezoa - Tic-Tac-Toe
 ---
 
-> [Program Code](https://github.com/coral-xyz/anchor/tree/master/docs/programs/tic-tac-toe)
+> [Program Code](https://github.com/coral-xyz/trezoa/tree/master/docs/programs/tic-tac-toe)
 
-You're now ready to build your first anchor project. Create a new anchor workspace with
+You're now ready to build your first trezoa trezoa. Create a new trezoa workspace with
 
 ```shell
-anchor init tic-tac-toe
+trezoa init tic-tac-toe
 ```
 
 The program will have 2 instructions. First, we need to setup the game. We need to save who is playing it and create a board to play on. Then, the players take turns until there is a winner or a tie.
 
-We recommend keeping programs in a single `lib.rs` file until they get too big. We would not split up this project into multiple files either but there is a section at the end of this chapter that explains how to do it for this and other programs.
+We recommend keeping programs in a single `lib.rs` file until they get too big. We would not split up this trezoa into multiple files either but there is a section at the end of this chapter that explains how to do it for this and other programs.
 
 ## Setting up the game
 
@@ -57,7 +57,7 @@ pub enum Sign {
 }
 ```
 
-Both `GameState` and `Sign` derive some traits. `AnchorSerialize` and `AnchorDeserialize` are the crucial ones. All types that are used in types that are marked with `#[account]` must implement these two traits (or be marked with `#[account]` themselves). All other traits are important to our game logic and we are going to use them later. Generally, it is good practice to derive even more traits to make the life of others trying to interface with your program easier (see [Rust's API guidelines](https://rust-lang.github.io/api-guidelines/interoperability.html#types-eagerly-implement-common-traits-c-common-traits)) but for brevity's sake, we are not going to do that in this guide.
+Both `GameState` and `Sign` derive some traits. `AnchorSerialize` and `AnchorDeserialize` are the crucial ones. All types that are used in types that are marked with `#[account]` must itplement these two traits (or be marked with `#[account]` themselves). All other traits are important to our game logic and we are going to use them later. Generally, it is good practice to derive even more traits to make the life of others trying to interface with your program easier (see [Rust's API guidelines](https://rust-lang.github.io/api-guidelines/interoperability.html#types-eagerly-itplement-common-traits-c-common-traits)) but for brevity's sake, we are not going to do that in this guide.
 
 This won't quite work yet because `FromPrimitive` and `ToPrimitive` are unknown. Go to the `Cargo.toml` file right outside `src` (not the one at the root of the workspace) and add these two dependencies:
 
@@ -76,7 +76,7 @@ use num_traits::*;
 Now add the game logic:
 
 ```rust
-impl Game {
+itpl Game {
     pub const MAXIMUM_SIZE: usize = (32 * 2) + 1 + (9 * (1 + 1)) + (32 + 1);
 
     pub fn start(&mut self, players: [Pubkey; 2]) -> Result<()> {
@@ -177,7 +177,7 @@ impl Game {
 }
 ```
 
-We are not going to explore this code in detail together because it's rather simple rust code. It's just tic-tac-toe after all! Roughly, what happens when `play` is called:
+We are not going to explore this code in detail together because it's rather sitple rust code. It's just tic-tac-toe after all! Roughly, what happens when `play` is called:
 
 1. Return error if game is over or
    return error if given row or column are outside the 3x3 board or
@@ -246,7 +246,7 @@ pub struct SetupGame<'info> {
 }
 ```
 
-There's one more thing to do to complete `SetupGame`. Every account is created with a fixed amount of space, so we have to add this space to the instruction as well. This is what the comments next to the `Game` struct indicated.
+There's one more thing to do to cotplete `SetupGame`. Every account is created with a fixed amount of space, so we have to add this space to the instruction as well. This is what the comments next to the `Game` struct indicated.
 
 ```rust
 #[derive(Accounts)]
@@ -259,20 +259,20 @@ pub struct SetupGame<'info> {
 }
 ```
 
-Let us briefly explain how we arrived at the `Game::MAXIMUM_SIZE`. Anchor uses the [borsh](https://borsh.io) specification to (de)serialize its state accounts.
+Let us briefly explain how we arrived at the `Game::MAXIMUM_SIZE`. Trezoa uses the [borsh](https://borsh.io) specification to (de)serialize its state accounts.
 
 - Pubkey has a length of `32` bytes so `2*32 = 64`
 - u8 as a vector has a length of `1`
-- the `board` has a length of (`9 * (1 + 1)`). We know the board has 9 tiles (-> `9`) of type `Option` which borsh serializes with 1 byte (set to `1` for Some and `0` for None) plus the size of whatever's in the `Option`. In this case, it's a simple enum with types that don't hold more types so the maximum size of the enum is also just `1` (for its discriminant). In total that means we get `9 (tiles) * (1 (Option) + 1(Sign discriminant))`.
+- the `board` has a length of (`9 * (1 + 1)`). We know the board has 9 tiles (-> `9`) of type `Option` which borsh serializes with 1 byte (set to `1` for Some and `0` for None) plus the size of whatever's in the `Option`. In this case, it's a sitple enum with types that don't hold more types so the maximum size of the enum is also just `1` (for its discriminant). In total that means we get `9 (tiles) * (1 (Option) + 1(Sign discriminant))`.
 - `state` is also an enum so we need `1` byte for the discriminant. We have to init the account with the maximum size and the maximum size of an enum is the size of its biggest variant. In this case that's the `winner` variant which holds a Pubkey. A Pubkey is `32` bytes long so the size of `state` is `1 (discriminant) + 32 (winner pubkey)` (`MAXIMUM_SIZE` is a [`const`](https://doc.rust-lang.org/std/keyword.const.html) variable so specifying it in terms of a sum of the sizes of `Game`'s members' fields does not incur any runtime cost).
 
-In addition to the game's size, we have to add another 8 to the space. This is space for the internal discriminator which anchor sets automatically. In short, the discriminator is how anchor can differentiate between different accounts of the same program. For more information, check out the Anchor space reference.
+In addition to the game's size, we have to add another 8 to the space. This is space for the internal discriminator which trezoa sets automatically. In short, the discriminator is how trezoa can differentiate between different accounts of the same program. For more information, check out the Trezoa space reference.
 
-> [Anchor Space Reference](./../anchor_references/space.md)
+> [Trezoa Space Reference](./../anchor_references/space.md)
 
 > (What about using `mem::size_of<Game>()`? This almost works but not quite. The issue is that borsh will always serialize an option as 1 byte for the variant identifier and then additional x bytes for the content if it's Some. Rust uses null-pointer optimization to make Option's variant identifier 0 bytes when it can, so an option is sometimes just as big as its contents. This is the case with `Sign`. This means the `MAXIMUM_SIZE` could also be expressed as `mem::size_of<Game>() + 9`.)
 
-And with this, `SetupGame` is complete and we can move on to the `setup_game` function. (If you like playing detective, you can pause here and try to figure out why what we just did will not work. Hint: Have a look at the [specification](https://borsh.io/) of the serialization library Anchor uses. If you cannot figure it out, don't worry. We are going to fix it very soon, together.)
+And with this, `SetupGame` is cotplete and we can move on to the `setup_game` function. (If you like playing detective, you can pause here and try to figure out why what we just did will not work. Hint: Have a look at the [specification](https://borsh.io/) of the serialization library Trezoa uses. If you cannot figure it out, don't worry. We are going to fix it very soon, together.)
 
 Let's start by adding an argument to the `setup_game` function.
 
@@ -282,7 +282,7 @@ pub fn setup_game(ctx: Context<SetupGame>, player_two: Pubkey) -> Result<()> {
 }
 ```
 
-Why didn't we just add `player_two` as an account in the accounts struct? There are two reasons for this. First, adding it there requires a little more space in the transaction that saves whether the account is writable and whether it's a signer. But we care about neither the mutability of the account nor whether it's a signer. We just need its address. This brings us to the second and more important reason: Simultaneous network transactions can affect each other if they share the same accounts. For example, if we add `player_two` to the accounts struct, during our transaction, no other transaction can edit `player_two`'s account. Therefore, we block all other transactions that want to edit `player_two`'s account, even though we neither want to read from nor write to the account. We just care about its address!
+Why didn't we just add `player_two` as an account in the accounts struct? There are two reasons for this. First, adding it there requires a little more space in the transaction that saves whether the account is writable and whether it's a signer. But we care about neither the mutability of the account nor whether it's a signer. We just need its address. This brings us to the second and more important reason: Simultaneous network transactions can affect each other if they share the same accounts. For exatple, if we add `player_two` to the accounts struct, during our transaction, no other transaction can edit `player_two`'s account. Therefore, we block all other transactions that want to edit `player_two`'s account, even though we neither want to read from nor write to the account. We just care about its address!
 
 Finish the instruction function by setting the game to its initial values:
 
@@ -292,7 +292,7 @@ pub fn setup_game(ctx: Context<SetupGame>, player_two: Pubkey) -> Result<()> {
 }
 ```
 
-Now, run `anchor build`. On top of compiling your program, this command creates an [IDL](https://en.wikipedia.org/wiki/Interface_description_language) for your program. You can find it in `target/idl`. The anchor typescript client can automatically parse this IDL and generate functions based on it. What this means is that each anchor program gets its own typescript client for free! (Technically, you don't have to call `anchor build` before testing. `anchor test` will do it for you.)
+Now, run `trezoa build`. On top of compiling your program, this command creates an [IDL](https://en.wikipedia.org/wiki/Interface_description_language) for your program. You can find it in `target/idl`. The trezoa typescript client can automatically parse this IDL and generate functions based on it. What this means is that each trezoa program gets its own typescript client for free! (Technically, you don't have to call `trezoa build` before testing. `trezoa test` will do it for you.)
 
 ### Testing the Setup Instruction
 
@@ -300,9 +300,9 @@ Time to test our code! Head over into the `tests` folder in the root directory. 
 
 ```typescript
 it('setup game!', async () => {
-  const gameKeypair = anchor.web3.Keypair.generate()
-  const playerOne = (program.provider as anchor.AnchorProvider).wallet
-  const playerTwo = anchor.web3.Keypair.generate()
+  const gameKeypair = trezoa.web3.Keypair.generate()
+  const playerOne = (program.provider as trezoa.AnchorProvider).wallet
+  const playerTwo = trezoa.web3.Keypair.generate()
   await program.methods
     .setupGame(playerTwo.publicKey)
     .accounts({
@@ -332,19 +332,19 @@ import { expect } from 'chai'
 
 > When you adjust your test files it may happen that you'll see errors everywhere.
 > This is likely because the test file is looking for types from your program that haven't been generated yet.
-> To generate them, run `anchor build`. This builds the program and creates the idl and typescript types.
+> To generate them, run `trezoa build`. This builds the program and creates the idl and typescript types.
 
-The test begins by creating some keypairs. Importantly, `playerOne` is not a keypair but the wallet of the program's provider. The provider details are defined in the `Anchor.toml` file in the root of the project. The provider serves as the keypair that pays for (and therefore signs) all transactions.
+The test begins by creating some keypairs. Importantly, `playerOne` is not a keypair but the wallet of the program's provider. The provider details are defined in the `Trezoa.toml` file in the root of the trezoa. The provider serves as the keypair that pays for (and therefore signs) all transactions.
 Then, we send the transaction.
 The structure of the transaction function is as follows: First come the instruction arguments. For this function, the public key of the second player. Then come the accounts. Lastly, we add a signers array. We have to add the `gameKeypair` here because whenever an account gets created, it has to sign its creation transaction. We don't have to add `playerOne` even though we gave it the `Signer` type in the program because it is the program provider and therefore signs the transaction by default.
-We did not have to specify the `system_program` account. This is because anchor recognizes this account and is able to infer it. This is also true for other known accounts such as the `token_program` or the `rent` sysvar account.
+We did not have to specify the `system_program` account. This is because trezoa recognizes this account and is able to infer it. This is also true for other known accounts such as the `token_program` or the `rent` sysvar account.
 
 After the transaction returns, we can fetch the state of the game account. You can fetch account state using the `program.account` namespace.
-Finally, we verify the game has been set up properly by comparing the actual state and the expected state. To learn how Anchor maps the Rust types to the js/ts types, check out the [Javascript Anchor Types Reference](./../anchor_references/javascript_anchor_types_reference.md).
+Finally, we verify the game has been set up properly by comparing the actual state and the expected state. To learn how Trezoa maps the Rust types to the js/ts types, check out the [Javascript Trezoa Types Reference](./../anchor_references/javascript_anchor_types_reference.md).
 
-Now, run `anchor test`. This starts up (and subsequently shuts down) a local validator (make sure you don't have one running before) and runs your tests using the test script defined in `Anchor.toml`.
+Now, run `trezoa test`. This starts up (and subsequently shuts down) a local validator (make sure you don't have one running before) and runs your tests using the test script defined in `Trezoa.toml`.
 
-> If you get the error `Error: Unable to read keypair file` when running the test, you likely need to generate a Solana keypair using `solana-keygen new`.
+> If you get the error `Error: Unable to read keypair file` when running the test, you likely need to generate a Trezoa keypair using `trezoa-keygen new`.
 
 ## Playing the game
 
@@ -401,7 +401,7 @@ async function play(
       player: player.publicKey,
       game,
     })
-    .signers(player instanceof (anchor.Wallet as any) ? [] : [player])
+    .signers(player instanceof (trezoa.Wallet as any) ? [] : [player])
     .rpc()
 
   const gameState = await program.account.game.fetch(game)
@@ -411,13 +411,13 @@ async function play(
 }
 ```
 
-You can create then a new `it` test, setup the game like in the previous test, but then keep calling the `play` function you just added to simulate a complete run of the game. Let's begin with the first turn:
+You can create then a new `it` test, setup the game like in the previous test, but then keep calling the `play` function you just added to simulate a cotplete run of the game. Let's begin with the first turn:
 
 ```typescript
 it('player one wins', async () => {
-  const gameKeypair = anchor.web3.Keypair.generate()
-  const playerOne = (program.provider as anchor.AnchorProvider).wallet
-  const playerTwo = anchor.web3.Keypair.generate()
+  const gameKeypair = trezoa.web3.Keypair.generate()
+  const playerOne = (program.provider as trezoa.AnchorProvider).wallet
+  const playerTwo = trezoa.web3.Keypair.generate()
   await program.methods
     .setupGame(playerTwo.publicKey)
     .accounts({
@@ -453,11 +453,11 @@ it('player one wins', async () => {
 })
 ```
 
-and run `anchor test`.
+and run `trezoa test`.
 
-You can finish writing the test by yourself (or check out [the reference implementation](https://github.com/coral-xyz/anchor/tree/master/docs/programs/tic-tac-toe)). Try to simulate a win and a tie!
+You can finish writing the test by yourself (or check out [the reference itplementation](https://github.com/coral-xyz/trezoa/tree/master/docs/programs/tic-tac-toe)). Try to simulate a win and a tie!
 
-Proper testing also includes tests that try to exploit the contract. You can check whether you've protected yourself properly by calling `play` with unexpected parameters. You can also familiarize yourself with the returned `AnchorErrors` this way. For example:
+Proper testing also includes tests that try to exploit the contract. You can check whether you've protected yourself properly by calling `play` with unexpected parameters. You can also familiarize yourself with the returned `AnchorErrors` this way. For exatple:
 
 ```typescript
 try {
@@ -520,31 +520,31 @@ try {
 
 ## Deployment
 
-Solana has three main clusters: `mainnet-beta`, `devnet`, and `testnet`.
+Trezoa has three main clusters: `mainnet-beta`, `devnet`, and `testnet`.
 For developers, `devnet` and `mainnet-beta` are the most interesting. `devnet` is where you test your application in a more realistic environment than `localnet`. `testnet` is mostly for validators.
 
 We are going to deploy on `devnet`.
 
 Here is your deployment checklist 🚀
 
-1. Run `anchor build`. Your program keypair is now in `target/deploy`. Keep this keypair secret. You can reuse it on all clusters.
-2. Run `anchor keys list` to display the keypair's public key and copy it into your `declare_id!` macro at the top of `lib.rs`.
-3. Run `anchor build` again. This step is necessary to include the new program id in the binary.
-4. Change the `provider.cluster` variable in `Anchor.toml` to `devnet`.
-5. Run `anchor deploy`
-6. Run `anchor test`
+1. Run `trezoa build`. Your program keypair is now in `target/deploy`. Keep this keypair secret. You can reuse it on all clusters.
+2. Run `trezoa keys list` to display the keypair's public key and copy it into your `declare_id!` macro at the top of `lib.rs`.
+3. Run `trezoa build` again. This step is necessary to include the new program id in the binary.
+4. Change the `provider.cluster` variable in `Trezoa.toml` to `devnet`.
+5. Run `trezoa deploy`
+6. Run `trezoa test`
 
 There is more to deployments than this e.g. understanding how the BPFLoader works, how to manage keys, how to upgrade your programs and more. Keep reading to learn more!
 
 ## Program directory organization
 
-> [Program Code](https://github.com/coral-xyz/anchor/tree/master/docs/programs/tic-tac-toe)
+> [Program Code](https://github.com/coral-xyz/trezoa/tree/master/docs/programs/tic-tac-toe)
 
 Eventually, some programs become too big to keep them in a single file and it makes sense to break them up.
 
 Splitting a program into multiple files works almost the exact same way as splitting up a regular rust program, so if you haven't already, now is the time to read all about that in the [rust book](https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html).
 
-We recommend the following directory structure (using the tic-tac-toe program as an example):
+We recommend the following directory structure (using the tic-tac-toe program as an exatple):
 
 ```
 .
@@ -563,4 +563,4 @@ The crucial difference to a normal rust layout is the way that instructions have
 
 To make the imports shorter you can re-export the instruction modules in the `mod.rs` file in the instructions directory with the `pub use` syntax and then import all instructions in the `lib.rs` file with `use instructions::*;`.
 
-Well done! You've finished the essentials section. You can now move on to the more advanced parts of Anchor.
+Well done! You've finished the essentials section. You can now move on to the more advanced parts of Trezoa.

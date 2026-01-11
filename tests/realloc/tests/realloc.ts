@@ -1,21 +1,21 @@
-import * as anchor from "@project-serum/anchor";
-import { AnchorError, Program } from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { AnchorError, Program } from "@trezoa-serum/trezoa";
 import { assert } from "chai";
 import { Realloc } from "../target/types/realloc";
 
 describe("realloc", () => {
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
-  const program = anchor.workspace.Realloc as Program<Realloc>;
+  const program = trezoa.workspace.Realloc as Program<Realloc>;
   const authority = (program.provider as any).wallet
-    .payer as anchor.web3.Keypair;
+    .payer as trezoa.web3.Keypair;
 
-  let sample: anchor.web3.PublicKey;
+  let satple: trezoa.web3.PublicKey;
 
   before(async () => {
-    [sample] = await anchor.web3.PublicKey.findProgramAddress(
-      [Buffer.from("sample")],
+    [satple] = await trezoa.web3.PublicKey.findProgramAddress(
+      [Buffer.from("satple")],
       program.programId
     );
   });
@@ -23,19 +23,19 @@ describe("realloc", () => {
   it("initialized", async () => {
     await program.methods
       .initialize()
-      .accounts({ authority: authority.publicKey, sample })
+      .accounts({ authority: authority.publicKey, satple })
       .rpc();
 
-    const samples = await program.account.sample.all();
-    assert.lengthOf(samples, 1);
-    assert.lengthOf(samples[0].account.data, 1);
+    const satples = await program.account.satple.all();
+    assert.lengthOf(satples, 1);
+    assert.lengthOf(satples[0].account.data, 1);
   });
 
   it("fails if delta bytes exceeds permitted limit", async () => {
     try {
       await program.methods
         .realloc(10250)
-        .accounts({ authority: authority.publicKey, sample })
+        .accounts({ authority: authority.publicKey, satple })
         .rpc();
       assert.ok(false);
     } catch (e) {
@@ -51,20 +51,20 @@ describe("realloc", () => {
   it("realloc additive", async () => {
     await program.methods
       .realloc(5)
-      .accounts({ authority: authority.publicKey, sample })
+      .accounts({ authority: authority.publicKey, satple })
       .rpc();
 
-    const s = await program.account.sample.fetch(sample);
+    const s = await program.account.satple.fetch(satple);
     assert.lengthOf(s.data, 5);
   });
 
   it("realloc substractive", async () => {
     await program.methods
       .realloc(1)
-      .accounts({ authority: authority.publicKey, sample })
+      .accounts({ authority: authority.publicKey, satple })
       .rpc();
 
-    const s = await program.account.sample.fetch(sample);
+    const s = await program.account.satple.fetch(satple);
     assert.lengthOf(s.data, 1);
   });
 
@@ -74,8 +74,8 @@ describe("realloc", () => {
         .realloc2(1000)
         .accounts({
           authority: authority.publicKey,
-          sample1: sample,
-          sample2: sample,
+          satple1: satple,
+          satple2: satple,
         })
         .rpc();
     } catch (e) {

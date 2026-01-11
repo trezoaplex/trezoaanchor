@@ -1,5 +1,5 @@
 import EventEmitter from "eventemitter3";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey } from "@trezoa/web3.js";
 import { Idl, IdlInstruction, IdlAccountItem, IdlStateMethod } from "../idl.js";
 import { Accounts } from "./context.js";
 

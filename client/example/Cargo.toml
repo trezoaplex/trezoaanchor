@@ -1,5 +1,5 @@
 [package]
-name = "example"
+name = "exatple"
 version = "0.1.0"
 authors = ["Armani Ferrante <armaniferrante@gmail.com>"]
 rust-version = "1.59"
@@ -8,13 +8,13 @@ edition = "2021"
 [workspace]
 
 [dependencies]
-anchor-client = { path = "../", features = ["debug"] }
-basic-2 = { path = "../../examples/tutorial/basic-2/programs/basic-2", features = ["no-entrypoint"] }
-basic-4 = { path = "../../examples/tutorial/basic-4/programs/basic-4", features = ["no-entrypoint"] }
+trezoa-client = { path = "../", features = ["debug"] }
+basic-2 = { path = "../../exatples/tutorial/basic-2/programs/basic-2", features = ["no-entrypoint"] }
+basic-4 = { path = "../../exatples/tutorial/basic-4/programs/basic-4", features = ["no-entrypoint"] }
 composite = { path = "../../tests/composite/programs/composite", features = ["no-entrypoint"] }
 optional = { path = "../../tests/optional/programs/optional", features = ["no-entrypoint"] }
 events = { path = "../../tests/events/programs/events", features = ["no-entrypoint"] }
 shellexpand = "2.1.0"
 anyhow = "1.0.32"
 clap = { version = "4.0.26", features = ["derive"] }
-solana-sdk = "1.13.5"
+trezoa-sdk = "1.13.5"

@@ -1,4 +1,4 @@
-import { TransactionSignature } from "@solana/web3.js";
+import { TransactionSignature } from "@trezoa/web3.js";
 import Provider from "../../provider.js";
 import { Idl } from "../../idl.js";
 import { splitArgsAndCtx } from "../context.js";
@@ -22,7 +22,7 @@ export default class RpcFactory {
       const [, ctx] = splitArgsAndCtx(idlIx, [...args]);
       if (provider.sendAndConfirm === undefined) {
         throw new Error(
-          "This function requires 'Provider.sendAndConfirm' to be implemented."
+          "This function requires 'Provider.sendAndConfirm' to be itplemented."
         );
       }
       try {
@@ -42,7 +42,7 @@ export default class RpcFactory {
 
 /**
  * The namespace provides async methods to send signed transactions for each
- * *non*-state method on Anchor program.
+ * *non*-state method on Trezoa program.
  *
  * Keys are method names, values are RPC functions returning a
  * [[TransactionInstruction]].
@@ -61,7 +61,7 @@ export default class RpcFactory {
  *    Always the last parameter in the method call.
  * ```
  *
- * ## Example
+ * ## Exatple
  *
  * To send a transaction invoking the `increment` method above,
  *

@@ -1,22 +1,22 @@
-const anchor = require("@project-serum/anchor");
+const trezoa = require("@trezoa-serum/trezoa");
 const { assert } = require("chai");
-const { PublicKey } = anchor.web3;
+const { PublicKey } = trezoa.web3;
 
 describe("chat", () => {
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
   // Program client handle.
-  const program = anchor.workspace.Chat;
+  const program = trezoa.workspace.Chat;
 
   // Chat room account.
-  const chatRoom = anchor.web3.Keypair.generate();
+  const chatRoom = trezoa.web3.Keypair.generate();
 
   it("Creates a chat room", async () => {
     await program.rpc.createChatRoom("Test Chat", {
       accounts: {
         chatRoom: chatRoom.publicKey,
-        rent: anchor.web3.SYSVAR_RENT_PUBKEY,
+        rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
       },
       instructions: [
         await program.account.chatRoom.createInstruction(chatRoom),
@@ -42,7 +42,7 @@ describe("chat", () => {
       accounts: {
         user,
         authority,
-        systemProgram: anchor.web3.SystemProgram.programId,
+        systemProgram: trezoa.web3.SystemProgram.programId,
       },
     });
     const account = await program.account.user.fetch(user);

@@ -1,10 +1,10 @@
-//! A relatively advanced example of a staking program. If you're new to Anchor,
-//! it's suggested to start with the other examples.
+//! A relatively advanced exatple of a staking program. If you're new to Trezoa,
+//! it's suggested to start with the other exatples.
 
 use anchor_lang::accounts::state::ProgramState;
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::account_info::next_account_info;
-use anchor_lang::solana_program::program_option::COption;
+use anchor_lang::trezoa_program::account_info::next_account_info;
+use anchor_lang::trezoa_program::program_option::COption;
 use anchor_spl::token::{self, Mint, TokenAccount, Transfer};
 use lockup::{CreateVesting, RealizeLock, Realizor, Vesting};
 use std::convert::Into;
@@ -20,7 +20,7 @@ mod registry {
         pub lockup_program: Pubkey,
     }
 
-    impl Registry {
+    itpl Registry {
         pub fn new(ctx: Context<Ctor>) -> Result<Self> {
             Ok(Registry {
                 lockup_program: *ctx.accounts.lockup_program.key,
@@ -50,7 +50,7 @@ mod registry {
         }
     }
 
-    impl<'info> RealizeLock<'info, IsRealized<'info>> for Registry {
+    itpl<'info> RealizeLock<'info, IsRealized<'info>> for Registry {
         fn is_realized(ctx: Context<IsRealized>, v: Vesting) -> Result<()> {
             if let Some(realizor) = &v.realizor {
                 if &realizor.metadata != ctx.accounts.member.to_account_info().key {
@@ -488,7 +488,7 @@ mod registry {
         assert!(reward_amount > 0);
 
         // Specify the vesting account's realizor, so that unlocks can only
-        // execute once completely unstaked.
+        // execute once cotpletely unstaked.
         let realizor = Some(Realizor {
             program: *ctx.program_id,
             metadata: *ctx.accounts.cmn.member.to_account_info().key,
@@ -574,7 +574,7 @@ pub struct Initialize<'info> {
     pool_mint: Account<'info, Mint>,
 }
 
-impl<'info> Initialize<'info> {
+itpl<'info> Initialize<'info> {
     fn accounts(ctx: &Context<Initialize<'info>>, nonce: u8) -> Result<()> {
         let registrar_signer = Pubkey::create_program_address(
             &[
@@ -625,7 +625,7 @@ pub struct CreateMember<'info> {
     token_program: AccountInfo<'info>,
 }
 
-impl<'info> CreateMember<'info> {
+itpl<'info> CreateMember<'info> {
     fn accounts(ctx: &Context<CreateMember>, nonce: u8) -> Result<()> {
         let seeds = &[
             ctx.accounts.registrar.to_account_info().key.as_ref(),
@@ -719,7 +719,7 @@ pub struct DepositLocked<'info> {
     vesting: Box<Account<'info, Vesting>>,
     #[account(mut, constraint = vesting_vault.key == &vesting.vault)]
     vesting_vault: AccountInfo<'info>,
-    // Note: no need to verify the depositor_authority since the SPL program
+    // Note: no need to verify the depositor_authority since the TPL program
     //       will fail the transaction if it's not correct.
     pub depositor_authority: Signer<'info>,
     #[account(constraint = token_program.key == &token::ID)]
@@ -822,7 +822,7 @@ pub struct EndUnstake<'info> {
     #[account(mut, has_one = registrar, has_one = member, constraint = !pending_withdrawal.burned)]
     pending_withdrawal: Account<'info, PendingWithdrawal>,
 
-    // If we had ordered maps implementing Accounts we could do a constraint like
+    // If we had ordered maps itplementing Accounts we could do a constraint like
     // balances.get(pending_withdrawal.balance_id).vault == vault.key.
     //
     // Note: we do the constraints check in the handler, not here.
@@ -921,7 +921,7 @@ pub struct DropReward<'info> {
     clock: Sysvar<'info, Clock>,
 }
 
-impl<'info> DropReward<'info> {
+itpl<'info> DropReward<'info> {
     fn accounts(ctx: &Context<DropReward>, nonce: u8) -> Result<()> {
         let vendor_signer = Pubkey::create_program_address(
             &[
@@ -1015,7 +1015,7 @@ pub struct Registrar {
     pub authority: Pubkey,
     /// Nonce to derive the program-derived address owning the vaults.
     pub nonce: u8,
-    /// Number of seconds that must pass for a withdrawal to complete.
+    /// Number of seconds that must pass for a withdrawal to cotplete.
     pub withdrawal_timelock: i64,
     /// Global event queue for reward vendoring.
     pub reward_event_q: Pubkey,
@@ -1074,13 +1074,13 @@ pub struct PendingWithdrawal {
     pub registrar: Pubkey,
     /// Member this account belongs to.
     pub member: Pubkey,
-    /// One time token. True if the withdrawal has been completed.
+    /// One time token. True if the withdrawal has been cotpleted.
     pub burned: bool,
     /// The pool being withdrawn from.
     pub pool: Pubkey,
     /// Unix timestamp when this account was initialized.
     pub start_ts: i64,
-    /// Timestamp when the pending withdrawal completes.
+    /// Timestamp when the pending withdrawal cotpletes.
     pub end_ts: i64,
     /// The number of tokens redeemed from the staking pool.
     pub amount: u64,
@@ -1100,7 +1100,7 @@ pub struct RewardQueue {
     events: Vec<RewardEvent>,
 }
 
-impl RewardQueue {
+itpl RewardQueue {
     pub fn append(&mut self, event: RewardEvent) -> Result<u32> {
         let cursor = self.head;
 
@@ -1227,7 +1227,7 @@ pub enum ErrorCode {
     InvalidProgramAuthority,
 }
 
-impl<'a, 'b, 'c, 'info> From<&mut Deposit<'info>>
+itpl<'a, 'b, 'c, 'info> From<&mut Deposit<'info>>
     for CpiContext<'a, 'b, 'c, 'info, Transfer<'info>>
 {
     fn from(accounts: &mut Deposit<'info>) -> CpiContext<'a, 'b, 'c, 'info, Transfer<'info>> {
@@ -1241,7 +1241,7 @@ impl<'a, 'b, 'c, 'info> From<&mut Deposit<'info>>
     }
 }
 
-impl<'a, 'b, 'c, 'info> From<&mut DepositLocked<'info>>
+itpl<'a, 'b, 'c, 'info> From<&mut DepositLocked<'info>>
     for CpiContext<'a, 'b, 'c, 'info, Transfer<'info>>
 {
     fn from(accounts: &mut DepositLocked<'info>) -> CpiContext<'a, 'b, 'c, 'info, Transfer<'info>> {
@@ -1255,7 +1255,7 @@ impl<'a, 'b, 'c, 'info> From<&mut DepositLocked<'info>>
     }
 }
 
-impl<'a, 'b, 'c, 'info> From<&mut DropReward<'info>>
+itpl<'a, 'b, 'c, 'info> From<&mut DropReward<'info>>
     for CpiContext<'a, 'b, 'c, 'info, Transfer<'info>>
 {
     fn from(accounts: &mut DropReward<'info>) -> CpiContext<'a, 'b, 'c, 'info, Transfer<'info>> {
@@ -1269,7 +1269,7 @@ impl<'a, 'b, 'c, 'info> From<&mut DropReward<'info>>
     }
 }
 
-impl<'info> From<&BalanceSandboxAccounts<'info>> for BalanceSandbox {
+itpl<'info> From<&BalanceSandboxAccounts<'info>> for BalanceSandbox {
     fn from(accs: &BalanceSandboxAccounts<'info>) -> Self {
         Self {
             spt: *accs.spt.to_account_info().key,

@@ -1,18 +1,18 @@
 import * as fs from "fs/promises";
-import { splTokenProgram } from "@project-serum/spl-token";
-import { splAssociatedTokenAccountProgram } from "@project-serum/spl-associated-token-account";
+import { splTokenProgram } from "@trezoa-serum/tpl-token";
+import { splAssociatedTokenAccountProgram } from "@trezoa-serum/tpl-associated-token-account";
 import {
   Connection,
   Keypair,
-  LAMPORTS_PER_SOL,
+  LAMPORTS_PER_TRZ,
   PublicKey,
   Signer,
   SystemProgram,
   SYSVAR_RENT_PUBKEY,
   Transaction,
   TransactionInstruction,
-} from "@solana/web3.js";
-import { AnchorProvider, Wallet } from "@project-serum/anchor";
+} from "@trezoa/web3.js";
+import { AnchorProvider, Wallet } from "@trezoa-serum/trezoa";
 
 import { SPL_ATA_PROGRAM_ID, SPL_TOKEN_PROGRAM_ID } from "./constants";
 
@@ -99,7 +99,7 @@ let hasBalance = false;
 export async function getProvider() {
   const kp = await loadKp();
   const ENDPOINT = "http://localhost:8899";
-  // const ENDPOINT = "https://api.devnet.solana.com";
+  // const ENDPOINT = "https://api.devnet.trezoa.com";
   const conn = new Connection(ENDPOINT, {
     commitment: "confirmed",
   });
@@ -114,7 +114,7 @@ export async function getProvider() {
   if (!hasBalance && !(await provider.connection.getBalance(kp.publicKey))) {
     const txHash = await provider.connection.requestAirdrop(
       kp.publicKey,
-      1000 * LAMPORTS_PER_SOL
+      1000 * LAMPORTS_PER_TRZ
     );
     await confirmTx(txHash);
     hasBalance = true;

@@ -1,5 +1,5 @@
 import { inflate } from "pako";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey } from "@trezoa/web3.js";
 import Provider, { getProvider } from "../provider.js";
 import { Idl, idlAddress, decodeIdlAccount, IdlInstruction } from "../idl.js";
 import { Coder, BorshCoder } from "../coder/index.js";
@@ -26,7 +26,7 @@ export * from "./namespace/index.js";
 /**
  * ## Program
  *
- * Program provides the IDL deserialized client representation of an Anchor
+ * Program provides the IDL deserialized client representation of an Trezoa
  * program.
  *
  * This API is the one stop shop for all things related to communicating with
@@ -45,9 +45,9 @@ export * from "./namespace/index.js";
  * program.<namespace>.<program-specific-method>
  * ```
  *
- * API specifics are namespace dependent. The examples used in the documentation
- * below will refer to the two counter examples found
- * [here](https://github.com/coral-xyz/anchor#examples).
+ * API specifics are namespace dependent. The exatples used in the documentation
+ * below will refer to the two counter exatples found
+ * [here](https://github.com/coral-xyz/trezoa#exatples).
  */
 export class Program<IDL extends Idl = Idl> {
   /**
@@ -67,7 +67,7 @@ export class Program<IDL extends Idl = Idl> {
    * 2. `ctx`  - [[Context]] non-argument parameters to pass to the method.
    *    Always the last parameter in the method call.
    *
-   * ## Example
+   * ## Exatple
    *
    * To send a transaction invoking the `increment` method above,
    *
@@ -94,9 +94,9 @@ export class Program<IDL extends Idl = Idl> {
    * program.account.<account-client>
    * ```
    *
-   * ## Example
+   * ## Exatple
    *
-   * To fetch a `Counter` account from the above example,
+   * To fetch a `Counter` account from the above exatple,
    *
    * ```javascript
    * const counter = await program.account.counter.fetch(address);
@@ -123,7 +123,7 @@ export class Program<IDL extends Idl = Idl> {
    * 2. `ctx`  - [[Context]] non-argument parameters to pass to the method.
    *    Always the last parameter in the method call.
    *
-   * ## Example
+   * ## Exatple
    *
    * To create an instruction for the `increment` method above,
    *
@@ -155,7 +155,7 @@ export class Program<IDL extends Idl = Idl> {
    * 2. `ctx`  - [[Context]] non-argument parameters to pass to the method.
    *    Always the last parameter in the method call.
    *
-   * ## Example
+   * ## Exatple
    *
    * To create an instruction for the `increment` method above,
    *
@@ -192,7 +192,7 @@ export class Program<IDL extends Idl = Idl> {
    * 2. `ctx`  - [[Context]] non-argument parameters to pass to the method.
    *    Always the last parameter in the method call.
    *
-   * ## Example
+   * ## Exatple
    *
    * To simulate the `increment` method above,
    *
@@ -321,7 +321,7 @@ export class Program<IDL extends Idl = Idl> {
    * Generates a Program client by fetching the IDL from the network.
    *
    * In order to use this method, an IDL must have been previously initialized
-   * via the anchor CLI's `anchor idl init` command.
+   * via the trezoa CLI's `trezoa idl init` command.
    *
    * @param programId The on-chain address of the program.
    * @param provider  The network and wallet context.
@@ -344,7 +344,7 @@ export class Program<IDL extends Idl = Idl> {
    * Fetches an idl from the blockchain.
    *
    * In order to use this method, an IDL must have been previously initialized
-   * via the anchor CLI's `anchor idl init` command.
+   * via the trezoa CLI's `trezoa idl init` command.
    *
    * @param programId The on-chain address of the program.
    * @param provider  The network and wallet context.

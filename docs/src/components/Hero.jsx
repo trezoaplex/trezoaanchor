@@ -18,7 +18,7 @@ pub token_program: Program<'info, Token>,`
 
 const tabs = [
   { name: 'lib.rs', isActive: true },
-  { name: 'Anchor.toml', isActive: false },
+  { name: 'Trezoa.toml', isActive: false },
 ]
 
 export function Hero() {
@@ -40,15 +40,15 @@ export function Hero() {
             </div>
             <div className="relative">
               <p className="inline bg-gradient-to-r from-indigo-200 via-sky-400 to-indigo-200 bg-clip-text font-display text-5xl tracking-tight text-transparent">
-                Anchor
+                Trezoa
               </p>
               <p className="mt-3 text-2xl tracking-tight text-slate-400">
-                Solana&apos;s Sealevel runtime framework
+                Trezoa&apos;s Sealevel runtime framework
               </p>
               <div className="mt-8 flex space-x-4 md:justify-center lg:justify-start">
                 <ButtonLink href="/">Get started</ButtonLink>
                 <ButtonLink
-                  href="https://github.com/coral-xyz/anchor"
+                  href="https://github.com/coral-xyz/trezoa"
                   variant="secondary"
                 >
                   View on GitHub

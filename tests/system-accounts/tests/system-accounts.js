@@ -1,12 +1,12 @@
-const anchor = require("@project-serum/anchor");
-const splToken = require("@solana/spl-token");
+const trezoa = require("@trezoa-serum/trezoa");
+const splToken = require("@trezoa/tpl-token");
 const { assert } = require("chai");
 
 describe("system_accounts", () => {
-  anchor.setProvider(anchor.AnchorProvider.local());
-  const program = anchor.workspace.SystemAccounts;
+  trezoa.setProvider(trezoa.AnchorProvider.local());
+  const program = trezoa.workspace.SystemAccounts;
   const authority = program.provider.wallet.payer;
-  const wallet = anchor.web3.Keypair.generate();
+  const wallet = trezoa.web3.Keypair.generate();
 
   it("Is initialized!", async () => {
     const tx = await program.rpc.initialize({
@@ -38,7 +38,7 @@ describe("system_accounts", () => {
       tokenAccount,
       authority.publicKey,
       [],
-      1 * anchor.web3.LAMPORTS_PER_SOL
+      1 * trezoa.web3.LAMPORTS_PER_TRZ
     );
 
     try {

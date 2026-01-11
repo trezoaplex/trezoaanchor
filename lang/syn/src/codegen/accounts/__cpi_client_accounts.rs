@@ -4,7 +4,7 @@ use crate::{AccountField, AccountsStruct, Ty};
 use heck::SnakeCase;
 use quote::quote;
 
-// Generates the private `__cpi_client_accounts` mod implementation, containing
+// Generates the private `__cpi_client_accounts` mod itplementation, containing
 // a generated struct mapping 1-1 to the `Accounts` struct, except with
 // `AccountInfo`s as the types. This is generated for CPI clients.
 pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
@@ -65,12 +65,12 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
                 if f.is_optional {
                     quote! {
                         #docs
-                        pub #name: Option<anchor_lang::solana_program::account_info::AccountInfo<'info>>
+                        pub #name: Option<anchor_lang::trezoa_program::account_info::AccountInfo<'info>>
                     }
                 } else {
                     quote! {
                         #docs
-                        pub #name: anchor_lang::solana_program::account_info::AccountInfo<'info>
+                        pub #name: anchor_lang::trezoa_program::account_info::AccountInfo<'info>
                     }
                 }
             }
@@ -97,8 +97,8 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
                     true => quote! {true},
                 };
                 let meta = match f.constraints.is_mutable() {
-                    false => quote! { anchor_lang::solana_program::instruction::AccountMeta::new_readonly },
-                    true => quote! { anchor_lang::solana_program::instruction::AccountMeta::new },
+                    false => quote! { anchor_lang::trezoa_program::instruction::AccountMeta::new_readonly },
+                    true => quote! { anchor_lang::trezoa_program::instruction::AccountMeta::new },
                 };
                 let name = &f.ident;
                 if f.is_optional {
@@ -106,7 +106,7 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
                         if let Some(#name) = &self.#name {
                             account_metas.push(#meta(anchor_lang::Key::key(#name), #is_signer));
                         } else {
-                            account_metas.push(anchor_lang::solana_program::instruction::AccountMeta::new_readonly(crate::ID, false));
+                            account_metas.push(anchor_lang::trezoa_program::instruction::AccountMeta::new_readonly(crate::ID, false));
                         }
                     }
                 } else {
@@ -169,9 +169,9 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
     ))
     .unwrap();
     quote! {
-        /// An internal, Anchor generated module. This is used (as an
-        /// implementation detail), to generate a CPI struct for a given
-        /// `#[derive(Accounts)]` implementation, where each field is an
+        /// An internal, Trezoa generated module. This is used (as an
+        /// itplementation detail), to generate a CPI struct for a given
+        /// `#[derive(Accounts)]` itplementation, where each field is an
         /// AccountInfo.
         ///
         /// To access the struct in this module, one should use the sibling
@@ -187,8 +187,8 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
             }
 
             #[automatically_derived]
-            impl #generics anchor_lang::ToAccountMetas for #name #generics {
-                fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<anchor_lang::solana_program::instruction::AccountMeta> {
+            itpl #generics anchor_lang::ToAccountMetas for #name #generics {
+                fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<anchor_lang::trezoa_program::instruction::AccountMeta> {
                     let mut account_metas = vec![];
                     #(#account_struct_metas)*
                     account_metas
@@ -196,8 +196,8 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
             }
 
             #[automatically_derived]
-            impl<'info> anchor_lang::ToAccountInfos<'info> for #name #generics {
-                fn to_account_infos(&self) -> Vec<anchor_lang::solana_program::account_info::AccountInfo<'info>> {
+            itpl<'info> anchor_lang::ToAccountInfos<'info> for #name #generics {
+                fn to_account_infos(&self) -> Vec<anchor_lang::trezoa_program::account_info::AccountInfo<'info>> {
                     let mut account_infos = vec![];
                     #(#account_struct_infos)*
                     account_infos

@@ -1,21 +1,21 @@
-import * as anchor from "@project-serum/anchor";
-import { Program } from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { Program } from "@trezoa-serum/trezoa";
 import { assert } from "chai";
 import { ValidatorClone } from "../target/types/validator_clone";
 
 describe("validator-clone", () => {
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
-  const program = anchor.workspace.ValidatorClone as Program<ValidatorClone>;
+  const program = trezoa.workspace.ValidatorClone as Program<ValidatorClone>;
   const connection = program.provider.connection;
 
   it("Cloned non-executable account", async () => {
     // Metadata program upgrade authority
     const account = "AqH29mZfQFgRpfwaPoTMWSKJ5kqauoc1FwVBRksZyQrt";
-    const [accountInfo] = await anchor.utils.rpc.getMultipleAccounts(
+    const [accountInfo] = await trezoa.utils.rpc.getMultipleAccounts(
       connection,
-      [new anchor.web3.PublicKey(account)]
+      [new trezoa.web3.PublicKey(account)]
     );
     assert.isNotNull(accountInfo, "Account " + account + " not found");
   });
@@ -23,9 +23,9 @@ describe("validator-clone", () => {
   it("Cloned bpf2-program account", async () => {
     // Memo program
     const account = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
-    const [accountInfo] = await anchor.utils.rpc.getMultipleAccounts(
+    const [accountInfo] = await trezoa.utils.rpc.getMultipleAccounts(
       connection,
-      [new anchor.web3.PublicKey(account)]
+      [new trezoa.web3.PublicKey(account)]
     );
     assert.isNotNull(accountInfo, "Account " + account + " not found");
   });
@@ -41,9 +41,9 @@ describe("validator-clone", () => {
       // Solend program executable data
       "DMCvGv1fS5rMcAvEDPDDBawPqbDRSzJh2Bo6qXCmgJkR",
     ];
-    const accountInfos = await anchor.utils.rpc.getMultipleAccounts(
+    const accountInfos = await trezoa.utils.rpc.getMultipleAccounts(
       connection,
-      accounts.map((acc) => new anchor.web3.PublicKey(acc))
+      accounts.map((acc) => new trezoa.web3.PublicKey(acc))
     );
 
     accountInfos.forEach((acc, i) => {
@@ -58,9 +58,9 @@ describe("validator-clone", () => {
       // Mango v3 program executable data
       "8DKwAVrCEVStDYNPCsmxHtUj8LH9oXNtkVRrBfpNKvhp",
     ];
-    const accountInfos = await anchor.utils.rpc.getMultipleAccounts(
+    const accountInfos = await trezoa.utils.rpc.getMultipleAccounts(
       connection,
-      accounts.map((acc) => new anchor.web3.PublicKey(acc))
+      accounts.map((acc) => new trezoa.web3.PublicKey(acc))
     );
 
     accountInfos.forEach((acc, i) => {

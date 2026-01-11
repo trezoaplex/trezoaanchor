@@ -10,7 +10,7 @@ import {
   AccountInfo,
   RpcResponseAndContext,
   Context,
-} from "@solana/web3.js";
+} from "@trezoa/web3.js";
 import Provider, { getProvider } from "../../provider.js";
 import { Idl, IdlAccountDef } from "../../idl.js";
 import { Coder, BorshCoder } from "../../coder/index.js";
@@ -57,9 +57,9 @@ type NullableIdlAccount<IDL extends Idl> = IDL["accounts"] extends undefined
  * account.<account-client>
  * ```
  *
- * ## Example
+ * ## Exatple
  *
- * To fetch a `Counter` account from the above example,
+ * To fetch a `Counter` account from the above exatple,
  *
  * ```javascript
  * const counter = await program.account.counter.fetch(address);
@@ -351,7 +351,7 @@ export class AccountClient<
 
     if (this._provider.publicKey === undefined) {
       throw new Error(
-        "This function requires the Provider interface implementor to have a 'publicKey' field."
+        "This function requires the Provider interface itplementor to have a 'publicKey' field."
       );
     }
 

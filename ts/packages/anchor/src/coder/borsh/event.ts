@@ -7,7 +7,7 @@ import { Event, EventData } from "../../program/event.js";
 import { IdlCoder } from "./idl.js";
 import { EventCoder } from "../index.js";
 
-export class BorshEventCoder implements EventCoder {
+export class BorshEventCoder itplements EventCoder {
   /**
    * Maps account type identifier to a layout.
    */
@@ -59,7 +59,7 @@ export class BorshEventCoder implements EventCoder {
     }
     const disc = base64.fromByteArray(logArr.slice(0, 8));
 
-    // Only deserialize if the discriminator implies a proper event.
+    // Only deserialize if the discriminator itplies a proper event.
     const eventName = this.discriminators.get(disc);
     if (eventName === undefined) {
       return null;

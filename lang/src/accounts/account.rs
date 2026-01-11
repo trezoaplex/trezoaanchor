@@ -6,28 +6,28 @@ use crate::{
     AccountDeserialize, AccountSerialize, Accounts, AccountsClose, AccountsExit, Key, Owner,
     Result, ToAccountInfo, ToAccountInfos, ToAccountMetas,
 };
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
-use solana_program::system_program;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
+use trezoa_program::system_program;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::ops::{Deref, DerefMut};
 
-/// Wrapper around [`AccountInfo`](crate::solana_program::account_info::AccountInfo)
+/// Wrapper around [`AccountInfo`](crate::trezoa_program::account_info::AccountInfo)
 /// that verifies program ownership and deserializes underlying data into a Rust type.
 ///
 /// # Table of Contents
 /// - [Basic Functionality](#basic-functionality)
-/// - [Using Account with non-anchor types](#using-account-with-non-anchor-types)
+/// - [Using Account with non-trezoa types](#using-account-with-non-trezoa-types)
 /// - [Out of the box wrapper types](#out-of-the-box-wrapper-types)
 ///
 /// # Basic Functionality
 ///
 /// Account checks that `Account.info.owner == T::owner()`.
 /// This means that the data type that Accounts wraps around (`=T`) needs to
-/// implement the [Owner trait](crate::Owner).
-/// The `#[account]` attribute implements the Owner trait for
+/// itplement the [Owner trait](crate::Owner).
+/// The `#[account]` attribute itplements the Owner trait for
 /// a struct using the `crate::ID` declared by [`declareId`](crate::declare_id)
 /// in the same program. It follows that Account can also be used
 /// with a `T` that comes from a different program.
@@ -37,7 +37,7 @@ use std::ops::{Deref, DerefMut};
 /// - `Account.info.owner == T::owner()`
 /// - `!(Account.info.owner == SystemProgram && Account.info.lamports() == 0)`
 ///
-/// # Example
+/// # Exatple
 /// ```ignore
 /// use anchor_lang::prelude::*;
 /// use other_program::Auth;
@@ -80,52 +80,52 @@ use std::ops::{Deref, DerefMut};
 /// ...
 /// ```
 ///
-/// # Using Account with non-anchor programs
+/// # Using Account with non-trezoa programs
 ///
-/// Account can also be used with non-anchor programs. The data types from
+/// Account can also be used with non-trezoa programs. The data types from
 /// those programs are not annotated with `#[account]` so you have to
 /// - create a wrapper type around the structs you want to wrap with Account
-/// - implement the functions required by Account yourself
-/// instead of using `#[account]`. You only have to implement a fraction of the
-/// functions `#[account]` generates. See the example below for the code you have
+/// - itplement the functions required by Account yourself
+/// instead of using `#[account]`. You only have to itplement a fraction of the
+/// functions `#[account]` generates. See the exatple below for the code you have
 /// to write.
 ///
-/// The mint wrapper type that Anchor provides out of the box for the token program ([source](https://github.com/coral-xyz/anchor/blob/master/spl/src/token.rs))
+/// The mint wrapper type that Trezoa provides out of the box for the token program ([source](https://github.com/coral-xyz/trezoa/blob/master/tpl/src/token.rs))
 /// ```ignore
 /// #[derive(Clone)]
-/// pub struct Mint(spl_token::state::Mint);
+/// pub struct Mint(tpl_token::state::Mint);
 ///
 /// // This is necessary so we can use "anchor_spl::token::Mint::LEN"
 /// // because rust does not resolve "anchor_spl::token::Mint::LEN" to
-/// // "spl_token::state::Mint::LEN" automatically
-/// impl Mint {
-///     pub const LEN: usize = spl_token::state::Mint::LEN;
+/// // "tpl_token::state::Mint::LEN" automatically
+/// itpl Mint {
+///     pub const LEN: usize = tpl_token::state::Mint::LEN;
 /// }
 ///
-/// // You don't have to implement the "try_deserialize" function
+/// // You don't have to itplement the "try_deserialize" function
 /// // from this trait. It delegates to
 /// // "try_deserialize_unchecked" by default which is what we want here
-/// // because non-anchor accounts don't have a discriminator to check
-/// impl anchor_lang::AccountDeserialize for Mint {
+/// // because non-trezoa accounts don't have a discriminator to check
+/// itpl anchor_lang::AccountDeserialize for Mint {
 ///     fn try_deserialize_unchecked(buf: &mut &[u8]) -> Result<Self> {
-///         spl_token::state::Mint::unpack(buf).map(Mint)
+///         tpl_token::state::Mint::unpack(buf).map(Mint)
 ///     }
 /// }
 /// // AccountSerialize defaults to a no-op which is what we want here
 /// // because it's a foreign program, so our program does not
 /// // have permission to write to the foreign program's accounts anyway
-/// impl anchor_lang::AccountSerialize for Mint {}
+/// itpl anchor_lang::AccountSerialize for Mint {}
 ///
-/// impl anchor_lang::Owner for Mint {
+/// itpl anchor_lang::Owner for Mint {
 ///     fn owner() -> Pubkey {
-///         // pub use spl_token::ID is used at the top of the file
+///         // pub use tpl_token::ID is used at the top of the file
 ///         ID
 ///     }
 /// }
 ///
-/// // Implement the "std::ops::Deref" trait for better user experience
-/// impl Deref for Mint {
-///     type Target = spl_token::state::Mint;
+/// // Itplement the "std::ops::Deref" trait for better user experience
+/// itpl Deref for Mint {
+///     type Target = tpl_token::state::Mint;
 ///
 ///     fn deref(&self) -> &Self::Target {
 ///         &self.0
@@ -137,7 +137,7 @@ use std::ops::{Deref, DerefMut};
 ///
 /// ### Accessing BPFUpgradeableLoader Data
 ///
-/// Anchor provides wrapper types to access data stored in programs owned by the BPFUpgradeableLoader
+/// Trezoa provides wrapper types to access data stored in programs owned by the BPFUpgradeableLoader
 /// such as the upgrade authority. If you're interested in the data of a program account, you can use
 /// ```ignore
 /// Account<'info, BpfUpgradeableLoaderState>
@@ -148,9 +148,9 @@ use std::ops::{Deref, DerefMut};
 /// ```ignore
 /// Account<'info, ProgramData>
 /// ```
-/// to let anchor do the matching for you and return the ProgramData variant of BpfUpgradeableLoaderState.
+/// to let trezoa do the matching for you and return the ProgramData variant of BpfUpgradeableLoaderState.
 ///
-/// # Example
+/// # Exatple
 /// ```ignore
 /// use anchor_lang::prelude::*;
 /// use crate::program::MyProgram;
@@ -194,21 +194,21 @@ use std::ops::{Deref, DerefMut};
 /// }
 /// ```
 ///
-/// This example solves a problem you may face if your program has admin settings: How do you set the
+/// This exatple solves a problem you may face if your program has admin settings: How do you set the
 /// admin key for restricted functionality after deployment? Setting the admin key itself should
 /// be a restricted action but how do you restrict it without having set an admin key?
 /// You're stuck in a loop.
 /// One solution is to use the upgrade authority of the program as the initial
 /// (or permanent) admin key.
 ///
-/// ### SPL Types
+/// ### TPL Types
 ///
-/// Anchor provides wrapper types to access accounts owned by the token program. Use
+/// Trezoa provides wrapper types to access accounts owned by the token program. Use
 /// ```ignore
 /// use anchor_spl::token::TokenAccount;
 ///
 /// #[derive(Accounts)]
-/// pub struct Example {
+/// pub struct Exatple {
 ///     pub my_acc: Account<'info, TokenAccount>
 /// }
 /// ```
@@ -217,7 +217,7 @@ use std::ops::{Deref, DerefMut};
 /// use anchor_spl::token::Mint;
 ///
 /// #[derive(Accounts)]
-/// pub struct Example {
+/// pub struct Exatple {
 ///     pub my_acc: Account<'info, Mint>
 /// }
 /// ```
@@ -228,7 +228,7 @@ pub struct Account<'info, T: AccountSerialize + AccountDeserialize + Owner + Clo
     info: AccountInfo<'info>,
 }
 
-impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone + fmt::Debug> fmt::Debug
+itpl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone + fmt::Debug> fmt::Debug
     for Account<'info, T>
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -239,7 +239,7 @@ impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone + fmt::Debu
     }
 }
 
-impl<'a, T: AccountSerialize + AccountDeserialize + crate::Owner + Clone> Account<'a, T> {
+itpl<'a, T: AccountSerialize + AccountDeserialize + crate::Owner + Clone> Account<'a, T> {
     fn new(info: AccountInfo<'a>, account: T) -> Account<'a, T> {
         Self { info, account }
     }
@@ -277,7 +277,7 @@ impl<'a, T: AccountSerialize + AccountDeserialize + crate::Owner + Clone> Accoun
         ))
     }
 
-    /// Reloads the account from storage. This is useful, for example, when
+    /// Reloads the account from storage. This is useful, for exatple, when
     /// observing side effects after CPI.
     pub fn reload(&mut self) -> Result<()> {
         let mut data: &[u8] = &self.info.try_borrow_data()?;
@@ -310,7 +310,7 @@ impl<'a, T: AccountSerialize + AccountDeserialize + crate::Owner + Clone> Accoun
     }
 }
 
-impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> Accounts<'info>
+itpl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> Accounts<'info>
     for Account<'info, T>
 where
     T: AccountSerialize + AccountDeserialize + Owner + Clone,
@@ -332,7 +332,7 @@ where
     }
 }
 
-impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AccountsExit<'info>
+itpl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AccountsExit<'info>
     for Account<'info, T>
 {
     fn exit(&self, program_id: &Pubkey) -> Result<()> {
@@ -348,7 +348,7 @@ impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AccountsEx
     }
 }
 
-impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AccountsClose<'info>
+itpl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AccountsClose<'info>
     for Account<'info, T>
 {
     fn close(&self, sol_destination: AccountInfo<'info>) -> Result<()> {
@@ -356,7 +356,7 @@ impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AccountsCl
     }
 }
 
-impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> ToAccountMetas
+itpl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> ToAccountMetas
     for Account<'info, T>
 {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
@@ -369,7 +369,7 @@ impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> ToAccountM
     }
 }
 
-impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> ToAccountInfos<'info>
+itpl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> ToAccountInfos<'info>
     for Account<'info, T>
 {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
@@ -377,7 +377,7 @@ impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> ToAccountI
     }
 }
 
-impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AsRef<AccountInfo<'info>>
+itpl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AsRef<AccountInfo<'info>>
     for Account<'info, T>
 {
     fn as_ref(&self) -> &AccountInfo<'info> {
@@ -385,7 +385,7 @@ impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AsRef<Acco
     }
 }
 
-impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AsRef<T>
+itpl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AsRef<T>
     for Account<'info, T>
 {
     fn as_ref(&self) -> &T {
@@ -393,7 +393,7 @@ impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AsRef<T>
     }
 }
 
-impl<'a, T: AccountSerialize + AccountDeserialize + Owner + Clone> Deref for Account<'a, T> {
+itpl<'a, T: AccountSerialize + AccountDeserialize + Owner + Clone> Deref for Account<'a, T> {
     type Target = T;
 
     fn deref(&self) -> &Self::Target {
@@ -401,18 +401,18 @@ impl<'a, T: AccountSerialize + AccountDeserialize + Owner + Clone> Deref for Acc
     }
 }
 
-impl<'a, T: AccountSerialize + AccountDeserialize + Owner + Clone> DerefMut for Account<'a, T> {
+itpl<'a, T: AccountSerialize + AccountDeserialize + Owner + Clone> DerefMut for Account<'a, T> {
     fn deref_mut(&mut self) -> &mut Self::Target {
-        #[cfg(feature = "anchor-debug")]
+        #[cfg(feature = "trezoa-debug")]
         if !self.info.is_writable {
-            solana_program::msg!("The given Account is not mutable");
+            trezoa_program::msg!("The given Account is not mutable");
             panic!();
         }
         &mut self.account
     }
 }
 
-impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> Key for Account<'info, T> {
+itpl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> Key for Account<'info, T> {
     fn key(&self) -> Pubkey {
         *self.info.key
     }

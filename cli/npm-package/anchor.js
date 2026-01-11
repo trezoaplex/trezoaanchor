@@ -5,8 +5,8 @@ const path = require("path");
 const { arch, platform } = require("os");
 const { version } = require("./package.json");
 
-const PACKAGE_VERSION = `anchor-cli ${version}`;
-const PACKAGE_ANCHOR_PATH = path.join(__dirname, "anchor");
+const PACKAGE_VERSION = `trezoa-cli ${version}`;
+const PACKAGE_ANCHOR_PATH = path.join(__dirname, "trezoa");
 
 function getBinaryVersion(location) {
   const result = spawnSync(location, ["--version"]);
@@ -19,8 +19,8 @@ function getBinaryVersion(location) {
 
 function runAnchor(location) {
   const args = process.argv.slice(2);
-  const anchor = spawn(location, args, { stdio: "inherit" });
-  anchor.on("exit", (code, signal) => {
+  const trezoa = spawn(location, args, { stdio: "inherit" });
+  trezoa.on("exit", (code, signal) => {
     process.on("exit", () => {
       if (signal) {
         process.kill(process.pid, signal);
@@ -31,8 +31,8 @@ function runAnchor(location) {
   });
 
   process.on("SIGINT", function () {
-    anchor.kill("SIGINT");
-    anchor.kill("SIGTERM");
+    trezoa.kill("SIGINT");
+    trezoa.kill("SIGTERM");
   });
 }
 
@@ -59,13 +59,13 @@ function tryPackageAnchor() {
 }
 
 function trySystemAnchor() {
-  console.error("Trying globally installed anchor.");
+  console.error("Trying globally installed trezoa.");
 
   const absolutePath = process.env.PATH.split(":")
     .filter((dir) => dir !== path.dirname(process.argv[1]))
     .find((dir) => {
       try {
-        fs.accessSync(`${dir}/anchor`, fs.constants.X_OK);
+        fs.accessSync(`${dir}/trezoa`, fs.constants.X_OK);
       } catch {
         return false;
       }
@@ -73,11 +73,11 @@ function trySystemAnchor() {
     });
 
   if (!absolutePath) {
-    console.error(`Could not find globally installed anchor, install with cargo.`);
+    console.error(`Could not find globally installed trezoa, install with cargo.`);
     process.exit();
   }
 
-  const absoluteBinaryPath = `${absolutePath}/anchor`;
+  const absoluteBinaryPath = `${absolutePath}/trezoa`;
 
   const [error, binaryVersion] = getBinaryVersion(absoluteBinaryPath);
   if (error !== null) {
@@ -86,7 +86,7 @@ function trySystemAnchor() {
   }
   if (binaryVersion !== PACKAGE_VERSION) {
     console.error(
-      `Globally installed anchor version is not correct. Expected "${PACKAGE_VERSION}", found "${binaryVersion}".`
+      `Globally installed trezoa version is not correct. Expected "${PACKAGE_VERSION}", found "${binaryVersion}".`
     );
     return;
   }

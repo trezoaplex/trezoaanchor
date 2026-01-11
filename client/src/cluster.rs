@@ -13,13 +13,13 @@ pub enum Cluster {
     Custom(String, String),
 }
 
-impl Default for Cluster {
+itpl Default for Cluster {
     fn default() -> Self {
         Cluster::Localnet
     }
 }
 
-impl FromStr for Cluster {
+itpl FromStr for Cluster {
     type Err = anyhow::Error;
     fn from_str(s: &str) -> Result<Cluster> {
         match s.to_lowercase().as_str() {
@@ -32,7 +32,7 @@ impl FromStr for Cluster {
                 let http_url = s;
 
                 // Taken from:
-                // https://github.com/solana-labs/solana/blob/aea8f0df1610248d29d8ca3bc0d60e9fabc99e31/web3.js/src/util/url.ts
+                // https://github.com/trezoa-labs/trezoa/blob/aea8f0df1610248d29d8ca3bc0d60e9fabc99e31/web3.js/src/util/url.ts
 
                 let mut ws_url = Url::parse(http_url)?;
                 if let Some(port) = ws_url.port() {
@@ -57,7 +57,7 @@ impl FromStr for Cluster {
     }
 }
 
-impl std::fmt::Display for Cluster {
+itpl std::fmt::Display for Cluster {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         let clust_str = match self {
             Cluster::Testnet => "testnet",
@@ -71,12 +71,12 @@ impl std::fmt::Display for Cluster {
     }
 }
 
-impl Cluster {
+itpl Cluster {
     pub fn url(&self) -> &str {
         match self {
-            Cluster::Devnet => "https://api.devnet.solana.com",
-            Cluster::Testnet => "https://api.testnet.solana.com",
-            Cluster::Mainnet => "https://api.mainnet-beta.solana.com",
+            Cluster::Devnet => "https://api.devnet.trezoa.com",
+            Cluster::Testnet => "https://api.testnet.trezoa.com",
+            Cluster::Mainnet => "https://api.mainnet-beta.trezoa.com",
             Cluster::Localnet => "http://127.0.0.1:8899",
             Cluster::Debug => "http://34.90.18.145:8899",
             Cluster::Custom(url, _ws_url) => url,
@@ -84,9 +84,9 @@ impl Cluster {
     }
     pub fn ws_url(&self) -> &str {
         match self {
-            Cluster::Devnet => "wss://api.devnet.solana.com",
-            Cluster::Testnet => "wss://api.testnet.solana.com",
-            Cluster::Mainnet => "wss://api.mainnet-beta.solana.com",
+            Cluster::Devnet => "wss://api.devnet.trezoa.com",
+            Cluster::Testnet => "wss://api.testnet.trezoa.com",
+            Cluster::Mainnet => "wss://api.mainnet-beta.trezoa.com",
             Cluster::Localnet => "ws://127.0.0.1:9000",
             Cluster::Debug => "ws://34.90.18.145:9000",
             Cluster::Custom(_url, ws_url) => ws_url,

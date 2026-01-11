@@ -1,11 +1,11 @@
-const anchor = require("@project-serum/anchor");
-const serumCmn = require("@project-serum/common");
+const trezoa = require("@trezoa-serum/trezoa");
+const serumCmn = require("@trezoa-serum/common");
 
 async function createBalanceSandbox(provider, r, registrySigner) {
-  const spt = anchor.web3.Keypair.generate();
-  const vault = anchor.web3.Keypair.generate();
-  const vaultStake = anchor.web3.Keypair.generate();
-  const vaultPw = anchor.web3.Keypair.generate();
+  const spt = trezoa.web3.Keypair.generate();
+  const vault = trezoa.web3.Keypair.generate();
+  const vaultStake = trezoa.web3.Keypair.generate();
+  const vaultPw = trezoa.web3.Keypair.generate();
 
   const lamports = await provider.connection.getMinimumBalanceForRentExemption(
     165
@@ -39,7 +39,7 @@ async function createBalanceSandbox(provider, r, registrySigner) {
     registrySigner,
     lamports
   );
-  let tx0 = new anchor.web3.Transaction();
+  let tx0 = new trezoa.web3.Transaction();
   tx0.add(
     ...createSptIx,
     ...createVaultIx,

@@ -1,22 +1,22 @@
 [package]
-name = "anchor-client"
+name = "trezoa-client"
 version = "0.25.0"
 authors = ["Serum Foundation <foundation@projectserum.com>"]
 rust-version = "1.59"
 edition = "2021"
 license = "Apache-2.0"
-description = "Rust client for Anchor programs"
+description = "Rust client for Trezoa programs"
 
 [features]
 debug = []
 
 [dependencies]
-anchor-lang = { path = "../lang", version = "0.25.0" }
+trezoa-lang = { path = "../lang", version = "0.25.0" }
 anyhow = "1.0.32"
 regex = "1.4.5"
 serde = { version = "1.0.122", features = ["derive"] }
-solana-client = "1.14.7"
-solana-sdk = "1.13.5"
-solana-account-decoder = "1.13.5"
+trezoa-client = "1.14.7"
+trezoa-sdk = "1.13.5"
+trezoa-account-decoder = "1.13.5"
 thiserror = "1.0.20"
 url = "2.2.2"

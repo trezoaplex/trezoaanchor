@@ -1,4 +1,4 @@
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey } from "@trezoa/web3.js";
 import BN from "bn.js";
 import { Idl } from "../../";
 import {
@@ -191,7 +191,7 @@ declare type DecodeEnumFields<
 
 /**
  * Since TypeScript do not provide OneOf helper we can
- * simply mark enum variants with +?
+ * sitply mark enum variants with +?
  */
 declare type DecodeEnum<K extends IdlTypeDefTyEnum, Defined> = {
   // X = IdlEnumVariant

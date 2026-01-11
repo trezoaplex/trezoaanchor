@@ -112,7 +112,7 @@ export class IdlCoder {
           );
           return borsh.array(innerLayout, arrayLen, fieldName);
         } else {
-          throw new Error(`Not yet implemented: ${field}`);
+          throw new Error(`Not yet itplemented: ${field}`);
         }
       }
     }

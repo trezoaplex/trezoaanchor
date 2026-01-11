@@ -5,9 +5,9 @@ use syn::parse_macro_input;
 
 mod id;
 
-/// An attribute for a data structure representing a Solana account.
+/// An attribute for a data structure representing a Trezoa account.
 ///
-/// `#[account]` generates trait implementations for the following traits:
+/// `#[account]` generates trait itplementations for the following traits:
 ///
 /// - [`AccountSerialize`](./trait.AccountSerialize.html)
 /// - [`AccountDeserialize`](./trait.AccountDeserialize.html)
@@ -17,7 +17,7 @@ mod id;
 /// - [`Discriminator`](./trait.Discriminator.html)
 /// - [`Owner`](./trait.Owner.html)
 ///
-/// When implementing account serialization traits the first 8 bytes are
+/// When itplementing account serialization traits the first 8 bytes are
 /// reserved for a unique account discriminator, self described by the first 8
 /// bytes of the SHA256 of the account's Rust ident.
 ///
@@ -41,7 +41,7 @@ mod id;
 /// #[account(zero_copy)]
 /// ```
 ///
-/// This can be used to conveniently implement
+/// This can be used to conveniently itplement
 /// [`ZeroCopy`](./trait.ZeroCopy.html) so that the account can be used
 /// with [`AccountLoader`](./accounts/account_loader/struct.AccountLoader.html).
 ///
@@ -50,12 +50,12 @@ mod id;
 /// When using borsh, the account has to be copied and deserialized into a new
 /// data structure and thus is constrained by stack and heap limits imposed by
 /// the BPF VM. With zero copy deserialization, all bytes from the account's
-/// backing `RefCell<&mut [u8]>` are simply re-interpreted as a reference to
+/// backing `RefCell<&mut [u8]>` are sitply re-interpreted as a reference to
 /// the data structure. No allocations or copies necessary. Hence the ability
 /// to get around stack and heap limitations.
 ///
 /// To facilitate this, all fields in an account must be constrained to be
-/// "plain old  data", i.e., they must implement
+/// "plain old  data", i.e., they must itplement
 /// [`Pod`](https://docs.rs/bytemuck/latest/bytemuck/trait.Pod.html). Please review the
 /// [`safety`](https://docs.rs/bytemuck/latest/bytemuck/trait.Pod.html#safety)
 /// section before using.
@@ -88,7 +88,7 @@ pub fn account(
     let account_strct = parse_macro_input!(input as syn::ItemStruct);
     let account_name = &account_strct.ident;
     let account_name_str = account_name.to_string();
-    let (impl_gen, type_gen, where_clause) = account_strct.generics.split_for_impl();
+    let (itpl_gen, type_gen, where_clause) = account_strct.generics.split_for_itpl();
 
     let discriminator: proc_macro2::TokenStream = {
         // Namespace the discriminator to prevent collisions.
@@ -108,11 +108,11 @@ pub fn account(
         format!("{:?}", discriminator).parse().unwrap()
     };
 
-    let owner_impl = {
+    let owner_itpl = {
         if namespace.is_empty() {
             quote! {
                 #[automatically_derived]
-                impl #impl_gen anchor_lang::Owner for #account_name #type_gen #where_clause {
+                itpl #itpl_gen anchor_lang::Owner for #account_name #type_gen #where_clause {
                     fn owner() -> Pubkey {
                         crate::ID
                     }
@@ -130,22 +130,22 @@ pub fn account(
                 #account_strct
 
                 #[automatically_derived]
-                unsafe impl #impl_gen anchor_lang::__private::bytemuck::Pod for #account_name #type_gen #where_clause {}
+                unsafe itpl #itpl_gen anchor_lang::__private::bytemuck::Pod for #account_name #type_gen #where_clause {}
                 #[automatically_derived]
-                unsafe impl #impl_gen anchor_lang::__private::bytemuck::Zeroable for #account_name #type_gen #where_clause {}
+                unsafe itpl #itpl_gen anchor_lang::__private::bytemuck::Zeroable for #account_name #type_gen #where_clause {}
 
                 #[automatically_derived]
-                impl #impl_gen anchor_lang::ZeroCopy for #account_name #type_gen #where_clause {}
+                itpl #itpl_gen anchor_lang::ZeroCopy for #account_name #type_gen #where_clause {}
 
                 #[automatically_derived]
-                impl #impl_gen anchor_lang::Discriminator for #account_name #type_gen #where_clause {
+                itpl #itpl_gen anchor_lang::Discriminator for #account_name #type_gen #where_clause {
                     const DISCRIMINATOR: [u8; 8] = #discriminator;
                 }
 
                 // This trait is useful for clients deserializing accounts.
                 // It's expected on-chain programs deserialize via zero-copy.
                 #[automatically_derived]
-                impl #impl_gen anchor_lang::AccountDeserialize for #account_name #type_gen #where_clause {
+                itpl #itpl_gen anchor_lang::AccountDeserialize for #account_name #type_gen #where_clause {
                     fn try_deserialize(buf: &mut &[u8]) -> anchor_lang::Result<Self> {
                         if buf.len() < #discriminator.len() {
                             return Err(anchor_lang::error::ErrorCode::AccountDiscriminatorNotFound.into());
@@ -166,7 +166,7 @@ pub fn account(
                     }
                 }
 
-                #owner_impl
+                #owner_itpl
             }
         } else {
             quote! {
@@ -174,7 +174,7 @@ pub fn account(
                 #account_strct
 
                 #[automatically_derived]
-                impl #impl_gen anchor_lang::AccountSerialize for #account_name #type_gen #where_clause {
+                itpl #itpl_gen anchor_lang::AccountSerialize for #account_name #type_gen #where_clause {
                     fn try_serialize<W: std::io::Write>(&self, writer: &mut W) -> anchor_lang::Result<()> {
                         if writer.write_all(&#discriminator).is_err() {
                             return Err(anchor_lang::error::ErrorCode::AccountDidNotSerialize.into());
@@ -188,7 +188,7 @@ pub fn account(
                 }
 
                 #[automatically_derived]
-                impl #impl_gen anchor_lang::AccountDeserialize for #account_name #type_gen #where_clause {
+                itpl #itpl_gen anchor_lang::AccountDeserialize for #account_name #type_gen #where_clause {
                     fn try_deserialize(buf: &mut &[u8]) -> anchor_lang::Result<Self> {
                         if buf.len() < #discriminator.len() {
                             return Err(anchor_lang::error::ErrorCode::AccountDiscriminatorNotFound.into());
@@ -208,11 +208,11 @@ pub fn account(
                 }
 
                 #[automatically_derived]
-                impl #impl_gen anchor_lang::Discriminator for #account_name #type_gen #where_clause {
+                itpl #itpl_gen anchor_lang::Discriminator for #account_name #type_gen #where_clause {
                     const DISCRIMINATOR: [u8; 8] = #discriminator;
                 }
 
-                #owner_impl
+                #owner_itpl
             }
         }
     })
@@ -222,7 +222,7 @@ pub fn account(
 pub fn derive_zero_copy_accessor(item: proc_macro::TokenStream) -> proc_macro::TokenStream {
     let account_strct = parse_macro_input!(item as syn::ItemStruct);
     let account_name = &account_strct.ident;
-    let (impl_gen, ty_gen, where_clause) = account_strct.generics.split_for_impl();
+    let (itpl_gen, ty_gen, where_clause) = account_strct.generics.split_for_itpl();
 
     let fields = match &account_strct.fields {
         syn::Fields::Named(n) => n,
@@ -267,7 +267,7 @@ pub fn derive_zero_copy_accessor(item: proc_macro::TokenStream) -> proc_macro::T
         .collect();
     proc_macro::TokenStream::from(quote! {
         #[automatically_derived]
-        impl #impl_gen #account_name #ty_gen #where_clause {
+        itpl #itpl_gen #account_name #ty_gen #where_clause {
             #(#methods)*
         }
     })
@@ -309,7 +309,7 @@ pub fn zero_copy(
     })
 }
 
-/// Defines the program's ID. This should be used at the root of all Anchor
+/// Defines the program's ID. This should be used at the root of all Trezoa
 /// based programs.
 #[proc_macro]
 pub fn declare_id(input: proc_macro::TokenStream) -> proc_macro::TokenStream {

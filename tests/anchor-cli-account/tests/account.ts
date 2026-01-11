@@ -1,20 +1,20 @@
-import * as anchor from "@project-serum/anchor";
-import { Program } from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { Program } from "@trezoa-serum/trezoa";
 import { AccountCommand } from "../target/types/account_command";
 import { assert } from "chai";
 import { execSync } from "child_process";
-import { sleep } from "@project-serum/common";
+import { sleep } from "@trezoa-serum/common";
 
 describe("Test CLI account commands", () => {
   // Configure the client to use the local cluster.
-  const provider = anchor.AnchorProvider.env();
+  const provider = trezoa.AnchorProvider.env();
 
-  anchor.setProvider(provider);
+  trezoa.setProvider(provider);
 
-  const program = anchor.workspace.AccountCommand as Program<AccountCommand>;
+  const program = trezoa.workspace.AccountCommand as Program<AccountCommand>;
 
   it("Can fetch and deserialize account using the account command", async () => {
-    const myAccount = anchor.web3.Keypair.generate();
+    const myAccount = trezoa.web3.Keypair.generate();
 
     const balance = -2.5;
     const amount = 108;
@@ -24,14 +24,14 @@ describe("Test CLI account commands", () => {
     await program.methods
       .initialize(
         balance,
-        new anchor.BN(amount),
+        new trezoa.BN(amount),
         memo,
-        values.map((x) => new anchor.BN(x))
+        values.map((x) => new trezoa.BN(x))
       )
       .accounts({
         myAccount: myAccount.publicKey,
         user: provider.wallet.publicKey,
-        systemProgram: anchor.web3.SystemProgram.programId,
+        systemProgram: trezoa.web3.SystemProgram.programId,
       })
       .signers([myAccount])
       .rpc();
@@ -41,7 +41,7 @@ describe("Test CLI account commands", () => {
       try {
         output = JSON.parse(
           execSync(
-            `anchor account account_command.MyAccount ${myAccount.publicKey}`,
+            `trezoa account account_command.MyAccount ${myAccount.publicKey}`,
             { stdio: "pipe" }
           ).toString()
         );

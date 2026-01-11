@@ -1,10 +1,10 @@
 [package]
-name = "anchor-syn"
+name = "trezoa-syn"
 version = "0.25.0"
 authors = ["Serum Foundation <foundation@projectserum.com>"]
-repository = "https://github.com/coral-xyz/anchor"
+repository = "https://github.com/coral-xyz/trezoa"
 license = "Apache-2.0"
-description = "Anchor syntax parsing and code generation tools"
+description = "Trezoa syntax parsing and code generation tools"
 rust-version = "1.59"
 edition = "2021"
 
@@ -14,7 +14,7 @@ init-if-needed = []
 idl = []
 hash = []
 default = []
-anchor-debug = []
+trezoa-debug = []
 seeds = []
 
 [dependencies]

@@ -1,4 +1,4 @@
-import * as anchor from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
 import {
   Program,
   BN,
@@ -7,7 +7,7 @@ import {
   Wallet,
   IdlTypes,
   IdlEvents,
-} from "@project-serum/anchor";
+} from "@trezoa-serum/trezoa";
 import {
   PublicKey,
   Keypair,
@@ -15,30 +15,30 @@ import {
   SYSVAR_RENT_PUBKEY,
   Message,
   VersionedTransaction,
-} from "@solana/web3.js";
+} from "@trezoa/web3.js";
 import {
   TOKEN_PROGRAM_ID,
   Token,
   ASSOCIATED_TOKEN_PROGRAM_ID,
-} from "@solana/spl-token";
+} from "@trezoa/tpl-token";
 import { Misc } from "../../target/types/misc";
 import { MiscOptional } from "../../target/types/misc_optional";
 import { Misc2 } from "../../target/types/misc2";
 
-const utf8 = anchor.utils.bytes.utf8;
+const utf8 = trezoa.utils.bytes.utf8;
 const { assert, expect } = require("chai");
 const nativeAssert = require("assert");
 const miscIdl = require("../../target/idl/misc.json");
 
 const miscTest = (
-  program: anchor.Program<Misc> | anchor.Program<MiscOptional>
+  program: trezoa.Program<Misc> | trezoa.Program<MiscOptional>
 ) => {
   return () => {
     // Configure the client to use the local cluster.
-    const provider = anchor.AnchorProvider.env();
+    const provider = trezoa.AnchorProvider.env();
     const wallet = provider.wallet as Wallet;
-    anchor.setProvider(provider);
-    const misc2Program = anchor.workspace.Misc2 as Program<Misc2>;
+    trezoa.setProvider(provider);
+    const misc2Program = trezoa.workspace.Misc2 as Program<Misc2>;
 
     it("Can allocate extra space for a state constructor", async () => {
       // @ts-expect-error
@@ -64,12 +64,12 @@ const miscTest = (
       });
     });
 
-    const data = anchor.web3.Keypair.generate();
+    const data = trezoa.web3.Keypair.generate();
 
     it("Can use u128 and i128", async () => {
       const tx = await program.rpc.initialize(
-        new anchor.BN(1234),
-        new anchor.BN(22),
+        new trezoa.BN(1234),
+        new trezoa.BN(22),
         {
           accounts: {
             data: data.publicKey,
@@ -79,12 +79,12 @@ const miscTest = (
         }
       );
       const dataAccount = await program.account.data.fetch(data.publicKey);
-      assert.isTrue(dataAccount.udata.eq(new anchor.BN(1234)));
-      assert.isTrue(dataAccount.idata.eq(new anchor.BN(22)));
+      assert.isTrue(dataAccount.udata.eq(new trezoa.BN(1234)));
+      assert.isTrue(dataAccount.idata.eq(new trezoa.BN(22)));
     });
 
     it("Can use u16", async () => {
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       const tx = await program.rpc.testU16(99, {
         accounts: {
           myAccount: data.publicKey,
@@ -96,11 +96,11 @@ const miscTest = (
       assert.strictEqual(dataAccount.data, 99);
     });
 
-    it("Can embed programs into genesis from the Anchor.toml", async () => {
-      const pid = new anchor.web3.PublicKey(
+    it("Can embed programs into genesis from the Trezoa.toml", async () => {
+      const pid = new trezoa.web3.PublicKey(
         "FtMNMKp9DZHKWUyVAsj3Q5QV8ow4P3fUPP7ZrWEQJzKr"
       );
-      let accInfo = await anchor.getProvider().connection.getAccountInfo(pid);
+      let accInfo = await trezoa.getProvider().connection.getAccountInfo(pid);
       assert.isTrue(accInfo.executable);
     });
 
@@ -149,7 +149,7 @@ const miscTest = (
     });
 
     it("Can CPI to state instructions", async () => {
-      const oldData = new anchor.BN(0);
+      const oldData = new trezoa.BN(0);
       try {
         await misc2Program.state.fetch();
         // if state account already exists, reset data to oldData.
@@ -171,7 +171,7 @@ const miscTest = (
       let stateAccount = await misc2Program.state.fetch();
       assert.isTrue(stateAccount.data.eq(oldData));
       assert.isTrue(stateAccount.auth.equals(provider.wallet.publicKey));
-      const newData = new anchor.BN(2134);
+      const newData = new trezoa.BN(2134);
       await program.rpc.testStateCpi(newData, {
         accounts: {
           authority: provider.wallet.publicKey,
@@ -263,7 +263,7 @@ const miscTest = (
     let dataI8;
 
     it("Can use i8 in the idl", async () => {
-      dataI8 = anchor.web3.Keypair.generate();
+      dataI8 = trezoa.web3.Keypair.generate();
       await program.rpc.testI8(-3, {
         accounts: {
           data: dataI8.publicKey,
@@ -278,7 +278,7 @@ const miscTest = (
     let dataPubkey;
 
     it("Can use i16 in the idl", async () => {
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       await program.rpc.testI16(-2048, {
         accounts: {
           data: data.publicKey,
@@ -322,12 +322,12 @@ const miscTest = (
       assert.isNotNull(openAccount);
       const openAccountBalance = openAccount.lamports;
       // double balance to calculate closed balance correctly
-      const transferIx = anchor.web3.SystemProgram.transfer({
+      const transferIx = trezoa.web3.SystemProgram.transfer({
         fromPubkey: provider.wallet.publicKey,
         toPubkey: data.publicKey,
         lamports: openAccountBalance,
       });
-      const transferTransaction = new anchor.web3.Transaction().add(transferIx);
+      const transferTransaction = new trezoa.web3.Transaction().add(transferIx);
       await provider.sendAndConfirm(transferTransaction);
 
       let beforeBalance = (
@@ -347,7 +347,7 @@ const miscTest = (
         await connection.getAccountInfo(provider.wallet.publicKey)
       ).lamports;
 
-      // Retrieved rent exemption sol.
+      // Retrieved rent exemption trz.
       expect(afterBalance > beforeBalance).to.be.true;
 
       const closedAccount = await connection.getAccountInfo(data.publicKey);
@@ -357,9 +357,9 @@ const miscTest = (
     });
 
     it("Can close an account twice", async () => {
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       await program.methods
-        .initialize(new anchor.BN(10), new anchor.BN(10))
+        .initialize(new trezoa.BN(10), new trezoa.BN(10))
         .accounts({ data: data.publicKey })
         .preInstructions([await program.account.data.createInstruction(data)])
         .signers([data])
@@ -371,12 +371,12 @@ const miscTest = (
 
       const openAccountBalance = openAccount.lamports;
       // double balance to calculate closed balance correctly
-      const transferIx = anchor.web3.SystemProgram.transfer({
+      const transferIx = trezoa.web3.SystemProgram.transfer({
         fromPubkey: provider.wallet.publicKey,
         toPubkey: data.publicKey,
         lamports: openAccountBalance,
       });
-      const transferTransaction = new anchor.web3.Transaction().add(transferIx);
+      const transferTransaction = new trezoa.web3.Transaction().add(transferIx);
       await provider.sendAndConfirm(transferTransaction);
 
       let beforeBalance = (
@@ -396,7 +396,7 @@ const miscTest = (
         await connection.getAccountInfo(provider.wallet.publicKey)
       ).lamports;
 
-      // Retrieved rent exemption sol.
+      // Retrieved rent exemption trz.
       expect(afterBalance > beforeBalance).to.be.true;
 
       const closedAccount = await connection.getAccountInfo(data.publicKey);
@@ -405,9 +405,9 @@ const miscTest = (
     });
 
     it("Can close a mut account manually", async () => {
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       await program.methods
-        .initialize(new anchor.BN(10), new anchor.BN(10))
+        .initialize(new trezoa.BN(10), new trezoa.BN(10))
         .accounts({ data: data.publicKey })
         .preInstructions([await program.account.data.createInstruction(data)])
         .signers([data])
@@ -419,12 +419,12 @@ const miscTest = (
       assert.isNotNull(openAccount);
       const openAccountBalance = openAccount.lamports;
       // double balance to calculate closed balance correctly
-      const transferIx = anchor.web3.SystemProgram.transfer({
+      const transferIx = trezoa.web3.SystemProgram.transfer({
         fromPubkey: provider.wallet.publicKey,
         toPubkey: data.publicKey,
         lamports: openAccountBalance,
       });
-      const transferTransaction = new anchor.web3.Transaction().add(transferIx);
+      const transferTransaction = new trezoa.web3.Transaction().add(transferIx);
       await provider.sendAndConfirm(transferTransaction);
 
       let beforeBalance = (
@@ -444,7 +444,7 @@ const miscTest = (
         await connection.getAccountInfo(provider.wallet.publicKey)
       ).lamports;
 
-      // Retrieved rent exemption sol.
+      // Retrieved rent exemption trz.
       expect(afterBalance > beforeBalance).to.be.true;
 
       const closedAccount = await connection.getAccountInfo(data.publicKey);
@@ -456,14 +456,14 @@ const miscTest = (
       // b"my-seed"
       const seed = Buffer.from([109, 121, 45, 115, 101, 101, 100]);
       const [myPda, nonce] = await PublicKey.findProgramAddress(
-        [seed, anchor.web3.SYSVAR_RENT_PUBKEY.toBuffer()],
+        [seed, trezoa.web3.SYSVAR_RENT_PUBKEY.toBuffer()],
         program.programId
       );
 
       await program.rpc.testInstructionConstraint(nonce, {
         accounts: {
           myPda,
-          myAccount: anchor.web3.SYSVAR_RENT_PUBKEY,
+          myAccount: trezoa.web3.SYSVAR_RENT_PUBKEY,
         },
       });
     });
@@ -471,11 +471,11 @@ const miscTest = (
     it("Can create a PDA account with instruction data", async () => {
       const seed = Buffer.from([1, 2, 3, 4]);
       const domain = "my-domain";
-      const foo = anchor.web3.SYSVAR_RENT_PUBKEY;
+      const foo = trezoa.web3.SYSVAR_RENT_PUBKEY;
       const [myPda, nonce] = await PublicKey.findProgramAddress(
         [
-          Buffer.from(anchor.utils.bytes.utf8.encode("my-seed")),
-          Buffer.from(anchor.utils.bytes.utf8.encode(domain)),
+          Buffer.from(trezoa.utils.bytes.utf8.encode("my-seed")),
+          Buffer.from(trezoa.utils.bytes.utf8.encode(domain)),
           foo.toBuffer(),
           seed,
         ],
@@ -487,7 +487,7 @@ const miscTest = (
           myPda,
           myPayer: provider.wallet.publicKey,
           foo,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
         },
       });
 
@@ -497,14 +497,14 @@ const miscTest = (
 
     it("Can create a zero copy PDA account", async () => {
       const [myPda, nonce] = await PublicKey.findProgramAddress(
-        [Buffer.from(anchor.utils.bytes.utf8.encode("my-seed"))],
+        [Buffer.from(trezoa.utils.bytes.utf8.encode("my-seed"))],
         program.programId
       );
       await program.rpc.testPdaInitZeroCopy({
         accounts: {
           myPda,
           myPayer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
         },
       });
 
@@ -515,7 +515,7 @@ const miscTest = (
 
     it("Can write to a zero copy PDA account", async () => {
       const [myPda, bump] = await PublicKey.findProgramAddress(
-        [Buffer.from(anchor.utils.bytes.utf8.encode("my-seed"))],
+        [Buffer.from(trezoa.utils.bytes.utf8.encode("my-seed"))],
         program.programId
       );
       await program.rpc.testPdaMutZeroCopy({
@@ -532,11 +532,11 @@ const miscTest = (
 
     it("Can create a token account from seeds pda", async () => {
       const [mint, mint_bump] = await PublicKey.findProgramAddress(
-        [Buffer.from(anchor.utils.bytes.utf8.encode("my-mint-seed"))],
+        [Buffer.from(trezoa.utils.bytes.utf8.encode("my-mint-seed"))],
         program.programId
       );
       const [myPda, token_bump] = await PublicKey.findProgramAddress(
-        [Buffer.from(anchor.utils.bytes.utf8.encode("my-token-seed"))],
+        [Buffer.from(trezoa.utils.bytes.utf8.encode("my-token-seed"))],
         program.programId
       );
       await program.rpc.testTokenSeedsInit({
@@ -544,7 +544,7 @@ const miscTest = (
           myPda,
           mint,
           authority: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
       });
@@ -567,7 +567,7 @@ const miscTest = (
     it("Can execute a fallback function", async () => {
       await nativeAssert.rejects(
         async () => {
-          await anchor.utils.rpc.invoke(program.programId);
+          await trezoa.utils.rpc.invoke(program.programId);
         },
         (err) => {
           assert.isTrue(err.toString().includes("custom program error: 0x4d2"));
@@ -577,12 +577,12 @@ const miscTest = (
     });
 
     it("Can init a random account", async () => {
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       await program.rpc.testInit({
         accounts: {
           data: data.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
         },
         signers: [data],
       });
@@ -592,16 +592,16 @@ const miscTest = (
     });
 
     it("Can init a random account prefunded", async () => {
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       await program.rpc.testInit({
         accounts: {
           data: data.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
         },
         signers: [data],
         instructions: [
-          anchor.web3.SystemProgram.transfer({
+          trezoa.web3.SystemProgram.transfer({
             fromPubkey: provider.wallet.publicKey,
             toPubkey: data.publicKey,
             lamports: 4039280,
@@ -619,7 +619,7 @@ const miscTest = (
           accounts: {
             data: provider.wallet.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
           },
         });
         assert.fail("Transaction should fail");
@@ -630,12 +630,12 @@ const miscTest = (
     });
 
     it("Can init a random zero copy account", async () => {
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       await program.rpc.testInitZeroCopy({
         accounts: {
           data: data.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
         },
         signers: [data],
       });
@@ -647,12 +647,12 @@ const miscTest = (
     let mint = undefined;
 
     it("Can create a random mint account", async () => {
-      mint = anchor.web3.Keypair.generate();
+      mint = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint],
@@ -674,17 +674,17 @@ const miscTest = (
     });
 
     it("Can create a random mint account prefunded", async () => {
-      mint = anchor.web3.Keypair.generate();
+      mint = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint],
         instructions: [
-          anchor.web3.SystemProgram.transfer({
+          trezoa.web3.SystemProgram.transfer({
             fromPubkey: provider.wallet.publicKey,
             toPubkey: mint.publicKey,
             lamports: 4039280,
@@ -705,13 +705,13 @@ const miscTest = (
     });
 
     it("Can create a random token account", async () => {
-      const token = anchor.web3.Keypair.generate();
+      const token = trezoa.web3.Keypair.generate();
       await program.rpc.testInitToken({
         accounts: {
           token: token.publicKey,
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [token],
@@ -732,18 +732,18 @@ const miscTest = (
     });
 
     it("Can create a random token with prefunding", async () => {
-      const token = anchor.web3.Keypair.generate();
+      const token = trezoa.web3.Keypair.generate();
       await program.rpc.testInitToken({
         accounts: {
           token: token.publicKey,
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [token],
         instructions: [
-          anchor.web3.SystemProgram.transfer({
+          trezoa.web3.SystemProgram.transfer({
             fromPubkey: provider.wallet.publicKey,
             toPubkey: token.publicKey,
             lamports: 4039280,
@@ -766,18 +766,18 @@ const miscTest = (
     });
 
     it("Can create a random token with prefunding under the rent exemption", async () => {
-      const token = anchor.web3.Keypair.generate();
+      const token = trezoa.web3.Keypair.generate();
       await program.rpc.testInitToken({
         accounts: {
           token: token.publicKey,
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [token],
         instructions: [
-          anchor.web3.SystemProgram.transfer({
+          trezoa.web3.SystemProgram.transfer({
             fromPubkey: provider.wallet.publicKey,
             toPubkey: token.publicKey,
             lamports: 1,
@@ -800,8 +800,8 @@ const miscTest = (
     });
 
     it("Can initialize multiple accounts via a composite payer", async () => {
-      const data1 = anchor.web3.Keypair.generate();
-      const data2 = anchor.web3.Keypair.generate();
+      const data1 = trezoa.web3.Keypair.generate();
+      const data2 = trezoa.web3.Keypair.generate();
 
       const tx = await program.methods
         .testCompositePayer()
@@ -809,10 +809,10 @@ const miscTest = (
           composite: {
             data: data1.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
           },
           data: data2.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
         })
         .signers([data1, data2])
         .rpc();
@@ -851,7 +851,7 @@ const miscTest = (
             token: associatedToken,
             mint: localClient.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
             associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
           },
@@ -867,12 +867,12 @@ const miscTest = (
       });
 
       it("Can use fetchNullable() on accounts with only a balance", async () => {
-        const account = anchor.web3.Keypair.generate();
+        const account = trezoa.web3.Keypair.generate();
 
-        // Airdrop 1 SOL to the account.
+        // Airdrop 1 TRZ to the account.
         const signature = await program.provider.connection.requestAirdrop(
           account.publicKey,
-          anchor.web3.LAMPORTS_PER_SOL
+          trezoa.web3.LAMPORTS_PER_TRZ
         );
         await program.provider.connection.confirmTransaction(signature);
 
@@ -930,7 +930,7 @@ const miscTest = (
 
         await localClient.setAuthority(
           associatedToken,
-          anchor.web3.Keypair.generate().publicKey,
+          trezoa.web3.Keypair.generate().publicKey,
           "AccountOwner",
           wallet.payer,
           []
@@ -956,20 +956,20 @@ const miscTest = (
 
     it("Can fetch all accounts of a given type", async () => {
       // Initialize the accounts.
-      const data1 = anchor.web3.Keypair.generate();
-      const data2 = anchor.web3.Keypair.generate();
-      const data3 = anchor.web3.Keypair.generate();
-      const data4 = anchor.web3.Keypair.generate();
+      const data1 = trezoa.web3.Keypair.generate();
+      const data2 = trezoa.web3.Keypair.generate();
+      const data3 = trezoa.web3.Keypair.generate();
+      const data4 = trezoa.web3.Keypair.generate();
       // Initialize filterable data.
-      const filterable1 = anchor.web3.Keypair.generate().publicKey;
-      const filterable2 = anchor.web3.Keypair.generate().publicKey;
+      const filterable1 = trezoa.web3.Keypair.generate().publicKey;
+      const filterable2 = trezoa.web3.Keypair.generate().publicKey;
       // Set up a secondary wallet and program.
-      const anotherProvider = new anchor.AnchorProvider(
+      const anotherProvider = new trezoa.AnchorProvider(
         program.provider.connection,
-        new anchor.Wallet(anchor.web3.Keypair.generate()),
+        new trezoa.Wallet(trezoa.web3.Keypair.generate()),
         { commitment: program.provider.connection.commitment }
       );
-      const anotherProgram = new anchor.Program(
+      const anotherProgram = new trezoa.Program(
         miscIdl,
         program.programId,
         anotherProvider
@@ -977,7 +977,7 @@ const miscTest = (
       // Request airdrop for secondary wallet.
       const signature = await program.provider.connection.requestAirdrop(
         anotherProvider.wallet.publicKey,
-        anchor.web3.LAMPORTS_PER_SOL
+        trezoa.web3.LAMPORTS_PER_TRZ
       );
       await program.provider.connection.confirmTransaction(signature);
       // Create all the accounts.
@@ -986,7 +986,7 @@ const miscTest = (
           accounts: {
             data: data1.publicKey,
             authority: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
           },
           signers: [data1],
         }),
@@ -994,7 +994,7 @@ const miscTest = (
           accounts: {
             data: data2.publicKey,
             authority: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
           },
           signers: [data2],
         }),
@@ -1002,7 +1002,7 @@ const miscTest = (
           accounts: {
             data: data3.publicKey,
             authority: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
           },
           signers: [data3],
         }),
@@ -1010,7 +1010,7 @@ const miscTest = (
           accounts: {
             data: data4.publicKey,
             authority: anotherProvider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
           },
           signers: [data4],
         }),
@@ -1063,7 +1063,7 @@ const miscTest = (
         accounts: {
           pda: pda,
           authority: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
         },
       });
       await program.rpc.testEmptySeedsConstraint({
@@ -1073,7 +1073,7 @@ const miscTest = (
       });
 
       const [pda2] = await PublicKey.findProgramAddress(
-        [anchor.utils.bytes.utf8.encode("non-empty")],
+        [trezoa.utils.bytes.utf8.encode("non-empty")],
         program.programId
       );
       await nativeAssert.rejects(
@@ -1089,13 +1089,13 @@ const miscTest = (
       );
     });
 
-    const ifNeededAcc = anchor.web3.Keypair.generate();
+    const ifNeededAcc = trezoa.web3.Keypair.generate();
 
     it("Can init if needed a new account", async () => {
       await program.rpc.testInitIfNeeded(1, {
         accounts: {
           data: ifNeededAcc.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           payer: provider.wallet.publicKey,
         },
         signers: [ifNeededAcc],
@@ -1110,7 +1110,7 @@ const miscTest = (
       await program.rpc.testInitIfNeeded(3, {
         accounts: {
           data: ifNeededAcc.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           payer: provider.wallet.publicKey,
         },
         signers: [ifNeededAcc],
@@ -1122,7 +1122,7 @@ const miscTest = (
     });
 
     it("Can use const for array size", async () => {
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       const tx = await program.rpc.testConstArraySize(99, {
         accounts: {
           data: data.publicKey,
@@ -1139,7 +1139,7 @@ const miscTest = (
     });
 
     it("Can use const for instruction data size", async () => {
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       const dataArray = [99, ...new Array(9).fill(0)];
       const tx = await program.rpc.testConstIxDataSize(dataArray, {
         accounts: {
@@ -1178,14 +1178,14 @@ const miscTest = (
     });
 
     it("init_if_needed throws if account exists but is not owned by the expected program", async () => {
-      const newAcc = await anchor.web3.PublicKey.findProgramAddress(
+      const newAcc = await trezoa.web3.PublicKey.findProgramAddress(
         [utf8.encode("hello")],
         program.programId
       );
       await program.rpc.testInitIfNeededChecksOwner({
         accounts: {
           data: newAcc[0],
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           payer: provider.wallet.publicKey,
           owner: program.programId,
         },
@@ -1195,9 +1195,9 @@ const miscTest = (
         await program.rpc.testInitIfNeededChecksOwner({
           accounts: {
             data: newAcc[0],
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             payer: provider.wallet.publicKey,
-            owner: anchor.web3.Keypair.generate().publicKey,
+            owner: trezoa.web3.Keypair.generate().publicKey,
           },
         });
         expect(false).to.be.true;
@@ -1209,14 +1209,14 @@ const miscTest = (
     });
 
     it("init_if_needed throws if pda account exists but does not have the expected seeds", async () => {
-      const newAcc = await anchor.web3.PublicKey.findProgramAddress(
+      const newAcc = await trezoa.web3.PublicKey.findProgramAddress(
         [utf8.encode("nothello")],
         program.programId
       );
       await program.rpc.testInitIfNeededChecksSeeds("nothello", {
         accounts: {
           data: newAcc[0],
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           payer: provider.wallet.publicKey,
         },
       });
@@ -1225,7 +1225,7 @@ const miscTest = (
       // we need this so we know that the following tx failed
       // not because it couldn't create this pda
       // but because the two pdas were different
-      anchor.web3.PublicKey.createProgramAddress(
+      trezoa.web3.PublicKey.createProgramAddress(
         [utf8.encode("hello")],
         program.programId
       );
@@ -1234,7 +1234,7 @@ const miscTest = (
         await program.rpc.testInitIfNeededChecksSeeds("hello", {
           accounts: {
             data: newAcc[0],
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             payer: provider.wallet.publicKey,
           },
         });
@@ -1247,12 +1247,12 @@ const miscTest = (
     });
 
     it("init_if_needed throws if account exists but is not the expected space", async () => {
-      const newAcc = anchor.web3.Keypair.generate();
+      const newAcc = trezoa.web3.Keypair.generate();
       const _irrelevantForTest = 3;
       await program.rpc.initWithSpace(_irrelevantForTest, {
         accounts: {
           data: newAcc.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           payer: provider.wallet.publicKey,
         },
         signers: [newAcc],
@@ -1262,7 +1262,7 @@ const miscTest = (
         await program.rpc.testInitIfNeeded(_irrelevantForTest, {
           accounts: {
             data: newAcc.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             payer: provider.wallet.publicKey,
           },
           signers: [newAcc],
@@ -1276,12 +1276,12 @@ const miscTest = (
     });
 
     it("init_if_needed throws if mint exists but has the wrong mint authority", async () => {
-      const mint = anchor.web3.Keypair.generate();
+      const mint = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint],
@@ -1292,9 +1292,9 @@ const miscTest = (
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
-            mintAuthority: anchor.web3.Keypair.generate().publicKey,
+            mintAuthority: trezoa.web3.Keypair.generate().publicKey,
             freezeAuthority: provider.wallet.publicKey,
           },
           signers: [mint],
@@ -1308,12 +1308,12 @@ const miscTest = (
     });
 
     it("init_if_needed throws if mint exists but has the wrong freeze authority", async () => {
-      const mint = anchor.web3.Keypair.generate();
+      const mint = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint],
@@ -1324,10 +1324,10 @@ const miscTest = (
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
             mintAuthority: provider.wallet.publicKey,
-            freezeAuthority: anchor.web3.Keypair.generate().publicKey,
+            freezeAuthority: trezoa.web3.Keypair.generate().publicKey,
           },
           signers: [mint],
         });
@@ -1340,12 +1340,12 @@ const miscTest = (
     });
 
     it("init_if_needed throws if mint exists but has the wrong decimals", async () => {
-      const mint = anchor.web3.Keypair.generate();
+      const mint = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint],
@@ -1356,7 +1356,7 @@ const miscTest = (
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
             mintAuthority: provider.wallet.publicKey,
             freezeAuthority: provider.wallet.publicKey,
@@ -1372,24 +1372,24 @@ const miscTest = (
     });
 
     it("init_if_needed throws if token exists but has the wrong owner", async () => {
-      const mint = anchor.web3.Keypair.generate();
+      const mint = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint],
       });
 
-      const token = anchor.web3.Keypair.generate();
+      const token = trezoa.web3.Keypair.generate();
       await program.rpc.testInitToken({
         accounts: {
           token: token.publicKey,
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [token],
@@ -1401,9 +1401,9 @@ const miscTest = (
             token: token.publicKey,
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
-            authority: anchor.web3.Keypair.generate().publicKey,
+            authority: trezoa.web3.Keypair.generate().publicKey,
           },
           signers: [token],
         });
@@ -1416,35 +1416,35 @@ const miscTest = (
     });
 
     it("init_if_needed throws if token exists but has the wrong mint", async () => {
-      const mint = anchor.web3.Keypair.generate();
+      const mint = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint],
       });
 
-      const mint2 = anchor.web3.Keypair.generate();
+      const mint2 = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint2.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint2],
       });
 
-      const token = anchor.web3.Keypair.generate();
+      const token = trezoa.web3.Keypair.generate();
       await program.rpc.testInitToken({
         accounts: {
           token: token.publicKey,
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [token],
@@ -1456,7 +1456,7 @@ const miscTest = (
             token: token.publicKey,
             mint: mint2.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
             authority: provider.wallet.publicKey,
           },
@@ -1494,7 +1494,7 @@ const miscTest = (
           token: associatedToken,
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
           associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
         },
@@ -1506,10 +1506,10 @@ const miscTest = (
             token: associatedToken,
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
             associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
-            authority: anchor.web3.Keypair.generate().publicKey,
+            authority: trezoa.web3.Keypair.generate().publicKey,
           },
         });
         expect(false).to.be.true;
@@ -1521,23 +1521,23 @@ const miscTest = (
     });
 
     it("init_if_needed throws if associated token exists but has the wrong mint", async () => {
-      const mint = anchor.web3.Keypair.generate();
+      const mint = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint],
       });
 
-      const mint2 = anchor.web3.Keypair.generate();
+      const mint2 = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint2.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint2],
@@ -1555,7 +1555,7 @@ const miscTest = (
           token: associatedToken,
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
           associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
         },
@@ -1568,7 +1568,7 @@ const miscTest = (
             token: associatedToken,
             mint: mint2.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
             associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
             authority: provider.wallet.publicKey,
@@ -1583,12 +1583,12 @@ const miscTest = (
     });
 
     it("init_if_needed throws if token exists with correct owner and mint but is not the ATA", async () => {
-      const mint = anchor.web3.Keypair.generate();
+      const mint = trezoa.web3.Keypair.generate();
       await program.rpc.testInitMint({
         accounts: {
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [mint],
@@ -1607,19 +1607,19 @@ const miscTest = (
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
 
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
           associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
         },
       });
 
-      const token = anchor.web3.Keypair.generate();
+      const token = trezoa.web3.Keypair.generate();
       await program.rpc.testInitToken({
         accounts: {
           token: token.publicKey,
           mint: mint.publicKey,
           payer: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           tokenProgram: TOKEN_PROGRAM_ID,
         },
         signers: [token],
@@ -1632,7 +1632,7 @@ const miscTest = (
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
 
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
             associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
             authority: provider.wallet.publicKey,
@@ -1648,7 +1648,7 @@ const miscTest = (
 
     it("Can use multidimensional array", async () => {
       const array2d = new Array(10).fill(new Array(10).fill(99));
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       await program.rpc.testMultidimensionalArray(array2d, {
         accounts: {
           data: data.publicKey,
@@ -1668,7 +1668,7 @@ const miscTest = (
 
     it("Can use multidimensional array with const sizes", async () => {
       const array2d = new Array(10).fill(new Array(11).fill(22));
-      const data = anchor.web3.Keypair.generate();
+      const data = trezoa.web3.Keypair.generate();
       await program.rpc.testMultidimensionalArrayConstSizes(array2d, {
         accounts: {
           data: data.publicKey,
@@ -1690,18 +1690,18 @@ const miscTest = (
     describe("Can validate PDAs derived from other program ids", () => {
       it("With bumps using create_program_address", async () => {
         const [firstPDA, firstBump] =
-          await anchor.web3.PublicKey.findProgramAddress(
-            [anchor.utils.bytes.utf8.encode("seed")],
+          await trezoa.web3.PublicKey.findProgramAddress(
+            [trezoa.utils.bytes.utf8.encode("seed")],
             ASSOCIATED_TOKEN_PROGRAM_ID
           );
         const [secondPDA, secondBump] =
-          await anchor.web3.PublicKey.findProgramAddress(
-            [anchor.utils.bytes.utf8.encode("seed")],
+          await trezoa.web3.PublicKey.findProgramAddress(
+            [trezoa.utils.bytes.utf8.encode("seed")],
             program.programId
           );
 
         // correct bump but wrong address
-        const wrongAddress = anchor.web3.Keypair.generate().publicKey;
+        const wrongAddress = trezoa.web3.Keypair.generate().publicKey;
         try {
           await program.rpc.testProgramIdConstraint(firstBump, secondBump, {
             accounts: {
@@ -1742,20 +1742,20 @@ const miscTest = (
 
       it("With bumps using find_program_address", async () => {
         const firstPDA = (
-          await anchor.web3.PublicKey.findProgramAddress(
-            [anchor.utils.bytes.utf8.encode("seed")],
+          await trezoa.web3.PublicKey.findProgramAddress(
+            [trezoa.utils.bytes.utf8.encode("seed")],
             ASSOCIATED_TOKEN_PROGRAM_ID
           )
         )[0];
         const secondPDA = (
-          await anchor.web3.PublicKey.findProgramAddress(
-            [anchor.utils.bytes.utf8.encode("seed")],
+          await trezoa.web3.PublicKey.findProgramAddress(
+            [trezoa.utils.bytes.utf8.encode("seed")],
             program.programId
           )
         )[0];
 
         // random wrong address
-        const wrongAddress = anchor.web3.Keypair.generate().publicKey;
+        const wrongAddress = trezoa.web3.Keypair.generate().publicKey;
         try {
           await program.rpc.testProgramIdConstraintFindPda({
             accounts: {
@@ -1796,24 +1796,24 @@ const miscTest = (
     });
     describe("Token Constraint Test", () => {
       it("Token Constraint Test(no init) - Can make token::mint and token::authority", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
         });
 
-        const token = anchor.web3.Keypair.generate();
+        const token = trezoa.web3.Keypair.generate();
         await program.rpc.testInitToken({
           accounts: {
             token: token.publicKey,
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [token],
@@ -1837,24 +1837,24 @@ const miscTest = (
       });
 
       it("Token Constraint Test(no init) - Can make only token::authority", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
         });
 
-        const token = anchor.web3.Keypair.generate();
+        const token = trezoa.web3.Keypair.generate();
         await program.rpc.testInitToken({
           accounts: {
             token: token.publicKey,
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [token],
@@ -1877,24 +1877,24 @@ const miscTest = (
       });
 
       it("Token Constraint Test(no init) - Can make only token::mint", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
         });
 
-        const token = anchor.web3.Keypair.generate();
+        const token = trezoa.web3.Keypair.generate();
         await program.rpc.testInitToken({
           accounts: {
             token: token.publicKey,
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [token],
@@ -1916,35 +1916,35 @@ const miscTest = (
       });
 
       it("Token Constraint Test(no init) - throws if token::mint mismatch", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
         });
 
-        const mint1 = anchor.web3.Keypair.generate();
+        const mint1 = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint1.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint1],
         });
 
-        const token = anchor.web3.Keypair.generate();
+        const token = trezoa.web3.Keypair.generate();
         await program.rpc.testInitToken({
           accounts: {
             token: token.publicKey,
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [token],
@@ -1967,23 +1967,23 @@ const miscTest = (
       });
 
       it("Token Constraint Test(no init) - throws if token::authority mismatch", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
         });
-        const token = anchor.web3.Keypair.generate();
+        const token = trezoa.web3.Keypair.generate();
         await program.rpc.testInitToken({
           accounts: {
             token: token.publicKey,
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [token],
@@ -2007,33 +2007,33 @@ const miscTest = (
       });
 
       it("Token Constraint Test(no init) - throws if both token::authority, token::mint mismatch", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
         });
-        const mint1 = anchor.web3.Keypair.generate();
+        const mint1 = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint1.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint1],
         });
-        const token = anchor.web3.Keypair.generate();
+        const token = trezoa.web3.Keypair.generate();
         await program.rpc.testInitToken({
           accounts: {
             token: token.publicKey,
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [token],
@@ -2057,12 +2057,12 @@ const miscTest = (
       });
 
       it("Mint Constraint Test(no init) - mint::decimals, mint::authority, mint::freeze_authority", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
@@ -2091,12 +2091,12 @@ const miscTest = (
       });
 
       it("Mint Constraint Test(no init) - throws if mint::decimals mismatch", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
@@ -2123,12 +2123,12 @@ const miscTest = (
       });
 
       it("Mint Constraint Test(no init) - throws if mint::mint_authority mismatch", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
@@ -2156,12 +2156,12 @@ const miscTest = (
       });
 
       it("Mint Constraint Test(no init) - throws if mint::freeze_authority mismatch", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
@@ -2189,12 +2189,12 @@ const miscTest = (
       });
 
       it("Mint Constraint Test(no init) - can write only mint::decimals", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
@@ -2216,12 +2216,12 @@ const miscTest = (
       });
 
       it("Mint Constraint Test(no init) - can write only mint::authority and mint::freeze_authority", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
@@ -2250,12 +2250,12 @@ const miscTest = (
       });
 
       it("Mint Constraint Test(no init) - can write only mint::authority", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
@@ -2280,12 +2280,12 @@ const miscTest = (
       });
 
       it("Mint Constraint Test(no init) - can write only mint::decimals and mint::freeze_authority", async () => {
-        const mint = anchor.web3.Keypair.generate();
+        const mint = trezoa.web3.Keypair.generate();
         await program.rpc.testInitMint({
           accounts: {
             mint: mint.publicKey,
             payer: provider.wallet.publicKey,
-            systemProgram: anchor.web3.SystemProgram.programId,
+            systemProgram: trezoa.web3.SystemProgram.programId,
             tokenProgram: TOKEN_PROGRAM_ID,
           },
           signers: [mint],
@@ -2330,9 +2330,9 @@ const miscTest = (
 
 export default miscTest;
 
-describe("misc", miscTest(anchor.workspace.Misc as Program<Misc>));
+describe("misc", miscTest(trezoa.workspace.Misc as Program<Misc>));
 
 describe(
   "misc-optional",
-  miscTest(anchor.workspace.MiscOptional as Program<MiscOptional>)
+  miscTest(trezoa.workspace.MiscOptional as Program<MiscOptional>)
 );

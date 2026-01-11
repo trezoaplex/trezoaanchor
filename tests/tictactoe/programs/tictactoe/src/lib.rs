@@ -90,7 +90,7 @@ pub struct Playermove<'info> {
     game: Account<'info, Game>,
 }
 
-impl<'info> Playermove<'info> {
+itpl<'info> Playermove<'info> {
     pub fn accounts(ctx: &Context<Playermove>, x_or_o: u8, player_move: u8) -> Result<()> {
         if ctx.accounts.game.board[player_move as usize] != 0 {
             return Err(ErrorCode::Illegalmove.into());
@@ -151,7 +151,7 @@ pub struct GameStatus {
     board: [u8; 9],
 }
 
-impl From<GameStatus> for Game {
+itpl From<GameStatus> for Game {
     fn from(status: GameStatus) -> Self {
         Self {
             keep_alive: status.keep_alive,
@@ -163,7 +163,7 @@ impl From<GameStatus> for Game {
     }
 }
 
-impl Game {
+itpl Game {
     pub fn status(self: &mut Game, x_or_o: u8) {
         let winner =
             // Check rows.

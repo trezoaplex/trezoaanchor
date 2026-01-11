@@ -1,0 +1,20 @@
+[package]
+name = "tpl-token"
+version = "0.1.0"
+description = "Created with Trezoa"
+rust-version = "1.59"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "tpl_token"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+trezoa-lang = { path = "../../../../lang" }

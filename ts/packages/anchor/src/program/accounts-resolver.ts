@@ -4,7 +4,7 @@ import {
   SystemProgram,
   SYSVAR_CLOCK_PUBKEY,
   SYSVAR_RENT_PUBKEY,
-} from "@solana/web3.js";
+} from "@trezoa/web3.js";
 import {
   Idl,
   IdlSeed,
@@ -205,7 +205,7 @@ export class AccountsResolver<IDL extends Idl> {
         // @ts-expect-error
         if (this._provider.wallet === undefined) {
           throw new Error(
-            "This function requires the Provider interface implementor to have a 'wallet' field."
+            "This function requires the Provider interface itplementor to have a 'wallet' field."
           );
         }
         // @ts-expect-error

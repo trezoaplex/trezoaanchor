@@ -1,4 +1,4 @@
-//! This example demonstrates the ability to use optional accounts in
+//! This exatple demonstrates the ability to use optional accounts in
 //! structs deriving `Accounts`.
 
 use anchor_lang::prelude::*;

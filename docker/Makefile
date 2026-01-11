@@ -1,14 +1,14 @@
 WORKDIR=$(PWD)
 #
-# Extract anchor version from the Cargo.toml.
+# Extract trezoa version from the Cargo.toml.
 #
 ANCHOR_CLI=v$(shell awk -F ' = ' '$$1 ~ /version/ { gsub(/[\"]/, "", $$2); printf("%s",$$2) }' ../cli/Cargo.toml)
 #
-# Solana toolchain.
+# Trezoa toolchain.
 #
 SOLANA_CLI=v1.13.5
 #
-# Build version should match the Anchor cli version.
+# Build version should match the Trezoa cli version.
 #
 IMG_ORG ?= projectserum
 IMG_VER ?= $(ANCHOR_CLI)

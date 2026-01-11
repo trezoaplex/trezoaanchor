@@ -1,4 +1,4 @@
-//! An IDO pool program implementing the Mango Markets token sale design here:
+//! An IDO pool program itplementing the Mango Markets token sale design here:
 //! https://docs.mango.markets/litepaper#token-sale.
 // #![warn(clippy::all)]
 
@@ -560,7 +560,7 @@ pub struct IdoAccount {
     pub ido_times: IdoTimes, // 32
 }
 
-impl IdoAccount {
+itpl IdoAccount {
     pub const LEN: usize = 10 + 4 + 32 + 5 * 32 + 8 + 32;
 }
 
@@ -669,7 +669,7 @@ pub trait TrimAsciiWhitespace {
     fn trim_ascii_whitespace(&self) -> &[u8];
 }
 
-impl<T: Deref<Target = [u8]>> TrimAsciiWhitespace for T {
+itpl<T: Deref<Target = [u8]>> TrimAsciiWhitespace for T {
     fn trim_ascii_whitespace(&self) -> &[u8] {
         let from = match self.iter().position(|x| !x.is_ascii_whitespace()) {
             Some(i) => i,

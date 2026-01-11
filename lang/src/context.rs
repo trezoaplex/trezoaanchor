@@ -1,15 +1,15 @@
 //! Data structures that are used to provide non-argument inputs to program endpoints
 
 use crate::{Accounts, ToAccountInfos, ToAccountMetas};
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
 use std::collections::BTreeMap;
 use std::fmt;
 
 /// Provides non-argument inputs to the program.
 ///
-/// # Example
+/// # Exatple
 /// ```ignore
 /// pub fn set_data(ctx: Context<SetData>, age: u64, other_data: u32) -> Result<()> {
 ///     // Set account data like this
@@ -36,7 +36,7 @@ pub struct Context<'a, 'b, 'c, 'info, T> {
     pub bumps: BTreeMap<String, u8>,
 }
 
-impl<'a, 'b, 'c, 'info, T: fmt::Debug> fmt::Debug for Context<'a, 'b, 'c, 'info, T> {
+itpl<'a, 'b, 'c, 'info, T: fmt::Debug> fmt::Debug for Context<'a, 'b, 'c, 'info, T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Context")
             .field("program_id", &self.program_id)
@@ -47,7 +47,7 @@ impl<'a, 'b, 'c, 'info, T: fmt::Debug> fmt::Debug for Context<'a, 'b, 'c, 'info,
     }
 }
 
-impl<'a, 'b, 'c, 'info, T: Accounts<'info>> Context<'a, 'b, 'c, 'info, T> {
+itpl<'a, 'b, 'c, 'info, T: Accounts<'info>> Context<'a, 'b, 'c, 'info, T> {
     pub fn new(
         program_id: &'a Pubkey,
         accounts: &'b mut T,
@@ -65,7 +65,7 @@ impl<'a, 'b, 'c, 'info, T: Accounts<'info>> Context<'a, 'b, 'c, 'info, T> {
 
 /// Context specifying non-argument inputs for cross-program-invocations.
 ///
-/// # Example with and without PDA signature
+/// # Exatple with and without PDA signature
 /// ```ignore
 /// // Callee Program
 ///
@@ -131,7 +131,7 @@ impl<'a, 'b, 'c, 'info, T: Accounts<'info>> Context<'a, 'b, 'c, 'info, T> {
 ///     }
 ///
 ///     pub fn do_cpi_with_pda_authority(ctx: Context<DoCpiWithPDAAuthority>, bump: u8, data: u64) -> Result<()> {
-///         let seeds = &[&[b"example_seed", bytemuck::bytes_of(&bump)][..]];
+///         let seeds = &[&[b"exatple_seed", bytemuck::bytes_of(&bump)][..]];
 ///         let callee_id = ctx.accounts.callee.to_account_info();
 ///         let callee_accounts = callee::cpi::accounts::SetData {
 ///             data_acc: ctx.accounts.data_acc.to_account_info(),
@@ -172,7 +172,7 @@ where
     pub signer_seeds: &'a [&'b [&'c [u8]]],
 }
 
-impl<'a, 'b, 'c, 'info, T> CpiContext<'a, 'b, 'c, 'info, T>
+itpl<'a, 'b, 'c, 'info, T> CpiContext<'a, 'b, 'c, 'info, T>
 where
     T: ToAccountMetas + ToAccountInfos<'info>,
 {
@@ -212,7 +212,7 @@ where
     }
 }
 
-impl<'info, T: ToAccountInfos<'info> + ToAccountMetas> ToAccountInfos<'info>
+itpl<'info, T: ToAccountInfos<'info> + ToAccountMetas> ToAccountInfos<'info>
     for CpiContext<'_, '_, '_, 'info, T>
 {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
@@ -223,7 +223,7 @@ impl<'info, T: ToAccountInfos<'info> + ToAccountMetas> ToAccountInfos<'info>
     }
 }
 
-impl<'info, T: ToAccountInfos<'info> + ToAccountMetas> ToAccountMetas
+itpl<'info, T: ToAccountInfos<'info> + ToAccountMetas> ToAccountMetas
     for CpiContext<'_, '_, '_, 'info, T>
 {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
@@ -252,7 +252,7 @@ pub struct CpiStateContext<'a, 'b, 'c, 'info, T: Accounts<'info>> {
 }
 
 #[allow(deprecated)]
-impl<'a, 'b, 'c, 'info, T: Accounts<'info>> CpiStateContext<'a, 'b, 'c, 'info, T> {
+itpl<'a, 'b, 'c, 'info, T: Accounts<'info>> CpiStateContext<'a, 'b, 'c, 'info, T> {
     pub fn new(program: AccountInfo<'info>, state: AccountInfo<'info>, accounts: T) -> Self {
         Self {
             state,
@@ -298,7 +298,7 @@ impl<'a, 'b, 'c, 'info, T: Accounts<'info>> CpiStateContext<'a, 'b, 'c, 'info, T
 }
 
 #[allow(deprecated)]
-impl<'a, 'b, 'c, 'info, T: Accounts<'info>> ToAccountMetas
+itpl<'a, 'b, 'c, 'info, T: Accounts<'info>> ToAccountMetas
     for CpiStateContext<'a, 'b, 'c, 'info, T>
 {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
@@ -313,7 +313,7 @@ impl<'a, 'b, 'c, 'info, T: Accounts<'info>> ToAccountMetas
 }
 
 #[allow(deprecated)]
-impl<'a, 'b, 'c, 'info, T: Accounts<'info>> ToAccountInfos<'info>
+itpl<'a, 'b, 'c, 'info, T: Accounts<'info>> ToAccountInfos<'info>
     for CpiStateContext<'a, 'b, 'c, 'info, T>
 {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {

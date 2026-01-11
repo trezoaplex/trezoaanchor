@@ -1,17 +1,17 @@
-import * as anchor from "@project-serum/anchor";
-import { Program, BN, IdlAccounts } from "@project-serum/anchor";
-import { PublicKey, Keypair, SystemProgram } from "@solana/web3.js";
-import { TOKEN_PROGRAM_ID, Token } from "@solana/spl-token";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { Program, BN, IdlAccounts } from "@trezoa-serum/trezoa";
+import { PublicKey, Keypair, SystemProgram } from "@trezoa/web3.js";
+import { TOKEN_PROGRAM_ID, Token } from "@trezoa/tpl-token";
 import { assert } from "chai";
 import { Escrow } from "../target/types/escrow";
 
 type EscrowAccount = IdlAccounts<Escrow>["escrowAccount"];
 
 describe("escrow", () => {
-  const provider = anchor.AnchorProvider.env();
-  anchor.setProvider(provider);
+  const provider = trezoa.AnchorProvider.env();
+  trezoa.setProvider(provider);
 
-  const program = anchor.workspace.Escrow as Program<Escrow>;
+  const program = trezoa.workspace.Escrow as Program<Escrow>;
 
   let mintA: Token = null;
   let mintB: Token = null;
@@ -108,7 +108,7 @@ describe("escrow", () => {
 
     // Get the PDA that is assigned authority to token account.
     const [_pda, _nonce] = await PublicKey.findProgramAddress(
-      [Buffer.from(anchor.utils.bytes.utf8.encode("escrow"))],
+      [Buffer.from(trezoa.utils.bytes.utf8.encode("escrow"))],
       program.programId
     );
 

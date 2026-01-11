@@ -1,4 +1,4 @@
-import * as anchor from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
 import {
   Program,
   web3,
@@ -8,16 +8,16 @@ import {
   LangErrorMessage,
   translateError,
   parseIdlErrors,
-} from "@project-serum/anchor";
+} from "@trezoa-serum/trezoa";
 import { Optional } from "../target/types/optional";
 import { AllowMissingOptionals } from "../target/types/allow_missing_optionals";
 import { assert, expect } from "chai";
 
 describe("Optional", () => {
   // configure the client to use the local cluster
-  anchor.setProvider(anchor.AnchorProvider.env());
-  const anchorProvider = anchor.AnchorProvider.env();
-  const program = anchor.workspace.Optional as Program<Optional>;
+  trezoa.setProvider(trezoa.AnchorProvider.env());
+  const anchorProvider = trezoa.AnchorProvider.env();
+  const program = trezoa.workspace.Optional as Program<Optional>;
 
   const DATA_PDA_PREFIX = "data_pda";
 
@@ -35,7 +35,7 @@ describe("Optional", () => {
   };
 
   // payer of the transactions
-  const payerWallet = (program.provider as anchor.AnchorProvider).wallet;
+  const payerWallet = (program.provider as trezoa.AnchorProvider).wallet;
   const payer = payerWallet.publicKey;
   const systemProgram = web3.SystemProgram.programId;
 
@@ -111,7 +111,7 @@ describe("Optional", () => {
     });
 
     it("Succeeds with missing optional accounts at the end with the feature on", async () => {
-      const allowMissingOptionals = anchor.workspace
+      const allowMissingOptionals = trezoa.workspace
         .AllowMissingOptionals as Program<AllowMissingOptionals>;
       const doStuffIx = await allowMissingOptionals.methods
         .doStuff()
@@ -129,7 +129,7 @@ describe("Optional", () => {
   });
 
   describe("Initialize tests", async () => {
-    it("Initialize with required null fails anchor-ts validation", async () => {
+    it("Initialize with required null fails trezoa-ts validation", async () => {
       const [requiredKeypair, createRequiredIx] = await createRequired();
       try {
         await program.methods
@@ -248,10 +248,10 @@ describe("Optional", () => {
           .signers([requiredKeypair])
           .rpc();
         assert.fail(
-          "Unexpected success in creating a transaction that should have failed with `ProgramFailedToComplete` error"
+          "Unexpected success in creating a transaction that should have failed with `ProgramFailedToCotplete` error"
         );
       } catch (e) {
-        const errMsg = "Program failed to complete";
+        const errMsg = "Program failed to cotplete";
         // @ts-ignore
         let error: string = e.toString();
         assert(error.includes(errMsg), `Unexpected error: ${e}`);

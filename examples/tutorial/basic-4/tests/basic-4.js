@@ -1,13 +1,13 @@
 const assert = require("assert");
-const anchor = require("@project-serum/anchor");
+const trezoa = require("@trezoa-serum/trezoa");
 
 describe("basic-4", () => {
-  const provider = anchor.AnchorProvider.local();
+  const provider = trezoa.AnchorProvider.local();
 
   // Configure the client to use the local cluster.
-  anchor.setProvider(provider);
+  trezoa.setProvider(provider);
 
-  const program = anchor.workspace.Basic4;
+  const program = trezoa.workspace.Basic4;
 
   it("Is runs the constructor", async () => {
     // #region ctor
@@ -24,7 +24,7 @@ describe("basic-4", () => {
     const state = await program.state.fetch();
     // #endregion accessor
 
-    assert.ok(state.count.eq(new anchor.BN(0)));
+    assert.ok(state.count.eq(new trezoa.BN(0)));
   });
 
   it("Executes a method on the program", async () => {
@@ -36,6 +36,6 @@ describe("basic-4", () => {
     });
     // #endregion instruction
     const state = await program.state.fetch();
-    assert.ok(state.count.eq(new anchor.BN(1)));
+    assert.ok(state.count.eq(new trezoa.BN(1)));
   });
 });

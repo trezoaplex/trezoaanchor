@@ -1,4 +1,4 @@
-//! This example demonstrates the ability to compose together multiple
+//! This exatple demonstrates the ability to compose together multiple
 //! structs deriving `Accounts`. See `CompositeUpdate`, below.
 
 use anchor_lang::prelude::*;

@@ -1,28 +1,28 @@
-import * as anchor from "@project-serum/anchor";
-import { AnchorError, Program } from "@project-serum/anchor";
-import { findProgramAddressSync } from "@project-serum/anchor/dist/cjs/utils/pubkey";
-import { PublicKey } from "@solana/web3.js";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { AnchorError, Program } from "@trezoa-serum/trezoa";
+import { findProgramAddressSync } from "@trezoa-serum/trezoa/dist/cjs/utils/pubkey";
+import { PublicKey } from "@trezoa/web3.js";
 import { assert } from "chai";
 import { BpfUpgradeableState } from "../target/types/bpf_upgradeable_state";
 
 describe("bpf_upgradeable_state", () => {
-  const provider = anchor.AnchorProvider.env();
+  const provider = trezoa.AnchorProvider.env();
   // Configure the client to use the local cluster.
-  anchor.setProvider(provider);
+  trezoa.setProvider(provider);
 
-  const program = anchor.workspace
+  const program = trezoa.workspace
     .BpfUpgradeableState as Program<BpfUpgradeableState>;
   const programDataAddress = findProgramAddressSync(
     [program.programId.toBytes()],
-    new anchor.web3.PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
+    new trezoa.web3.PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
   )[0];
 
   it("Reads ProgramData and sets field", async () => {
-    const settings = anchor.web3.Keypair.generate();
-    const tx = await program.rpc.setAdminSettings(new anchor.BN(500), {
+    const settings = trezoa.web3.Keypair.generate();
+    const tx = await program.rpc.setAdminSettings(new trezoa.BN(500), {
       accounts: {
         authority: provider.wallet.publicKey,
-        systemProgram: anchor.web3.SystemProgram.programId,
+        systemProgram: trezoa.web3.SystemProgram.programId,
         programData: programDataAddress,
         program: program.programId,
         settings: settings.publicKey,
@@ -38,13 +38,13 @@ describe("bpf_upgradeable_state", () => {
   });
 
   it("Reads ProgramData and sets field, uses program state", async () => {
-    const settings = anchor.web3.Keypair.generate();
+    const settings = trezoa.web3.Keypair.generate();
     const tx = await program.rpc.setAdminSettingsUseProgramState(
-      new anchor.BN(500),
+      new trezoa.BN(500),
       {
         accounts: {
           authority: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           programData: programDataAddress,
           program: program.programId,
           settings: settings.publicKey,
@@ -61,9 +61,9 @@ describe("bpf_upgradeable_state", () => {
   });
 
   it("Validates constraint on ProgramData", async () => {
-    const settings = anchor.web3.Keypair.generate();
+    const settings = trezoa.web3.Keypair.generate();
     try {
-      const authority = anchor.web3.Keypair.generate();
+      const authority = trezoa.web3.Keypair.generate();
       await provider.connection.confirmTransaction(
         await provider.connection.requestAirdrop(
           authority.publicKey,
@@ -71,10 +71,10 @@ describe("bpf_upgradeable_state", () => {
         ),
         "confirmed"
       );
-      await program.rpc.setAdminSettings(new anchor.BN(500), {
+      await program.rpc.setAdminSettings(new trezoa.BN(500), {
         accounts: {
           authority: authority.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           programData: programDataAddress,
           settings: settings.publicKey,
           program: program.programId,
@@ -94,12 +94,12 @@ describe("bpf_upgradeable_state", () => {
   });
 
   it("Validates that account is ProgramData", async () => {
-    const settings = anchor.web3.Keypair.generate();
+    const settings = trezoa.web3.Keypair.generate();
     try {
-      await program.rpc.setAdminSettings(new anchor.BN(500), {
+      await program.rpc.setAdminSettings(new trezoa.BN(500), {
         accounts: {
           authority: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           programData: program.programId,
           settings: settings.publicKey,
           program: program.programId,
@@ -119,12 +119,12 @@ describe("bpf_upgradeable_state", () => {
   });
 
   it("Validates that account is owned by the upgradeable bpf loader", async () => {
-    const settings = anchor.web3.Keypair.generate();
+    const settings = trezoa.web3.Keypair.generate();
     try {
-      await program.rpc.setAdminSettings(new anchor.BN(500), {
+      await program.rpc.setAdminSettings(new trezoa.BN(500), {
         accounts: {
           authority: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           programData: provider.wallet.publicKey,
           settings: settings.publicKey,
           program: program.programId,
@@ -149,15 +149,15 @@ describe("bpf_upgradeable_state", () => {
     );
     const secondProgramProgramDataAddress = findProgramAddressSync(
       [secondProgramAddress.toBytes()],
-      new anchor.web3.PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
+      new trezoa.web3.PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
     )[0];
 
-    const settings = anchor.web3.Keypair.generate();
+    const settings = trezoa.web3.Keypair.generate();
     try {
-      await program.rpc.setAdminSettings(new anchor.BN(500), {
+      await program.rpc.setAdminSettings(new trezoa.BN(500), {
         accounts: {
           authority: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           programData: secondProgramProgramDataAddress,
           settings: settings.publicKey,
           program: program.programId,
@@ -178,15 +178,15 @@ describe("bpf_upgradeable_state", () => {
     );
     const secondProgramProgramDataAddress = findProgramAddressSync(
       [secondProgramAddress.toBytes()],
-      new anchor.web3.PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
+      new trezoa.web3.PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
     )[0];
 
-    const settings = anchor.web3.Keypair.generate();
+    const settings = trezoa.web3.Keypair.generate();
     try {
-      await program.rpc.setAdminSettingsUseProgramState(new anchor.BN(500), {
+      await program.rpc.setAdminSettingsUseProgramState(new trezoa.BN(500), {
         accounts: {
           authority: provider.wallet.publicKey,
-          systemProgram: anchor.web3.SystemProgram.programId,
+          systemProgram: trezoa.web3.SystemProgram.programId,
           programData: secondProgramProgramDataAddress,
           settings: settings.publicKey,
           program: program.programId,

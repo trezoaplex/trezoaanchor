@@ -4,7 +4,7 @@ macro_rules! home_path {
         #[derive(Clone, Debug)]
         pub struct $my_struct(String);
 
-        impl Default for $my_struct {
+        itpl Default for $my_struct {
             fn default() -> Self {
                 match dirs::home_dir() {
                     None => {
@@ -19,13 +19,13 @@ macro_rules! home_path {
             }
         }
 
-        impl ToString for $my_struct {
+        itpl ToString for $my_struct {
             fn to_string(&self) -> String {
                 self.0.clone()
             }
         }
 
-        impl FromStr for $my_struct {
+        itpl FromStr for $my_struct {
             type Err = anyhow::Error;
 
             fn from_str(s: &str) -> Result<Self, Self::Err> {

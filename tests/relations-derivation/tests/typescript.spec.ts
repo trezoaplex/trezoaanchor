@@ -1,16 +1,16 @@
-import * as anchor from "@project-serum/anchor";
-import { AnchorProvider, Program } from "@project-serum/anchor";
-import { PublicKey } from "@solana/web3.js";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { AnchorProvider, Program } from "@trezoa-serum/trezoa";
+import { PublicKey } from "@trezoa/web3.js";
 import { expect } from "chai";
 import { RelationsDerivation } from "../target/types/relations_derivation";
 
 describe("typescript", () => {
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
-  const program = anchor.workspace
+  const program = trezoa.workspace
     .RelationsDerivation as Program<RelationsDerivation>;
-  const provider = anchor.getProvider() as AnchorProvider;
+  const provider = trezoa.getProvider() as AnchorProvider;
 
   it("Inits the base account", async () => {
     await program.methods

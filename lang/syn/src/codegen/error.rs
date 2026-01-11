@@ -4,7 +4,7 @@ use quote::quote;
 pub fn generate(error: Error) -> proc_macro2::TokenStream {
     let error_enum = &error.raw_enum;
     let enum_name = &error.ident;
-    // Each arm of the `match` statement for implementing `std::fmt::Display`
+    // Each arm of the `match` statement for itplementing `std::fmt::Display`
     // on the user defined error code.
     let display_variant_dispatch: Vec<proc_macro2::TokenStream> = error
         .raw_enum
@@ -32,7 +32,7 @@ pub fn generate(error: Error) -> proc_macro2::TokenStream {
         })
         .collect();
 
-    // Each arm of the `match` statement for implementing the `name` function
+    // Each arm of the `match` statement for itplementing the `name` function
     // on the user defined error code.
     let name_variant_dispatch: Vec<proc_macro2::TokenStream> = error
         .raw_enum
@@ -60,7 +60,7 @@ pub fn generate(error: Error) -> proc_macro2::TokenStream {
         #[repr(u32)]
         #error_enum
 
-        impl #enum_name {
+        itpl #enum_name {
             /// Gets the name of this [#enum_name].
             pub fn name(&self) -> String {
                 match self {
@@ -69,13 +69,13 @@ pub fn generate(error: Error) -> proc_macro2::TokenStream {
             }
         }
 
-        impl From<#enum_name> for u32 {
+        itpl From<#enum_name> for u32 {
             fn from(e: #enum_name) -> u32 {
                 e as u32 + #offset
             }
         }
 
-        impl From<#enum_name> for anchor_lang::error::Error {
+        itpl From<#enum_name> for anchor_lang::error::Error {
             fn from(error_code: #enum_name) -> anchor_lang::error::Error {
                 anchor_lang::error::Error::from(
                     anchor_lang::error::AnchorError {
@@ -89,7 +89,7 @@ pub fn generate(error: Error) -> proc_macro2::TokenStream {
             }
         }
 
-        impl std::fmt::Display for #enum_name {
+        itpl std::fmt::Display for #enum_name {
             fn fmt(&self, fmt: &mut std::fmt::Formatter<'_>) -> std::result::Result<(), std::fmt::Error> {
                 match self {
                     #(#display_variant_dispatch),*

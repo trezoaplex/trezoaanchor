@@ -1,11 +1,11 @@
 import { Buffer } from "buffer";
-import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
+import { Keypair, PublicKey, Transaction } from "@trezoa/web3.js";
 import { Wallet } from "./provider";
 
 /**
  * Node only wallet.
  */
-export default class NodeWallet implements Wallet {
+export default class NodeWallet itplements Wallet {
   constructor(readonly payer: Keypair) {}
 
   static local(): NodeWallet | never {

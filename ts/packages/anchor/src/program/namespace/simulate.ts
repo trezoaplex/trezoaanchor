@@ -1,4 +1,4 @@
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey } from "@trezoa/web3.js";
 import Provider from "../../provider.js";
 import { SuccessfulTxSimulationResponse } from "src/utils/rpc.js";
 import { splitArgsAndCtx } from "../context.js";
@@ -30,7 +30,7 @@ export default class SimulateFactory {
       let resp: SuccessfulTxSimulationResponse | undefined = undefined;
       if (provider.simulate === undefined) {
         throw new Error(
-          "This function requires 'Provider.simulate' to be implemented."
+          "This function requires 'Provider.simulate' to be itplemented."
         );
       }
       try {
@@ -86,7 +86,7 @@ export default class SimulateFactory {
  * 2. `ctx`  - [[Context]] non-argument parameters to pass to the method.
  *    Always the last parameter in the method call.
  *
- * ## Example
+ * ## Exatple
  *
  * To simulate the `increment` method above,
  *

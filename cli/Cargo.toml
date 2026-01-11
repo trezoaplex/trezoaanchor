@@ -1,15 +1,15 @@
 [package]
-name = "anchor-cli"
+name = "trezoa-cli"
 version = "0.25.0"
 authors = ["armaniferrante <armaniferrante@gmail.com>"]
 rust-version = "1.59"
 edition = "2021"
-repository = "https://github.com/coral-xyz/anchor"
-description = "Anchor CLI"
+repository = "https://github.com/coral-xyz/trezoa"
+description = "Trezoa CLI"
 license = "Apache-2.0"
 
 [[bin]]
-name = "anchor"
+name = "trezoa"
 path = "src/bin/main.rs"
 
 [features]
@@ -20,19 +20,19 @@ default = []
 clap = { version = "4.0.26", features = ["derive"] }
 anyhow = "1.0.32"
 syn = { version = "1.0.60", features = ["full", "extra-traits"] }
-anchor-lang = { path = "../lang", version = "0.25.0" }
-anchor-client = { path = "../client", version = "0.25.0" }
-anchor-syn = { path = "../lang/syn", features = ["idl", "init-if-needed"], version = "0.25.0" }
+trezoa-lang = { path = "../lang", version = "0.25.0" }
+trezoa-client = { path = "../client", version = "0.25.0" }
+trezoa-syn = { path = "../lang/syn", features = ["idl", "init-if-needed"], version = "0.25.0" }
 serde_json = "1.0"
 shellexpand = "2.1.0"
 toml = "0.5.8"
 semver = "1.0.4"
 serde = { version = "1.0.122", features = ["derive"] }
-solana-sdk = "1.13.5"
-solana-program = "1.13.5"
-solana-client = "1.13.5"
-solana-cli-config = "1.13.5"
-solana-faucet = "1.13.5"
+trezoa-sdk = "1.13.5"
+trezoa-program = "1.13.5"
+trezoa-client = "1.13.5"
+trezoa-cli-config = "1.13.5"
+trezoa-faucet = "1.13.5"
 dirs = "4.0"
 heck = "0.4.0"
 flate2 = "1.0.19"

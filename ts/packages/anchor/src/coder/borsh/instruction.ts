@@ -5,7 +5,7 @@ import camelCase from "camelcase";
 import { snakeCase } from "snake-case";
 import { sha256 } from "js-sha256";
 import * as borsh from "@coral-xyz/borsh";
-import { AccountMeta, PublicKey } from "@solana/web3.js";
+import { AccountMeta, PublicKey } from "@trezoa/web3.js";
 import {
   Idl,
   IdlField,
@@ -29,14 +29,14 @@ import { InstructionCoder } from "../index.js";
 export const SIGHASH_STATE_NAMESPACE = "state";
 /**
  * Namespace for global instruction function signatures (i.e. functions
- * that aren't namespaced by the state or any of its trait implementations).
+ * that aren't namespaced by the state or any of its trait itplementations).
  */
 export const SIGHASH_GLOBAL_NAMESPACE = "global";
 
 /**
  * Encodes and decodes program instructions.
  */
-export class BorshInstructionCoder implements InstructionCoder {
+export class BorshInstructionCoder itplements InstructionCoder {
   // Instruction args layout. Maps namespaced method
   private ixLayout: Map<string, Layout>;
 
@@ -206,7 +206,7 @@ class InstructionFormatter {
           ...meta,
         };
       }
-      // "Remaining accounts" are unnamed in Anchor.
+      // "Remaining accounts" are unnamed in Trezoa.
       else {
         return {
           name: undefined,
@@ -349,7 +349,7 @@ class InstructionFormatter {
       // Tuple enum.
       else {
         // TODO.
-        return "Tuple formatting not yet implemented";
+        return "Tuple formatting not yet itplemented";
       }
     }
   }

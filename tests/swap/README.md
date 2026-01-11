@@ -1,11 +1,11 @@
 # Swap
 
-An example swap program that provides a convenient API to the Serum orderbook
+An exatple swap program that provides a convenient API to the Serum orderbook
 for performing instantly settled token swaps.
 
 ## Usage
 
-This example requires building the Serum DEX from source, which is done using
+This exatple requires building the Serum DEX from source, which is done using
 git submodules.
 
 ### Install Submodules
@@ -30,5 +30,5 @@ cd deps/serum-dex/dex/ && cargo build-bpf && cd ../../../
 Run the test
 
 ```
-anchor test
+trezoa test
 ```

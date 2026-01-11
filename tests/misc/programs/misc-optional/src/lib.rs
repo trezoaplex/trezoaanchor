@@ -1,5 +1,5 @@
-//! Misc optional example is a catchall program for testing unrelated features.
-//! It's not too instructive/coherent by itself, so please see other examples.
+//! Misc optional exatple is a catchall program for testing unrelated features.
+//! It's not too instructive/coherent by itself, so please see other exatples.
 
 use account::MAX_SIZE;
 use anchor_lang::prelude::*;
@@ -30,7 +30,7 @@ pub mod misc_optional {
         pub v: Vec<u8>,
     }
 
-    impl MyState {
+    itpl MyState {
         pub fn new(_ctx: Context<Ctor>) -> Result<Self> {
             Ok(Self { v: vec![] })
         }

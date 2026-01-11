@@ -3,7 +3,7 @@ use crate::{AccountField, AccountsStruct};
 use quote::quote;
 use syn::Expr;
 
-// Generates the `Accounts` trait implementation.
+// Generates the `Accounts` trait itplementation.
 pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
     let name = &accs.ident;
     let ParsedGenerics {
@@ -23,8 +23,8 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
                     let name = &s.ident;
                     let ty = &s.raw_field.ty;
                     quote! {
-                        #[cfg(feature = "anchor-debug")]
-                        ::solana_program::log::sol_log(stringify!(#name));
+                        #[cfg(feature = "trezoa-debug")]
+                        ::trezoa_program::log::sol_log(stringify!(#name));
                         let #name: #ty = anchor_lang::Accounts::try_accounts(program_id, accounts, ix_data, __bumps, __reallocs)?;
                     }
                 }
@@ -35,9 +35,9 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
                     if is_init(af) || f.constraints.zeroed.is_some()  {
                         let name = &f.ident;
                         // Optional accounts have slightly different behavior here and
-                        // we can't leverage the try_accounts implementation for zero and init.
+                        // we can't leverage the try_accounts itplementation for zero and init.
                         if f.is_optional {
-                            // Thus, this block essentially reimplements the try_accounts 
+                            // Thus, this block essentially reitplements the try_accounts 
                             // behavior with optional accounts minus the deserialziation.
                             let empty_behavior = if cfg!(feature = "allow-missing-optionals") {
                                 quote!{ None }
@@ -69,8 +69,8 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
                         let name = f.ident.to_string();
                         let typed_name = f.typed_ident();
                         quote! {
-                            #[cfg(feature = "anchor-debug")]
-                            ::solana_program::log::sol_log(stringify!(#typed_name));
+                            #[cfg(feature = "trezoa-debug")]
+                            ::trezoa_program::log::sol_log(stringify!(#typed_name));
                             let #typed_name = anchor_lang::Accounts::try_accounts(program_id, accounts, ix_data, __bumps, __reallocs)
                                 .map_err(|e| e.with_account_name(#name))?;
                         }
@@ -115,14 +115,14 @@ pub fn generate(accs: &AccountsStruct) -> proc_macro2::TokenStream {
 
     quote! {
         #[automatically_derived]
-        impl<#combined_generics> anchor_lang::Accounts<#trait_generics> for #name<#struct_generics> #where_clause {
+        itpl<#combined_generics> anchor_lang::Accounts<#trait_generics> for #name<#struct_generics> #where_clause {
             #[inline(never)]
             fn try_accounts(
-                program_id: &anchor_lang::solana_program::pubkey::Pubkey,
-                accounts: &mut &[anchor_lang::solana_program::account_info::AccountInfo<'info>],
+                program_id: &anchor_lang::trezoa_program::pubkey::Pubkey,
+                accounts: &mut &[anchor_lang::trezoa_program::account_info::AccountInfo<'info>],
                 ix_data: &[u8],
                 __bumps: &mut std::collections::BTreeMap<String, u8>,
-                __reallocs: &mut std::collections::BTreeSet<anchor_lang::solana_program::pubkey::Pubkey>,
+                __reallocs: &mut std::collections::BTreeSet<anchor_lang::trezoa_program::pubkey::Pubkey>,
             ) -> anchor_lang::Result<Self> {
                 // Deserialize instruction, if declared.
                 #ix_de

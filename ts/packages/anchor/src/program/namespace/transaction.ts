@@ -1,4 +1,4 @@
-import { Transaction } from "@solana/web3.js";
+import { Transaction } from "@trezoa/web3.js";
 import { Idl, IdlInstruction } from "../../idl.js";
 import { splitArgsAndCtx } from "../context.js";
 import { InstructionFn } from "./instruction.js";
@@ -47,7 +47,7 @@ export default class TransactionFactory {
  * 2. `ctx`  - [[Context]] non-argument parameters to pass to the method.
  *    Always the last parameter in the method call.
  *
- * ## Example
+ * ## Exatple
  *
  * To create an instruction for the `increment` method above,
  *

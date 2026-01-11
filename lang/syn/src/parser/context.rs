@@ -2,7 +2,7 @@ use anyhow::anyhow;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use syn::parse::{Error as ParseError, Result as ParseResult};
-use syn::{Ident, ImplItem, ImplItemConst, Type, TypePath};
+use syn::{Ident, ItplItem, ItplItemConst, Type, TypePath};
 
 /// Crate parse context
 ///
@@ -11,24 +11,24 @@ pub struct CrateContext {
     modules: BTreeMap<String, ParsedModule>,
 }
 
-impl CrateContext {
-    pub fn consts(&self) -> impl Iterator<Item = &syn::ItemConst> {
+itpl CrateContext {
+    pub fn consts(&self) -> itpl Iterator<Item = &syn::ItemConst> {
         self.modules.iter().flat_map(|(_, ctx)| ctx.consts())
     }
 
-    pub fn impl_consts(&self) -> impl Iterator<Item = (&Ident, &syn::ImplItemConst)> {
-        self.modules.iter().flat_map(|(_, ctx)| ctx.impl_consts())
+    pub fn itpl_consts(&self) -> itpl Iterator<Item = (&Ident, &syn::ItplItemConst)> {
+        self.modules.iter().flat_map(|(_, ctx)| ctx.itpl_consts())
     }
 
-    pub fn structs(&self) -> impl Iterator<Item = &syn::ItemStruct> {
+    pub fn structs(&self) -> itpl Iterator<Item = &syn::ItemStruct> {
         self.modules.iter().flat_map(|(_, ctx)| ctx.structs())
     }
 
-    pub fn enums(&self) -> impl Iterator<Item = &syn::ItemEnum> {
+    pub fn enums(&self) -> itpl Iterator<Item = &syn::ItemEnum> {
         self.modules.iter().flat_map(|(_, ctx)| ctx.enums())
     }
 
-    pub fn modules(&self) -> impl Iterator<Item = ModuleContext> {
+    pub fn modules(&self) -> itpl Iterator<Item = ModuleContext> {
         self.modules
             .iter()
             .map(move |(_, detail)| ModuleContext { detail })
@@ -40,13 +40,13 @@ impl CrateContext {
         }
     }
 
-    pub fn parse(root: impl AsRef<Path>) -> Result<Self, anyhow::Error> {
+    pub fn parse(root: itpl AsRef<Path>) -> Result<Self, anyhow::Error> {
         Ok(CrateContext {
             modules: ParsedModule::parse_recursive(root.as_ref())?,
         })
     }
 
-    // Perform Anchor safety checks on the parsed create
+    // Perform Trezoa safety checks on the parsed create
     pub fn safety_checks(&self) -> Result<(), anyhow::Error> {
         // Check all structs for unsafe field types, i.e. AccountInfo and UncheckedAccount.
         for (_, ctx) in self.modules.iter() {
@@ -68,7 +68,7 @@ impl CrateContext {
         {}:{}:{}
         Struct field "{}" is unsafe, but is not documented.
         Please add a `/// CHECK:` doc comment explaining why no checks through types are necessary.
-        See https://www.anchor-lang.com/docs/the-accounts-struct#safety-checks for more information.
+        See https://www.trezoa-lang.com/docs/the-accounts-struct#safety-checks for more information.
                     "#,
                         ctx.file.canonicalize().unwrap().display(),
                         span.start().line,
@@ -90,8 +90,8 @@ pub struct ModuleContext<'krate> {
     detail: &'krate ParsedModule,
 }
 
-impl<'krate> ModuleContext<'krate> {
-    pub fn items(&self) -> impl Iterator<Item = &syn::Item> {
+itpl<'krate> ModuleContext<'krate> {
+    pub fn items(&self) -> itpl Iterator<Item = &syn::Item> {
         self.detail.items.iter()
     }
 }
@@ -102,7 +102,7 @@ struct ParsedModule {
     items: Vec<syn::Item>,
 }
 
-impl ParsedModule {
+itpl ParsedModule {
     fn parse_recursive(root: &Path) -> Result<BTreeMap<String, ParsedModule>, anyhow::Error> {
         let mut modules = BTreeMap::new();
 
@@ -207,21 +207,21 @@ impl ParsedModule {
         }
     }
 
-    fn submodules(&self) -> impl Iterator<Item = &syn::ItemMod> {
+    fn submodules(&self) -> itpl Iterator<Item = &syn::ItemMod> {
         self.items.iter().filter_map(|i| match i {
             syn::Item::Mod(item) => Some(item),
             _ => None,
         })
     }
 
-    fn structs(&self) -> impl Iterator<Item = &syn::ItemStruct> {
+    fn structs(&self) -> itpl Iterator<Item = &syn::ItemStruct> {
         self.items.iter().filter_map(|i| match i {
             syn::Item::Struct(item) => Some(item),
             _ => None,
         })
     }
 
-    fn unsafe_struct_fields(&self) -> impl Iterator<Item = &syn::Field> {
+    fn unsafe_struct_fields(&self) -> itpl Iterator<Item = &syn::Field> {
         let accounts_filter = |item_struct: &&syn::ItemStruct| {
             item_struct.attrs.iter().any(|attr| {
                 match attr.parse_meta() {
@@ -250,25 +250,25 @@ impl ParsedModule {
             })
     }
 
-    fn enums(&self) -> impl Iterator<Item = &syn::ItemEnum> {
+    fn enums(&self) -> itpl Iterator<Item = &syn::ItemEnum> {
         self.items.iter().filter_map(|i| match i {
             syn::Item::Enum(item) => Some(item),
             _ => None,
         })
     }
 
-    fn consts(&self) -> impl Iterator<Item = &syn::ItemConst> {
+    fn consts(&self) -> itpl Iterator<Item = &syn::ItemConst> {
         self.items.iter().filter_map(|i| match i {
             syn::Item::Const(item) => Some(item),
             _ => None,
         })
     }
 
-    fn impl_consts(&self) -> impl Iterator<Item = (&Ident, &ImplItemConst)> {
+    fn itpl_consts(&self) -> itpl Iterator<Item = (&Ident, &ItplItemConst)> {
         self.items
             .iter()
             .filter_map(|i| match i {
-                syn::Item::Impl(syn::ItemImpl {
+                syn::Item::Itpl(syn::ItemItpl {
                     self_ty: ty, items, ..
                 }) => {
                     if let Type::Path(TypePath {
@@ -279,7 +279,7 @@ impl ParsedModule {
                         if let Some(ident) = p.get_ident() {
                             let mut to_return = Vec::new();
                             items.iter().for_each(|item| {
-                                if let ImplItem::Const(item) = item {
+                                if let ItplItem::Const(item) = item {
                                     to_return.push((ident, item));
                                 }
                             });

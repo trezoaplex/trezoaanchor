@@ -14,7 +14,7 @@ use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
 use syn::token::Comma;
 use syn::{
-    Expr, Generics, Ident, ImplItemMethod, ItemEnum, ItemFn, ItemImpl, ItemMod, ItemStruct, LitInt,
+    Expr, Generics, Ident, ItplItemMethod, ItemEnum, ItemFn, ItemItpl, ItemMod, ItemStruct, LitInt,
     LitStr, PatType, Token, Type, TypePath,
 };
 
@@ -37,20 +37,20 @@ pub struct Program {
     pub fallback_fn: Option<FallbackFn>,
 }
 
-impl Parse for Program {
+itpl Parse for Program {
     fn parse(input: ParseStream) -> ParseResult<Self> {
         let program_mod = <ItemMod as Parse>::parse(input)?;
         program_parser::parse(program_mod)
     }
 }
 
-impl From<&Program> for TokenStream {
+itpl From<&Program> for TokenStream {
     fn from(program: &Program) -> Self {
         program_codegen::generate(program)
     }
 }
 
-impl ToTokens for Program {
+itpl ToTokens for Program {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         tokens.extend::<TokenStream>(self.into());
     }
@@ -60,15 +60,15 @@ impl ToTokens for Program {
 pub struct State {
     pub name: String,
     pub strct: ItemStruct,
-    pub ctor_and_anchor: Option<(ImplItemMethod, Ident)>,
-    pub impl_block_and_methods: Option<(ItemImpl, Vec<StateIx>)>,
+    pub ctor_and_anchor: Option<(ItplItemMethod, Ident)>,
+    pub itpl_block_and_methods: Option<(ItemItpl, Vec<StateIx>)>,
     pub interfaces: Option<Vec<StateInterface>>,
     pub is_zero_copy: bool,
 }
 
 #[derive(Debug)]
 pub struct StateIx {
-    pub raw_method: ImplItemMethod,
+    pub raw_method: ItplItemMethod,
     pub ident: Ident,
     pub args: Vec<IxArg>,
     pub anchor_ident: Ident,
@@ -122,26 +122,26 @@ pub struct AccountsStruct {
     instruction_api: Option<Punctuated<Expr, Comma>>,
 }
 
-impl Parse for AccountsStruct {
+itpl Parse for AccountsStruct {
     fn parse(input: ParseStream) -> ParseResult<Self> {
         let strct = <ItemStruct as Parse>::parse(input)?;
         accounts_parser::parse(&strct)
     }
 }
 
-impl From<&AccountsStruct> for TokenStream {
+itpl From<&AccountsStruct> for TokenStream {
     fn from(accounts: &AccountsStruct) -> Self {
         accounts_codegen::generate(accounts)
     }
 }
 
-impl ToTokens for AccountsStruct {
+itpl ToTokens for AccountsStruct {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         tokens.extend::<TokenStream>(self.into());
     }
 }
 
-impl AccountsStruct {
+itpl AccountsStruct {
     pub fn new(
         strct: ItemStruct,
         fields: Vec<AccountField>,
@@ -212,7 +212,7 @@ pub enum AccountField {
     CompositeField(CompositeField),
 }
 
-impl AccountField {
+itpl AccountField {
     fn ident(&self) -> &Ident {
         match self {
             AccountField::Field(field) => &field.ident,
@@ -256,7 +256,7 @@ pub struct Field {
     pub docs: Option<Vec<String>>,
 }
 
-impl Field {
+itpl Field {
     pub fn typed_ident(&self) -> proc_macro2::TokenStream {
         let name = &self.ident;
         let ty_decl = self.ty_decl(false);
@@ -327,7 +327,7 @@ impl Field {
         }
     }
 
-    // TODO: remove the option once `CpiAccount` is completely removed (not
+    // TODO: remove the option once `CpiAccount` is cotpletely removed (not
     //       just deprecated).
     // Ignores optional accounts. Optional account checks and handing should be done prior to this
     // function being called.
@@ -647,7 +647,7 @@ pub struct ErrorArgs {
     pub offset: LitInt,
 }
 
-impl Parse for ErrorArgs {
+itpl Parse for ErrorArgs {
     fn parse(stream: ParseStream) -> ParseResult<Self> {
         let offset_span = stream.span();
         let offset = stream.call(Ident::parse_any)?;
@@ -691,7 +691,7 @@ pub struct ConstraintGroup {
     realloc: Option<ConstraintReallocGroup>,
 }
 
-impl ConstraintGroup {
+itpl ConstraintGroup {
     pub fn is_zeroed(&self) -> bool {
         self.zeroed.is_some()
     }
@@ -769,7 +769,7 @@ pub enum ConstraintToken {
     ReallocZero(Context<ConstraintReallocZero>),
 }
 
-impl Parse for ConstraintToken {
+itpl Parse for ConstraintToken {
     fn parse(stream: ParseStream) -> ParseResult<Self> {
         accounts_parser::constraints::parse_token(stream)
     }
@@ -982,7 +982,7 @@ pub struct Context<T> {
     inner: T,
 }
 
-impl<T> Context<T> {
+itpl<T> Context<T> {
     pub fn new(span: Span, inner: T) -> Self {
         Self { span, inner }
     }
@@ -992,7 +992,7 @@ impl<T> Context<T> {
     }
 }
 
-impl<T> Deref for Context<T> {
+itpl<T> Deref for Context<T> {
     type Target = T;
 
     fn deref(&self) -> &Self::Target {
@@ -1000,7 +1000,7 @@ impl<T> Deref for Context<T> {
     }
 }
 
-impl<T> Spanned for Context<T> {
+itpl<T> Spanned for Context<T> {
     fn span(&self) -> Span {
         self.span
     }

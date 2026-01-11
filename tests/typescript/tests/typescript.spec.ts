@@ -1,12 +1,12 @@
-import * as anchor from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
 
 describe("typescript", () => {
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
   it("Is initialized!", async () => {
     // Add your test here.
-    const program = anchor.workspace.Typescript;
+    const program = trezoa.workspace.Typescript;
     const tx = await program.rpc.initialize();
     console.log("Your transaction signature", tx);
   });

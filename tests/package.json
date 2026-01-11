@@ -1,13 +1,13 @@
 {
-  "name": "anchor-tests",
+  "name": "trezoa-tests",
   "private": true,
   "scripts": {
     "lint:fix": "prettier */*.js \"*/**/*{.js,.ts}\" -w",
     "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check"
   },
   "workspaces": [
-    "anchor-cli-account",
-    "anchor-cli-idl",
+    "trezoa-cli-account",
+    "trezoa-cli-idl",
     "cashiers-check",
     "cfo",
     "chat",
@@ -28,7 +28,7 @@
     "relations-derivation",
     "pyth",
     "realloc",
-    "spl/token-proxy",
+    "tpl/token-proxy",
     "swap",
     "system-accounts",
     "sysvars",
@@ -43,16 +43,16 @@
     "bpf-upgradeable-state"
   ],
   "dependencies": {
-    "@project-serum/anchor": "file:../ts/packages/anchor",
-    "@project-serum/common": "^0.0.1-beta.3",
-    "@project-serum/serum": "^0.13.60",
-    "@project-serum/spl-associated-token-account": "file:../ts/packages/spl-associated-token-account",
-    "@project-serum/spl-token": "file:../ts/packages/spl-token",
-    "@solana/spl-token": "^0.1.8",
-    "@solana/web3.js": "^1.68.0"
+    "@trezoa-serum/trezoa": "file:../ts/packages/trezoa",
+    "@trezoa-serum/common": "^0.0.1-beta.3",
+    "@trezoa-serum/serum": "^0.13.60",
+    "@trezoa-serum/tpl-associated-token-account": "file:../ts/packages/tpl-associated-token-account",
+    "@trezoa-serum/tpl-token": "file:../ts/packages/tpl-token",
+    "@trezoa/tpl-token": "^0.1.8",
+    "@trezoa/web3.js": "^1.68.0"
   },
   "resolutions": {
-    "@project-serum/anchor/@solana/web3.js": "^1.68.0"
+    "@trezoa-serum/trezoa/@trezoa/web3.js": "^1.68.0"
   },
   "devDependencies": {
     "@types/chai": "^4.3.0",

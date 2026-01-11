@@ -5,7 +5,7 @@ use semver::Version;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Parser)]
-#[clap(name = "avm", about = "Anchor version manager", version)]
+#[clap(name = "avm", about = "Trezoa version manager", version)]
 pub struct Cli {
     #[clap(subcommand)]
     command: Commands,
@@ -13,12 +13,12 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Commands {
-    #[clap(about = "Use a specific version of Anchor")]
+    #[clap(about = "Use a specific version of Trezoa")]
     Use {
         #[clap(value_parser = parse_version)]
         version: Version,
     },
-    #[clap(about = "Install a version of Anchor")]
+    #[clap(about = "Install a version of Trezoa")]
     Install {
         #[clap(value_parser = parse_version)]
         version: Version,
@@ -27,14 +27,14 @@ pub enum Commands {
         /// is already installed
         force: bool,
     },
-    #[clap(about = "Uninstall a version of Anchor")]
+    #[clap(about = "Uninstall a version of Trezoa")]
     Uninstall {
         #[clap(value_parser = parse_version)]
         version: Version,
     },
-    #[clap(about = "List available versions of Anchor")]
+    #[clap(about = "List available versions of Trezoa")]
     List {},
-    #[clap(about = "Update to the latest Anchor version")]
+    #[clap(about = "Update to the latest Trezoa version")]
     Update {},
 }
 

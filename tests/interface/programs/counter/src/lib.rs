@@ -1,7 +1,7 @@
-//! counter is an example program that depends on an external interface
-//! that another program (here counter-auth/src/lib.rs) must implement. This allows
+//! counter is an exatple program that depends on an external interface
+//! that another program (here counter-auth/src/lib.rs) must itplement. This allows
 //! our program to depend on another program, without knowing anything about it
-//! other than that it implements the `Auth` trait.
+//! other than that it itplements the `Auth` trait.
 //!
 //! Here, we have a counter, where, in order to set the count, the `Auth`
 //! program must first approve the transaction.
@@ -20,7 +20,7 @@ pub mod counter {
         pub auth_program: Pubkey,
     }
 
-    impl Counter {
+    itpl Counter {
         pub fn new(_ctx: Context<Empty>, auth_program: Pubkey) -> Result<Self> {
             Ok(Self {
                 count: 0,
@@ -50,7 +50,7 @@ pub struct SetCount<'info> {
     auth_program: AccountInfo<'info>,
 }
 
-impl<'info> SetCount<'info> {
+itpl<'info> SetCount<'info> {
     // Auxiliary account validation requiring program inputs. As a convention,
     // we separate it from the business logic of the instruction handler itself.
     pub fn accounts(counter: &Counter, ctx: &Context<SetCount>) -> Result<()> {

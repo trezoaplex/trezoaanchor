@@ -1,18 +1,18 @@
-import * as anchor from "@project-serum/anchor";
-import { Program } from "@project-serum/anchor";
-import { PublicKey } from "@solana/web3.js";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { Program } from "@trezoa-serum/trezoa";
+import { PublicKey } from "@trezoa/web3.js";
 import { assert } from "chai";
 import { MultipleSuites } from "../../../target/types/multiple_suites";
 
 describe("multiple-suites", () => {
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.env());
+  trezoa.setProvider(trezoa.AnchorProvider.env());
 
-  const program = anchor.workspace.MultipleSuites as Program<MultipleSuites>;
+  const program = trezoa.workspace.MultipleSuites as Program<MultipleSuites>;
 
   it("Is initialized!", async () => {
     // Add your test here.
-    const tx = await program.rpc.initialize(new anchor.BN(34823), {});
+    const tx = await program.rpc.initialize(new trezoa.BN(34823), {});
 
     // SOME_TOKEN.json should exist.
     const SOME_TOKEN = await program.provider.connection.getAccountInfo(

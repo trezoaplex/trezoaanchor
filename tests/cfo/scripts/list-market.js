@@ -4,8 +4,8 @@
 
 const utils = require("../tests/utils");
 const fs = require("fs");
-const anchor = require("@project-serum/anchor");
-const provider = anchor.AnchorProvider.local();
+const trezoa = require("@trezoa-serum/trezoa");
+const provider = trezoa.AnchorProvider.local();
 // hack so we don't have to update serum-common library
 // to the new AnchorProvider class and Provider interface
 provider.send = provider.sendAndConfirm;

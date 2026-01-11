@@ -2,10 +2,10 @@
 
 use crate::error::ErrorCode;
 use crate::*;
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
-use solana_program::system_program;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
+use trezoa_program::system_program;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Deref;
 
@@ -19,7 +19,7 @@ pub struct SystemAccount<'info> {
     info: AccountInfo<'info>,
 }
 
-impl<'info> SystemAccount<'info> {
+itpl<'info> SystemAccount<'info> {
     fn new(info: AccountInfo<'info>) -> SystemAccount<'info> {
         Self { info }
     }
@@ -33,7 +33,7 @@ impl<'info> SystemAccount<'info> {
     }
 }
 
-impl<'info> Accounts<'info> for SystemAccount<'info> {
+itpl<'info> Accounts<'info> for SystemAccount<'info> {
     #[inline(never)]
     fn try_accounts(
         _program_id: &Pubkey,
@@ -51,9 +51,9 @@ impl<'info> Accounts<'info> for SystemAccount<'info> {
     }
 }
 
-impl<'info> AccountsExit<'info> for SystemAccount<'info> {}
+itpl<'info> AccountsExit<'info> for SystemAccount<'info> {}
 
-impl<'info> ToAccountMetas for SystemAccount<'info> {
+itpl<'info> ToAccountMetas for SystemAccount<'info> {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
         let is_signer = is_signer.unwrap_or(self.info.is_signer);
         let meta = match self.info.is_writable {
@@ -64,19 +64,19 @@ impl<'info> ToAccountMetas for SystemAccount<'info> {
     }
 }
 
-impl<'info> ToAccountInfos<'info> for SystemAccount<'info> {
+itpl<'info> ToAccountInfos<'info> for SystemAccount<'info> {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
         vec![self.info.clone()]
     }
 }
 
-impl<'info> AsRef<AccountInfo<'info>> for SystemAccount<'info> {
+itpl<'info> AsRef<AccountInfo<'info>> for SystemAccount<'info> {
     fn as_ref(&self) -> &AccountInfo<'info> {
         &self.info
     }
 }
 
-impl<'info> Deref for SystemAccount<'info> {
+itpl<'info> Deref for SystemAccount<'info> {
     type Target = AccountInfo<'info>;
 
     fn deref(&self) -> &Self::Target {
@@ -84,7 +84,7 @@ impl<'info> Deref for SystemAccount<'info> {
     }
 }
 
-impl<'info> Key for SystemAccount<'info> {
+itpl<'info> Key for SystemAccount<'info> {
     fn key(&self) -> Pubkey {
         *self.info.key
     }

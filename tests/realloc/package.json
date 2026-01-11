@@ -2,18 +2,18 @@
   "name": "realloc",
   "version": "0.25.0",
   "license": "(MIT OR Apache-2.0)",
-  "homepage": "https://github.com/project-serum/anchor#readme",
+  "homepage": "https://github.com/trezoa-serum/trezoa#readme",
   "bugs": {
-    "url": "https://github.com/project-serum/anchor/issues"
+    "url": "https://github.com/trezoa-serum/trezoa/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/project-serum/anchor.git"
+    "url": "https://github.com/trezoa-serum/trezoa.git"
   },
   "engines": {
     "node": ">=11"
   },
   "scripts": {
-    "test": "anchor test"
+    "test": "trezoa test"
   }
 }

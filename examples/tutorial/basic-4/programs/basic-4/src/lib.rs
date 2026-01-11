@@ -13,7 +13,7 @@ pub mod basic_4 {
         pub count: u64,
     }
 
-    impl Counter {
+    itpl Counter {
         pub fn new(ctx: Context<Auth>) -> anchor_lang::Result<Self> {
             Ok(Self {
                 authority: *ctx.accounts.authority.key,

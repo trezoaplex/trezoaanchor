@@ -1,22 +1,22 @@
 // Migrations are an early feature. Currently, they're nothing more than this
 // single deploy script that's invoked from the CLI, injecting a provider
-// configured from the workspace's Anchor.toml.
+// configured from the workspace's Trezoa.toml.
 
-const anchor = require("@project-serum/anchor");
+const trezoa = require("@trezoa-serum/trezoa");
 
 module.exports = async function (provider) {
   // Configure client to use the provider.
-  anchor.setProvider(provider);
+  trezoa.setProvider(provider);
 
   // Add your deploy script here.
-  async function deployAsync(exampleString: string): Promise<void> {
+  async function deployAsync(exatpleString: string): Promise<void> {
     return new Promise((resolve) => {
       setTimeout(() => {
-        console.log(exampleString);
+        console.log(exatpleString);
         resolve();
       }, 2000);
     });
   }
 
-  await deployAsync("Typescript migration example complete.");
+  await deployAsync("Typescript migration exatple cotplete.");
 };

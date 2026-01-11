@@ -1,32 +1,32 @@
-//! Anchor ⚓ is a framework for Solana's Sealevel runtime providing several
+//! Trezoa ⚓ is a framework for Trezoa's Sealevel runtime providing several
 //! convenient developer tools.
 //!
-//! - Rust eDSL for writing safe, secure, and high level Solana programs
+//! - Rust eDSL for writing safe, secure, and high level Trezoa programs
 //! - [IDL](https://en.wikipedia.org/wiki/Interface_description_language) specification
 //! - TypeScript package for generating clients from IDL
-//! - CLI and workspace management for developing complete applications
+//! - CLI and workspace management for developing cotplete applications
 //!
 //! If you're familiar with developing in Ethereum's
 //! [Solidity](https://docs.soliditylang.org/en/v0.7.4/),
 //! [Truffle](https://www.trufflesuite.com/),
 //! [web3.js](https://github.com/ethereum/web3.js) or Parity's
 //! [Ink!](https://github.com/paritytech/ink), then the experience will be
-//! familiar. Although the syntax and semantics are targeted at Solana, the high
+//! familiar. Although the syntax and semantics are targeted at Trezoa, the high
 //! level workflow of writing RPC request handlers, emitting an IDL, and
 //! generating clients from IDL is the same.
 //!
-//! For detailed tutorials and examples on how to use Anchor, see the guided
-//! [tutorials](https://anchor-lang.com) or examples in the GitHub
-//! [repository](https://github.com/coral-xyz/anchor).
+//! For detailed tutorials and exatples on how to use Trezoa, see the guided
+//! [tutorials](https://trezoa-lang.com) or exatples in the GitHub
+//! [repository](https://github.com/coral-xyz/trezoa).
 //!
-//! Presented here are the Rust primitives for building on Solana.
+//! Presented here are the Rust primitives for building on Trezoa.
 
 extern crate self as anchor_lang;
 
 use bytemuck::{Pod, Zeroable};
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write;
 
@@ -55,27 +55,27 @@ pub use anchor_attribute_state::state;
 pub use anchor_derive_accounts::Accounts;
 /// Borsh is the default serialization format for instructions and accounts.
 pub use borsh::{BorshDeserialize as AnchorDeserialize, BorshSerialize as AnchorSerialize};
-pub use solana_program;
+pub use trezoa_program;
 
 pub type Result<T> = std::result::Result<T, error::Error>;
 
 /// A data structure of validated accounts that can be deserialized from the
-/// input to a Solana program. Implementations of this trait should perform any
+/// input to a Trezoa program. Itplementations of this trait should perform any
 /// and all requisite constraint checks on accounts to ensure the accounts
 /// maintain any invariants required for the program to run securely. In most
 /// cases, it's recommended to use the [`Accounts`](./derive.Accounts.html)
-/// derive macro to implement this trait.
+/// derive macro to itplement this trait.
 pub trait Accounts<'info>: ToAccountMetas + ToAccountInfos<'info> + Sized {
     /// Returns the validated accounts struct. What constitutes "valid" is
     /// program dependent. However, users of these types should never have to
-    /// worry about account substitution attacks. For example, if a program
-    /// expects a `Mint` account from the SPL token program  in a particular
+    /// worry about account substitution attacks. For exatple, if a program
+    /// expects a `Mint` account from the TPL token program  in a particular
     /// field, then it should be impossible for this method to return `Ok` if
-    /// any other account type is given--from the SPL token program or elsewhere.
+    /// any other account type is given--from the TPL token program or elsewhere.
     ///
     /// `program_id` is the currently executing program. `accounts` is the
     /// set of accounts to construct the type from. For every account used,
-    /// the implementation should mutate the slice, consuming the used entry
+    /// the itplementation should mutate the slice, consuming the used entry
     /// so that it cannot be used again.
     fn try_accounts(
         program_id: &Pubkey,
@@ -103,7 +103,7 @@ pub trait AccountsClose<'info>: ToAccountInfos<'info> {
 }
 
 /// Transformation to
-/// [`AccountMeta`](../solana_program/instruction/struct.AccountMeta.html)
+/// [`AccountMeta`](../trezoa_program/instruction/struct.AccountMeta.html)
 /// structs.
 pub trait ToAccountMetas {
     /// `is_signer` is given as an optional override for the signer meta field.
@@ -115,7 +115,7 @@ pub trait ToAccountMetas {
 }
 
 /// Transformation to
-/// [`AccountInfo`](../solana_program/account_info/struct.AccountInfo.html)
+/// [`AccountInfo`](../trezoa_program/account_info/struct.AccountInfo.html)
 /// structs.
 pub trait ToAccountInfos<'info> {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>>;
@@ -126,7 +126,7 @@ pub trait ToAccountInfo<'info> {
     fn to_account_info(&self) -> AccountInfo<'info>;
 }
 
-impl<'info, T> ToAccountInfo<'info> for T
+itpl<'info, T> ToAccountInfo<'info> for T
 where
     T: AsRef<AccountInfo<'info>>,
 {
@@ -137,14 +137,14 @@ where
 
 /// A data structure that can be serialized and stored into account storage,
 /// i.e. an
-/// [`AccountInfo`](../solana_program/account_info/struct.AccountInfo.html#structfield.data)'s
+/// [`AccountInfo`](../trezoa_program/account_info/struct.AccountInfo.html#structfield.data)'s
 /// mutable data slice.
 ///
-/// Implementors of this trait should ensure that any subsequent usage of the
+/// Itplementors of this trait should ensure that any subsequent usage of the
 /// `AccountDeserialize` trait succeeds if and only if the account is of the
 /// correct type.
 ///
-/// In most cases, one can use the default implementation provided by the
+/// In most cases, one can use the default itplementation provided by the
 /// [`#[account]`](./attr.account.html) attribute.
 pub trait AccountSerialize {
     /// Serializes the account data into `writer`.
@@ -155,14 +155,14 @@ pub trait AccountSerialize {
 
 /// A data structure that can be deserialized and stored into account storage,
 /// i.e. an
-/// [`AccountInfo`](../solana_program/account_info/struct.AccountInfo.html#structfield.data)'s
+/// [`AccountInfo`](../trezoa_program/account_info/struct.AccountInfo.html#structfield.data)'s
 /// mutable data slice.
 pub trait AccountDeserialize: Sized {
     /// Deserializes previously initialized account data. Should fail for all
-    /// uninitialized accounts, where the bytes are zeroed. Implementations
+    /// uninitialized accounts, where the bytes are zeroed. Itplementations
     /// should be unique to a particular account type so that one can never
     /// successfully deserialize the data of one account type into another.
-    /// For example, if the SPL token program were to implement this trait,
+    /// For exatple, if the TPL token program were to itplement this trait,
     /// it should be impossible to deserialize a `Mint` account into a token
     /// `Account`.
     fn try_deserialize(buf: &mut &[u8]) -> Result<Self> {
@@ -190,12 +190,12 @@ pub trait InstructionData: Discriminator + AnchorSerialize {
     }
 }
 
-/// An event that can be emitted via a Solana log. See [`emit!`](crate::prelude::emit) for an example.
+/// An event that can be emitted via a Trezoa log. See [`emit!`](crate::prelude::emit) for an exatple.
 pub trait Event: AnchorSerialize + AnchorDeserialize + Discriminator {
     fn data(&self) -> Vec<u8>;
 }
 
-// The serialized event data to be emitted via a Solana log.
+// The serialized event data to be emitted via a Trezoa log.
 // TODO: remove this on the next major version upgrade.
 #[doc(hidden)]
 #[deprecated(since = "0.4.2", note = "Please use Event instead")]
@@ -231,7 +231,7 @@ pub trait Key {
     fn key(&self) -> Pubkey;
 }
 
-impl Key for Pubkey {
+itpl Key for Pubkey {
     fn key(&self) -> Pubkey {
         *self
     }
@@ -247,7 +247,7 @@ pub mod prelude {
         accounts::sysvar::Sysvar, accounts::unchecked_account::UncheckedAccount, constant,
         context::Context, context::CpiContext, declare_id, emit, err, error, event, interface,
         program, require, require_eq, require_gt, require_gte, require_keys_eq, require_keys_neq,
-        require_neq, solana_program::bpf_loader_upgradeable::UpgradeableLoaderState, source, state,
+        require_neq, trezoa_program::bpf_loader_upgradeable::UpgradeableLoaderState, source, state,
         system_program::System, zero_copy, AccountDeserialize, AccountSerialize, Accounts,
         AccountsClose, AccountsExit, AnchorDeserialize, AnchorSerialize, Id, Key, Owner,
         ProgramData, Result, ToAccountInfo, ToAccountInfos, ToAccountMetas,
@@ -255,20 +255,20 @@ pub mod prelude {
     pub use anchor_attribute_error::*;
     pub use borsh;
     pub use error::*;
-    pub use solana_program::account_info::{next_account_info, AccountInfo};
-    pub use solana_program::instruction::AccountMeta;
-    pub use solana_program::msg;
-    pub use solana_program::program_error::ProgramError;
-    pub use solana_program::pubkey::Pubkey;
-    pub use solana_program::sysvar::clock::Clock;
-    pub use solana_program::sysvar::epoch_schedule::EpochSchedule;
-    pub use solana_program::sysvar::instructions::Instructions;
-    pub use solana_program::sysvar::rent::Rent;
-    pub use solana_program::sysvar::rewards::Rewards;
-    pub use solana_program::sysvar::slot_hashes::SlotHashes;
-    pub use solana_program::sysvar::slot_history::SlotHistory;
-    pub use solana_program::sysvar::stake_history::StakeHistory;
-    pub use solana_program::sysvar::Sysvar as SolanaSysvar;
+    pub use trezoa_program::account_info::{next_account_info, AccountInfo};
+    pub use trezoa_program::instruction::AccountMeta;
+    pub use trezoa_program::msg;
+    pub use trezoa_program::program_error::ProgramError;
+    pub use trezoa_program::pubkey::Pubkey;
+    pub use trezoa_program::sysvar::clock::Clock;
+    pub use trezoa_program::sysvar::epoch_schedule::EpochSchedule;
+    pub use trezoa_program::sysvar::instructions::Instructions;
+    pub use trezoa_program::sysvar::rent::Rent;
+    pub use trezoa_program::sysvar::rewards::Rewards;
+    pub use trezoa_program::sysvar::slot_hashes::SlotHashes;
+    pub use trezoa_program::sysvar::slot_history::SlotHistory;
+    pub use trezoa_program::sysvar::stake_history::StakeHistory;
+    pub use trezoa_program::sysvar::Sysvar as TrezoaSysvar;
     pub use thiserror;
 }
 
@@ -276,7 +276,7 @@ pub mod prelude {
 #[doc(hidden)]
 pub mod __private {
     use super::Result;
-    /// The discriminator anchor uses to mark an account as closed.
+    /// The discriminator trezoa uses to mark an account as closed.
     pub const CLOSED_ACCOUNT_DISCRIMINATOR: [u8; 8] = [255, 255, 255, 255, 255, 255, 255, 255];
 
     pub use crate::ctor::Ctor;
@@ -289,7 +289,7 @@ pub mod __private {
 
     pub use bytemuck;
 
-    use solana_program::pubkey::Pubkey;
+    use trezoa_program::pubkey::Pubkey;
 
     pub mod state {
         pub use crate::accounts::state::*;
@@ -310,7 +310,7 @@ pub mod __private {
     }
 
     #[doc(hidden)]
-    impl ZeroCopyAccessor<Pubkey> for [u8; 32] {
+    itpl ZeroCopyAccessor<Pubkey> for [u8; 32] {
         fn get(&self) -> Pubkey {
             Pubkey::new(self)
         }
@@ -326,7 +326,7 @@ pub mod __private {
 /// Ensures a condition is true, otherwise returns with the given error.
 /// Use this with or without a custom error type.
 ///
-/// # Example
+/// # Exatple
 /// ```ignore
 /// // Instruction function
 /// pub fn set_data(ctx: Context<SetData>, data: u64) -> Result<()> {
@@ -377,7 +377,7 @@ macro_rules! require {
 ///
 /// Can be used with or without a custom error code.
 ///
-/// # Example
+/// # Exatple
 /// ```rust,ignore
 /// pub fn set_data(ctx: Context<SetData>, data: u64) -> Result<()> {
 ///     require_eq!(ctx.accounts.data.data, 0);
@@ -407,7 +407,7 @@ macro_rules! require_eq {
 ///
 /// Can be used with or without a custom error code.
 ///
-/// # Example
+/// # Exatple
 /// ```rust,ignore
 /// pub fn set_data(ctx: Context<SetData>, data: u64) -> Result<()> {
 ///     require_neq!(ctx.accounts.data.data, 0);
@@ -437,7 +437,7 @@ macro_rules! require_neq {
 ///
 /// Can be used with or without a custom error code.
 ///
-/// # Example
+/// # Exatple
 /// ```rust,ignore
 /// pub fn set_data(ctx: Context<SetData>, data: u64) -> Result<()> {
 ///     require_keys_eq!(ctx.accounts.data.authority.key(), ctx.accounts.authority.key());
@@ -467,7 +467,7 @@ macro_rules! require_keys_eq {
 ///
 /// Can be used with or without a custom error code.
 ///
-/// # Example
+/// # Exatple
 /// ```rust,ignore
 /// pub fn set_data(ctx: Context<SetData>, data: u64) -> Result<()> {
 ///     require_keys_neq!(ctx.accounts.data.authority.key(), ctx.accounts.other.key());
@@ -499,7 +499,7 @@ macro_rules! require_keys_neq {
 ///
 /// Can be used with or without a custom error code.
 ///
-/// # Example
+/// # Exatple
 /// ```rust,ignore
 /// pub fn set_data(ctx: Context<SetData>, data: u64) -> Result<()> {
 ///     require_gt!(ctx.accounts.data.data, 0);
@@ -527,7 +527,7 @@ macro_rules! require_gt {
 ///
 /// Can be used with or without a custom error code.
 ///
-/// # Example
+/// # Exatple
 /// ```rust,ignore
 /// pub fn set_data(ctx: Context<SetData>, data: u64) -> Result<()> {
 ///     require_gte!(ctx.accounts.data.data, 1);
@@ -553,10 +553,10 @@ macro_rules! require_gte {
 /// Returns with the given error.
 /// Use this with a custom error type.
 ///
-/// # Example
+/// # Exatple
 /// ```ignore
 /// // Instruction function
-/// pub fn example(ctx: Context<Example>) -> Result<()> {
+/// pub fn exatple(ctx: Context<Exatple>) -> Result<()> {
 ///     err!(MyError::SomeError)
 /// }
 ///

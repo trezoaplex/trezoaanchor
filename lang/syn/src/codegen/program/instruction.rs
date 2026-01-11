@@ -39,11 +39,11 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                 /// constructor.
                 #strct
 
-                impl anchor_lang::Discriminator for New {
+                itpl anchor_lang::Discriminator for New {
                     const DISCRIMINATOR: [u8; 8] = #sighash_tts;
                 }
-                impl anchor_lang::InstructionData for New {}
-                impl anchor_lang::Owner for New {
+                itpl anchor_lang::InstructionData for New {}
+                itpl anchor_lang::Owner for New {
                     fn owner() -> Pubkey {
                         ID
                     }
@@ -54,9 +54,9 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
     let state_method_variants: Vec<proc_macro2::TokenStream> = match &program.state {
         None => vec![],
         Some(state) => state
-            .impl_block_and_methods
+            .itpl_block_and_methods
             .as_ref()
-            .map(|(_impl_block, methods)| {
+            .map(|(_itpl_block, methods)| {
                 methods
                     .iter()
                     .map(|method| {
@@ -84,11 +84,11 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                             let sighash_tts: proc_macro2::TokenStream =
                                 format!("{:?}", sighash_arr).parse().unwrap();
                             quote! {
-                                impl anchor_lang::Discriminator for #ix_name_camel {
+                                itpl anchor_lang::Discriminator for #ix_name_camel {
                                     const DISCRIMINATOR: [u8; 8] = #sighash_tts;
                                 }
-                                impl anchor_lang::InstructionData for #ix_name_camel {}
-                                impl anchor_lang::Owner for #ix_name_camel {
+                                itpl anchor_lang::InstructionData for #ix_name_camel {}
+                                itpl anchor_lang::Owner for #ix_name_camel {
                                     fn owner() -> Pubkey {
                                         ID
                                     }
@@ -99,7 +99,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                         // If no args, output a "unit" variant instead of a struct variant.
                         if method.args.is_empty() {
                             quote! {
-                                /// Anchor generated instruction.
+                                /// Trezoa generated instruction.
                                 #[derive(AnchorSerialize, AnchorDeserialize)]
                                 pub struct #ix_name_camel;
 
@@ -107,7 +107,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                             }
                         } else {
                             quote! {
-                                /// Anchor generated instruction.
+                                /// Trezoa generated instruction.
                                 #[derive(AnchorSerialize, AnchorDeserialize)]
                                 pub struct #ix_name_camel {
                                     #(#raw_args),*
@@ -142,11 +142,11 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                 let sighash_tts: proc_macro2::TokenStream =
                     format!("{:?}", sighash_arr).parse().unwrap();
                 quote! {
-                    impl anchor_lang::Discriminator for #ix_name_camel {
+                    itpl anchor_lang::Discriminator for #ix_name_camel {
                         const DISCRIMINATOR: [u8; 8] = #sighash_tts;
                     }
-                    impl anchor_lang::InstructionData for #ix_name_camel {}
-                    impl anchor_lang::Owner for #ix_name_camel {
+                    itpl anchor_lang::InstructionData for #ix_name_camel {}
+                    itpl anchor_lang::Owner for #ix_name_camel {
                         fn owner() -> Pubkey {
                             ID
                         }
@@ -177,11 +177,11 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
         .collect();
 
     quote! {
-        /// An Anchor generated module containing the program's set of
+        /// An Trezoa generated module containing the program's set of
         /// instructions, where each method handler in the `#[program]` mod is
         /// associated with a struct defining the input arguments to the
         /// method. These should be used directly, when one wants to serialize
-        /// Anchor instruction data, for example, when speciying
+        /// Trezoa instruction data, for exatple, when speciying
         /// instructions on a client.
         pub mod instruction {
             use super::*;

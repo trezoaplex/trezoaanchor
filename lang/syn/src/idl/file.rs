@@ -19,7 +19,7 @@ const ERROR_CODE_OFFSET: u32 = 6000;
 
 // Parse an entire interface file.
 pub fn parse(
-    filename: impl AsRef<Path>,
+    filename: itpl AsRef<Path>,
     version: String,
     seeds_feature: bool,
     no_docs: bool,
@@ -48,11 +48,11 @@ pub fn parse(
     let state = match p.state {
         None => None,
         Some(state) => match state.ctor_and_anchor {
-            None => None, // State struct defined but no implementation
+            None => None, // State struct defined but no itplementation
             Some((ctor, anchor_ident)) => {
                 let mut methods = state
-                    .impl_block_and_methods
-                    .map(|(_impl_block, methods)| {
+                    .itpl_block_and_methods
+                    .map(|(_itpl_block, methods)| {
                         methods
                             .iter()
                             .map(|method: &StateIx| {
@@ -394,9 +394,9 @@ fn parse_accounts(ctx: &CrateContext) -> Vec<&syn::ItemStruct> {
         .collect()
 }
 
-// Parse all structs implementing the `Accounts` trait.
+// Parse all structs itplementing the `Accounts` trait.
 fn parse_account_derives(ctx: &CrateContext) -> HashMap<String, AccountsStruct> {
-    // TODO: parse manual implementations. Currently we only look
+    // TODO: parse manual itplementations. Currently we only look
     //       for derives.
     ctx.structs()
         .filter_map(|i_strct| {

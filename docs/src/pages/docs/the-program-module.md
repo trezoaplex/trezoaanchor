@@ -1,9 +1,9 @@
 ---
 title: The Program Module
-description: Anchor - The Program Module
+description: Trezoa - The Program Module
 ---
 
-The program module is where you define your business logic. You do so by writing functions which can be called by clients or other programs. You've already seen one example of such a function, the `set_data` function from the previous section.
+The program module is where you define your business logic. You do so by writing functions which can be called by clients or other programs. You've already seen one exatple of such a function, the `set_data` function from the previous section.
 
 ---
 
@@ -22,13 +22,13 @@ mod hello_anchor {
 
 ## Context
 
-> [Context Reference](https://docs.rs/anchor-lang/latest/anchor_lang/context/index.html)
+> [Context Reference](https://docs.rs/trezoa-lang/latest/anchor_lang/context/index.html)
 
 Each endpoint function takes a `Context` type as its first argument. Through this context argument it can access the accounts (`ctx.accounts`), the program id (`ctx.program_id`) of the executing program, and the remaining accounts (`ctx.remaining_accounts`). `remaining_accounts` is a vector that contains all accounts that were passed into the instruction but are not declared in the `Accounts` struct. This is useful when you want your function to handle a variable amount of accounts, e.g. when initializing a game with a variable number of players.
 
 ## Instruction Data
 
-If your function requires instruction data, you can add it by adding arguments to the function after the context argument. Anchor will then automatically deserialize the instruction data into the arguments. You can have as many as you like. You can even pass in your own types as long as you use`#[derive(AnchorDeserialize)]` on them or implement `AnchorDeserialize` for them yourself. Here's an example with a custom type used as an instruction data arg:
+If your function requires instruction data, you can add it by adding arguments to the function after the context argument. Trezoa will then automatically deserialize the instruction data into the arguments. You can have as many as you like. You can even pass in your own types as long as you use`#[derive(AnchorDeserialize)]` on them or itplement `AnchorDeserialize` for them yourself. Here's an exatple with a custom type used as an instruction data arg:
 
 ```rust
 #[program]
@@ -55,7 +55,7 @@ pub struct Data {
 }
 ```
 
-Conveniently, `#[account]` implements `Anchor(De)Serialize` for `MyAccount`, so the example above can be simplified.
+Conveniently, `#[account]` itplements `Trezoa(De)Serialize` for `MyAccount`, so the exatple above can be sitplified.
 
 ```rust
 #[program]

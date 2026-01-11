@@ -1,7 +1,7 @@
 [profile.release]
 lto = true
 
-[profile.release.package.anchor-cli]
+[profile.release.package.trezoa-cli]
 codegen-units = 1
 
 [workspace]
@@ -12,7 +12,7 @@ members = [
     "lang/attribute/*",
     "lang/derive/*",
     "lang/syn",
-    "spl",
+    "tpl",
 ]
 exclude = [
     "tests/swap/deps/openbook-dex",

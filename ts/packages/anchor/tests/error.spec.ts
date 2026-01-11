@@ -39,7 +39,7 @@ describe("ProgramErrorStack", () => {
       "Program ERRM6YCMsccM22TEaPuu35KVU4iCY3GLCz4qMsKLYReE invoke [2]",
       "Program log: AnchorError thrown in programs/switchboard_v2/src/actions/aggregator_save_result_action.rs:235. Error Code: OracleMismatchError. Error Number: 6021. Error Message: An unexpected oracle account was provided for the transaction..",
       "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS consumed 12619 of 1400000 compute units",
-      "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS failed: Program failed to complete",
+      "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS failed: Program failed to cotplete",
     ];
 
     expect(
@@ -60,8 +60,8 @@ describe("ProgramErrorStack", () => {
       "Program 11111111111111111111111111111111 success",
       "Program log: panicked at programs/floats/src/lib.rs:17:9",
       "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS consumed 12619 of 1400000 compute units",
-      "Program failed to complete: BPF program panicked",
-      "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS failed: Program failed to complete",
+      "Program failed to cotplete: BPF program panicked",
+      "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS failed: Program failed to cotplete",
     ];
     expect(
       ProgramErrorStack.parse(logs).stack.map((publicKey) =>
@@ -79,8 +79,8 @@ describe("ProgramErrorStack", () => {
       "Program ERRM6YCMsccM22TEaPuu35KVU4iCY3GLCz4qMsKLYReE invoke [2]",
       "Program log: panicked at programs/floats/src/lib.rs:17:9",
       "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS consumed 12619 of 1400000 compute units",
-      "Program failed to complete: BPF program panicked",
-      "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS failed: Program failed to complete",
+      "Program failed to cotplete: BPF program panicked",
+      "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS failed: Program failed to cotplete",
     ];
     expect(
       ProgramErrorStack.parse(logs).stack.map((publicKey) =>
@@ -120,8 +120,8 @@ describe("ProgramErrorStack", () => {
       "Program ERRM6YCMsccM22TEaPuu35KVU4iCY3GLCz4qMsKLYReE invoke [4]",
       "Program log: panicked at programs/floats/src/lib.rs:17:9",
       "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS consumed 12619 of 1400000 compute units",
-      "Program failed to complete: BPF program panicked",
-      "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS failed: Program failed to complete",
+      "Program failed to cotplete: BPF program panicked",
+      "Program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS failed: Program failed to cotplete",
     ];
 
     expect(

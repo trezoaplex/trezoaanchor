@@ -1,4 +1,4 @@
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey } from "@trezoa/web3.js";
 
 // Change if needed
 export const SPL_ATA_PROGRAM_ID = new PublicKey(

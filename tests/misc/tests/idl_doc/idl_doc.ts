@@ -1,15 +1,15 @@
-import * as anchor from "@project-serum/anchor";
-import { Program, Wallet } from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { Program, Wallet } from "@trezoa-serum/trezoa";
 import { IdlDoc } from "../../target/types/idl_doc";
 const { expect } = require("chai");
 const idl_doc_idl = require("../../target/idl/idl_doc.json");
 
 describe("idl_doc", () => {
   // Configure the client to use the local cluster.
-  const provider = anchor.AnchorProvider.env();
+  const provider = trezoa.AnchorProvider.env();
   const wallet = provider.wallet as Wallet;
-  anchor.setProvider(provider);
-  const program = anchor.workspace.IdlDoc as Program<IdlDoc>;
+  trezoa.setProvider(provider);
+  const program = trezoa.workspace.IdlDoc as Program<IdlDoc>;
 
   describe("IDL doc strings", () => {
     const instruction = program.idl.instructions.find(

@@ -1,5 +1,5 @@
 import { Buffer } from "buffer";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey } from "@trezoa/web3.js";
 import * as borsh from "@coral-xyz/borsh";
 
 export type Idl = {
@@ -185,7 +185,7 @@ export async function idlAddress(programId: PublicKey): Promise<PublicKey> {
 
 // Seed for generating the idlAddress.
 export function seed(): string {
-  return "anchor:idl";
+  return "trezoa:idl";
 }
 
 // The on-chain account of the IDL.

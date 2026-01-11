@@ -1,12 +1,12 @@
-import * as anchor from "@project-serum/anchor";
-import { AnchorError, Program } from "@project-serum/anchor";
-import splToken from "@solana/spl-token";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { AnchorError, Program } from "@trezoa-serum/trezoa";
+import splToken from "@trezoa/tpl-token";
 import { DeclareId } from "../target/types/declare_id";
 import { assert } from "chai";
 
 describe("declare_id", () => {
-  anchor.setProvider(anchor.AnchorProvider.local());
-  const program = anchor.workspace.DeclareId as Program<DeclareId>;
+  trezoa.setProvider(trezoa.AnchorProvider.local());
+  const program = trezoa.workspace.DeclareId as Program<DeclareId>;
 
   it("throws error!", async () => {
     try {

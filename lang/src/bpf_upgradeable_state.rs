@@ -1,6 +1,6 @@
 use crate::error::ErrorCode;
 use crate::{AccountDeserialize, AccountSerialize, Owner, Result};
-use solana_program::{
+use trezoa_program::{
     bpf_loader_upgradeable::UpgradeableLoaderState, program_error::ProgramError, pubkey::Pubkey,
 };
 
@@ -10,7 +10,7 @@ pub struct ProgramData {
     pub upgrade_authority_address: Option<Pubkey>,
 }
 
-impl AccountDeserialize for ProgramData {
+itpl AccountDeserialize for ProgramData {
     fn try_deserialize(buf: &mut &[u8]) -> Result<Self> {
         ProgramData::try_deserialize_unchecked(buf)
     }
@@ -37,33 +37,33 @@ impl AccountDeserialize for ProgramData {
     }
 }
 
-impl AccountSerialize for ProgramData {
+itpl AccountSerialize for ProgramData {
     fn try_serialize<W: std::io::Write>(&self, _writer: &mut W) -> Result<()> {
         // no-op
         Ok(())
     }
 }
 
-impl Owner for ProgramData {
-    fn owner() -> solana_program::pubkey::Pubkey {
-        anchor_lang::solana_program::bpf_loader_upgradeable::ID
+itpl Owner for ProgramData {
+    fn owner() -> trezoa_program::pubkey::Pubkey {
+        anchor_lang::trezoa_program::bpf_loader_upgradeable::ID
     }
 }
 
-impl Owner for UpgradeableLoaderState {
+itpl Owner for UpgradeableLoaderState {
     fn owner() -> Pubkey {
-        anchor_lang::solana_program::bpf_loader_upgradeable::ID
+        anchor_lang::trezoa_program::bpf_loader_upgradeable::ID
     }
 }
 
-impl AccountSerialize for UpgradeableLoaderState {
+itpl AccountSerialize for UpgradeableLoaderState {
     fn try_serialize<W: std::io::Write>(&self, _writer: &mut W) -> Result<()> {
         // no-op
         Ok(())
     }
 }
 
-impl AccountDeserialize for UpgradeableLoaderState {
+itpl AccountDeserialize for UpgradeableLoaderState {
     fn try_deserialize(buf: &mut &[u8]) -> Result<Self> {
         UpgradeableLoaderState::try_deserialize_unchecked(buf)
     }

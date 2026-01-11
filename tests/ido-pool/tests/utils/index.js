@@ -1,11 +1,11 @@
-const spl = require("@solana/spl-token");
-const anchor = require("@project-serum/anchor");
-const serumCmn = require("@project-serum/common");
-const TokenInstructions = require("@project-serum/serum").TokenInstructions;
+const tpl = require("@trezoa/tpl-token");
+const trezoa = require("@trezoa-serum/trezoa");
+const serumCmn = require("@trezoa-serum/common");
+const TokenInstructions = require("@trezoa-serum/serum").TokenInstructions;
 
-// TODO: remove this constant once @project-serum/serum uses the same version
-//       of @solana/web3.js as anchor (or switch packages).
-const TOKEN_PROGRAM_ID = new anchor.web3.PublicKey(
+// TODO: remove this constant once @trezoa-serum/serum uses the same version
+//       of @trezoa/web3.js as trezoa (or switch packages).
+const TOKEN_PROGRAM_ID = new trezoa.web3.PublicKey(
   TokenInstructions.TOKEN_PROGRAM_ID.toString()
 );
 
@@ -23,7 +23,7 @@ async function createMint(provider, authority) {
   if (authority === undefined) {
     authority = provider.wallet.publicKey;
   }
-  const mint = await spl.Token.createMint(
+  const mint = await tpl.Token.createMint(
     provider.connection,
     provider.wallet.payer,
     authority,
@@ -35,7 +35,7 @@ async function createMint(provider, authority) {
 }
 
 async function createTokenAccount(provider, mint, owner) {
-  const token = new spl.Token(
+  const token = new tpl.Token(
     provider.connection,
     mint,
     TOKEN_PROGRAM_ID,

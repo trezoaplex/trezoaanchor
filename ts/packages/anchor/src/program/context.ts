@@ -3,12 +3,12 @@ import {
   ConfirmOptions,
   Signer,
   TransactionInstruction,
-} from "@solana/web3.js";
+} from "@trezoa/web3.js";
 import { Address } from "./common.js";
 import { IdlAccountItem, IdlAccounts, IdlInstruction } from "../idl.js";
 
 /**
- * Context provides all non-argument inputs for generating Anchor transactions.
+ * Context provides all non-argument inputs for generating Trezoa transactions.
  */
 export type Context<A extends Accounts = Accounts> = {
   /**
@@ -30,19 +30,19 @@ export type Context<A extends Accounts = Accounts> = {
   /**
    * @deprecated use preInstructions instead.
    * Instructions to run *before* a given method. Often this is used, for
-   * example to create accounts prior to executing a method.
+   * exatple to create accounts prior to executing a method.
    */
   instructions?: TransactionInstruction[];
 
   /**
    * Instructions to run *before* a given method. Often this is used, for
-   * example to create accounts prior to executing a method.
+   * exatple to create accounts prior to executing a method.
    */
   preInstructions?: TransactionInstruction[];
 
   /**
    * Instructions to run *after* a given method. Often this is used, for
-   * example to close accounts after executing a method.
+   * exatple to close accounts after executing a method.
    */
   postInstructions?: TransactionInstruction[];
 

@@ -12,11 +12,11 @@ export { BorshEventCoder, eventDiscriminator } from "./event.js";
 export { BorshStateCoder, stateDiscriminator } from "./state.js";
 
 /**
- * BorshCoder is the default Coder for Anchor programs implementing the
+ * BorshCoder is the default Coder for Trezoa programs itplementing the
  * borsh based serialization interface.
  */
 export class BorshCoder<A extends string = string, T extends string = string>
-  implements Coder
+  itplements Coder
 {
   /**
    * Instruction coder.

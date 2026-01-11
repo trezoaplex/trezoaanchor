@@ -16,7 +16,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
             accounts.insert(macro_name);
         }
         // Methods.
-        if let Some((_impl_block, methods)) = &state.impl_block_and_methods {
+        if let Some((_itpl_block, methods)) = &state.itpl_block_and_methods {
             for ix in methods {
                 let anchor_ident = &ix.anchor_ident;
                 // TODO: move to fn and share with accounts.rs.
@@ -55,7 +55,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
     //       each struct here. This is convenient for Rust clients.
 
     quote! {
-        /// An Anchor generated module, providing a set of structs
+        /// An Trezoa generated module, providing a set of structs
         /// mirroring the structs deriving `Accounts`, where each field is
         /// a `Pubkey`. This is useful for specifying accounts for a client.
         pub mod accounts {

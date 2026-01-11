@@ -1,14 +1,14 @@
 ---
-title: Anchor Version Manager
-description: Anchor - Anchor Version Manager
+title: Trezoa Version Manager
+description: Trezoa - Trezoa Version Manager
 ---
 
-Anchor Version Manager (avm) is provided to manage multiple installations of the anchor-cli binary. This may be required to produce verifiable builds, or if you'd prefer to work with an alternate version.
+Trezoa Version Manager (avm) is provided to manage multiple installations of the trezoa-cli binary. This may be required to produce verifiable builds, or if you'd prefer to work with an alternate version.
 
 ---
 
 ```shell
-Anchor version manager
+Trezoa version manager
 
 USAGE:
     avm <SUBCOMMAND>
@@ -19,10 +19,10 @@ OPTIONS:
 
 SUBCOMMANDS:
     help         Print this message or the help of the given subcommand(s)
-    install      Install a version of Anchor
-    list         List available versions of Anchor
-    uninstall    Uninstall a version of Anchor
-    use          Use a specific version of Anchor
+    install      Install a version of Trezoa
+    list         List available versions of Trezoa
+    uninstall    Uninstall a version of Trezoa
+    use          Use a specific version of Trezoa
 ```
 
 ## Install
@@ -31,7 +31,7 @@ SUBCOMMANDS:
 avm install <version>
 ```
 
-Install the specified version of anchor-cli. The version argument should follow semver versioning. It is also possible to use `latest` as the version argument to install the latest version.
+Install the specified version of trezoa-cli. The version argument should follow semver versioning. It is also possible to use `latest` as the version argument to install the latest version.
 
 ## List
 
@@ -39,7 +39,7 @@ Install the specified version of anchor-cli. The version argument should follow 
 avm list
 ```
 
-Lists available versions of anchor-cli.
+Lists available versions of trezoa-cli.
 
 ```shell
 0.3.0

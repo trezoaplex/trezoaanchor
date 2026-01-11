@@ -1,12 +1,12 @@
-import * as anchor from "@project-serum/anchor";
-import { BN, Program, web3 } from "@project-serum/anchor";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { BN, Program, web3 } from "@trezoa-serum/trezoa";
 import { assert } from "chai";
 import { createPriceFeed, setFeedPrice, getFeedData } from "./oracleUtils";
 
 describe("pyth-oracle", () => {
-  const provider = anchor.AnchorProvider.env();
-  anchor.setProvider(provider);
-  const program = anchor.workspace.Pyth as Program;
+  const provider = trezoa.AnchorProvider.env();
+  trezoa.setProvider(provider);
+  const program = trezoa.workspace.Pyth as Program;
 
   it("initialize", async () => {
     const price = 50000;

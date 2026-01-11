@@ -32,8 +32,8 @@ export class BorshStateCoder {
   }
 }
 
-// Calculates unique 8 byte discriminator prepended to all anchor state accounts.
+// Calculates unique 8 byte discriminator prepended to all trezoa state accounts.
 export async function stateDiscriminator(name: string): Promise<Buffer> {
-  let ns = features.isSet("anchor-deprecated-state") ? "account" : "state";
+  let ns = features.isSet("trezoa-deprecated-state") ? "account" : "state";
   return Buffer.from(sha256.digest(`${ns}:${name}`)).slice(0, 8);
 }

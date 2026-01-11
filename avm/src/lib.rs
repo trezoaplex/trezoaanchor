@@ -40,7 +40,7 @@ pub fn current_version() -> Result<Version> {
 /// Path to the binary for the given version
 pub fn version_binary_path(version: &Version) -> PathBuf {
     let mut version_path = AVM_HOME.join("bin");
-    version_path.push(format!("anchor-{}", version));
+    version_path.push(format!("trezoa-{}", version));
     version_path
 }
 
@@ -66,7 +66,7 @@ pub fn use_version(version: &Version) -> Result<()> {
 
     let mut current_version_file = fs::File::create(current_version_file_path().as_path())?;
     current_version_file.write_all(version.to_string().as_bytes())?;
-    println!("Now using anchor version {}.", current_version()?);
+    println!("Now using trezoa version {}.", current_version()?);
     Ok(())
 }
 
@@ -78,7 +78,7 @@ pub fn update() -> Result<()> {
     install_version(version, false)
 }
 
-/// Install a version of anchor-cli
+/// Install a version of trezoa-cli
 pub fn install_version(version: &Version, force: bool) -> Result<()> {
     // If version is already installed we ignore the request.
     let installed_versions = read_installed_versions();
@@ -91,10 +91,10 @@ pub fn install_version(version: &Version, force: bool) -> Result<()> {
         .args([
             "install",
             "--git",
-            "https://github.com/coral-xyz/anchor",
+            "https://github.com/coral-xyz/trezoa",
             "--tag",
             &format!("v{}", &version),
-            "anchor-cli",
+            "trezoa-cli",
             "--locked",
             "--root",
             AVM_HOME.to_str().unwrap(),
@@ -112,8 +112,8 @@ pub fn install_version(version: &Version, force: bool) -> Result<()> {
         ));
     }
     fs::rename(
-        &AVM_HOME.join("bin").join("anchor"),
-        &AVM_HOME.join("bin").join(format!("anchor-{}", version)),
+        &AVM_HOME.join("bin").join("trezoa"),
+        &AVM_HOME.join("bin").join(format!("trezoa-{}", version)),
     )?;
     // If .version file is empty or not parseable, write the newly installed version to it
     if current_version().is_err() {
@@ -124,14 +124,14 @@ pub fn install_version(version: &Version, force: bool) -> Result<()> {
     use_version(version)
 }
 
-/// Remove an installed version of anchor-cli
+/// Remove an installed version of trezoa-cli
 pub fn uninstall_version(version: &Version) -> Result<()> {
-    let version_path = AVM_HOME.join("bin").join(format!("anchor-{}", version));
+    let version_path = AVM_HOME.join("bin").join(format!("trezoa-{}", version));
     if !version_path.exists() {
-        return Err(anyhow!("anchor-cli {} is not installed", version));
+        return Err(anyhow!("trezoa-cli {} is not installed", version));
     }
     if version == &current_version().unwrap() {
-        return Err(anyhow!("anchor-cli {} is currently in use", version));
+        return Err(anyhow!("trezoa-cli {} is currently in use", version));
     }
     fs::remove_file(version_path.as_path())?;
     Ok(())
@@ -152,7 +152,7 @@ pub fn ensure_paths() {
     }
 }
 
-/// Retrieve a list of installable versions of anchor-cli using the GitHub API and tags on the Anchor
+/// Retrieve a list of installable versions of trezoa-cli using the GitHub API and tags on the Trezoa
 /// repository.
 pub fn fetch_versions() -> Vec<semver::Version> {
     #[derive(Deserialize)]
@@ -171,8 +171,8 @@ pub fn fetch_versions() -> Vec<semver::Version> {
 
     let client = reqwest::blocking::Client::new();
     let versions: Vec<Release> = client
-        .get("https://api.github.com/repos/coral-xyz/anchor/tags")
-        .header(USER_AGENT, "avm https://github.com/coral-xyz/anchor")
+        .get("https://api.github.com/repos/coral-xyz/trezoa/tags")
+        .header(USER_AGENT, "avm https://github.com/coral-xyz/trezoa")
         .send()
         .unwrap()
         .json()
@@ -215,18 +215,18 @@ pub fn get_latest_version() -> semver::Version {
     available_versions.first().unwrap().clone()
 }
 
-/// Read the installed anchor-cli versions by reading the binaries in the AVM_HOME/bin directory.
+/// Read the installed trezoa-cli versions by reading the binaries in the AVM_HOME/bin directory.
 pub fn read_installed_versions() -> Vec<semver::Version> {
     let home_dir = AVM_HOME.to_path_buf();
     let mut versions = vec![];
     for file in fs::read_dir(&home_dir.join("bin")).unwrap() {
         let file_name = file.unwrap().file_name();
-        // Match only things that look like anchor-*
-        if file_name.to_str().unwrap().starts_with("anchor-") {
+        // Match only things that look like trezoa-*
+        if file_name.to_str().unwrap().starts_with("trezoa-") {
             let version = file_name
                 .to_str()
                 .unwrap()
-                .trim_start_matches("anchor-")
+                .trim_start_matches("trezoa-")
                 .parse::<semver::Version>()
                 .unwrap();
             versions.push(version);
@@ -263,7 +263,7 @@ mod tests {
     fn test_version_binary_path() {
         assert!(
             version_binary_path(&Version::parse("0.18.2").unwrap())
-                == AVM_HOME.join("bin/anchor-0.18.2")
+                == AVM_HOME.join("bin/trezoa-0.18.2")
         );
     }
 
@@ -280,13 +280,13 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "anchor-cli 0.18.1 is not installed")]
+    #[should_panic(expected = "trezoa-cli 0.18.1 is not installed")]
     fn test_uninstall_non_installed_version() {
         uninstall_version(&Version::parse("0.18.1").unwrap()).unwrap();
     }
 
     #[test]
-    #[should_panic(expected = "anchor-cli 0.18.2 is currently in use")]
+    #[should_panic(expected = "trezoa-cli 0.18.2 is currently in use")]
     fn test_uninstalled_in_use_version() {
         ensure_paths();
         let version = Version::parse("0.18.2").unwrap();
@@ -296,7 +296,7 @@ mod tests {
         // Sync the file to disk before the read in current_version() to
         // mitigate the read not seeing the written version bytes.
         current_version_file.sync_all().unwrap();
-        // Create a fake binary for anchor-0.18.2 in the bin directory
+        // Create a fake binary for trezoa-0.18.2 in the bin directory
         fs::File::create(version_binary_path(&version)).unwrap();
         uninstall_version(&version).unwrap();
     }
@@ -305,11 +305,11 @@ mod tests {
     fn test_read_installed_versions() {
         ensure_paths();
         let version = Version::parse("0.18.2").unwrap();
-        // Create a fake binary for anchor-0.18.2 in the bin directory
+        // Create a fake binary for trezoa-0.18.2 in the bin directory
         fs::File::create(version_binary_path(&version)).unwrap();
         let expected = vec![version];
         assert!(read_installed_versions() == expected);
-        // Should ignore this file because its not anchor- prefixed
+        // Should ignore this file because its not trezoa- prefixed
         fs::File::create(AVM_HOME.join("bin").join("garbage").as_path()).unwrap();
         assert!(read_installed_versions() == expected);
     }

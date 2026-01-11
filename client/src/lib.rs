@@ -1,27 +1,27 @@
 //! `anchor_client` provides an RPC client to send transactions and fetch
-//! deserialized accounts from Solana programs written in `anchor_lang`.
+//! deserialized accounts from Trezoa programs written in `anchor_lang`.
 
-use anchor_lang::solana_program::hash::Hash;
-use anchor_lang::solana_program::instruction::{AccountMeta, Instruction};
-use anchor_lang::solana_program::program_error::ProgramError;
-use anchor_lang::solana_program::pubkey::Pubkey;
-use anchor_lang::solana_program::system_program;
+use anchor_lang::trezoa_program::hash::Hash;
+use anchor_lang::trezoa_program::instruction::{AccountMeta, Instruction};
+use anchor_lang::trezoa_program::program_error::ProgramError;
+use anchor_lang::trezoa_program::pubkey::Pubkey;
+use anchor_lang::trezoa_program::system_program;
 use anchor_lang::{AccountDeserialize, Discriminator, InstructionData, ToAccountMetas};
 use regex::Regex;
-use solana_account_decoder::UiAccountEncoding;
-use solana_client::client_error::ClientError as SolanaClientError;
-use solana_client::pubsub_client::{PubsubClient, PubsubClientError, PubsubClientSubscription};
-use solana_client::rpc_client::RpcClient;
-use solana_client::rpc_config::{
+use trezoa_account_decoder::UiAccountEncoding;
+use trezoa_client::client_error::ClientError as TrezoaClientError;
+use trezoa_client::pubsub_client::{PubsubClient, PubsubClientError, PubsubClientSubscription};
+use trezoa_client::rpc_client::RpcClient;
+use trezoa_client::rpc_config::{
     RpcAccountInfoConfig, RpcProgramAccountsConfig, RpcSendTransactionConfig,
     RpcTransactionLogsConfig, RpcTransactionLogsFilter,
 };
-use solana_client::rpc_filter::{Memcmp, RpcFilterType};
-use solana_client::rpc_response::{Response as RpcResponse, RpcLogsResponse};
-use solana_sdk::account::Account;
-use solana_sdk::commitment_config::CommitmentConfig;
-use solana_sdk::signature::{Signature, Signer};
-use solana_sdk::transaction::Transaction;
+use trezoa_client::rpc_filter::{Memcmp, RpcFilterType};
+use trezoa_client::rpc_response::{Response as RpcResponse, RpcLogsResponse};
+use trezoa_sdk::account::Account;
+use trezoa_sdk::commitment_config::CommitmentConfig;
+use trezoa_sdk::signature::{Signature, Signer};
+use trezoa_sdk::transaction::Transaction;
 use std::convert::Into;
 use std::iter::Map;
 use std::rc::Rc;
@@ -30,8 +30,8 @@ use thiserror::Error;
 
 pub use anchor_lang;
 pub use cluster::Cluster;
-pub use solana_client;
-pub use solana_sdk;
+pub use trezoa_client;
+pub use trezoa_sdk;
 
 mod cluster;
 
@@ -42,13 +42,13 @@ const PROGRAM_DATA: &str = "Program data: ";
 pub type EventHandle = PubsubClientSubscription<RpcResponse<RpcLogsResponse>>;
 
 /// Client defines the base configuration for building RPC clients to
-/// communicate with Anchor programs running on a Solana cluster. It's
+/// communicate with Trezoa programs running on a Trezoa cluster. It's
 /// primary use is to build a `Program` client via the `program` method.
 pub struct Client {
     cfg: Config,
 }
 
-impl Client {
+itpl Client {
     pub fn new(cluster: Cluster, payer: Rc<dyn Signer>) -> Self {
         Self {
             cfg: Config {
@@ -100,7 +100,7 @@ pub struct Program {
     cfg: Config,
 }
 
-impl Program {
+itpl Program {
     pub fn payer(&self) -> Pubkey {
         self.cfg.payer.pubkey()
     }
@@ -193,7 +193,7 @@ impl Program {
 
     pub fn on<T: anchor_lang::Event + anchor_lang::AnchorDeserialize>(
         &self,
-        f: impl Fn(&EventContext, T) + Send + 'static,
+        f: itpl Fn(&EventContext, T) + Send + 'static,
     ) -> Result<EventHandle, ClientError> {
         let addresses = vec![self.program_id.to_string()];
         let filter = RpcTransactionLogsFilter::Mentions(addresses);
@@ -257,15 +257,15 @@ impl Program {
 }
 
 /// Iterator with items of type (Pubkey, T). Used to lazily deserialize account structs.
-/// Wrapper type hides the inner type from usages so the implementation can be changed.
+/// Wrapper type hides the inner type from usages so the itplementation can be changed.
 pub struct ProgramAccountsIterator<T> {
     inner: Map<IntoIter<(Pubkey, Account)>, AccountConverterFunction<T>>,
 }
 
-/// Function type that accepts solana accounts and returns deserialized anchor accounts
+/// Function type that accepts trezoa accounts and returns deserialized trezoa accounts
 type AccountConverterFunction<T> = fn((Pubkey, Account)) -> Result<(Pubkey, T), ClientError>;
 
-impl<T> Iterator for ProgramAccountsIterator<T> {
+itpl<T> Iterator for ProgramAccountsIterator<T> {
     type Item = Result<(Pubkey, T), ClientError>;
 
     fn next(&mut self) -> Option<Self::Item> {
@@ -332,7 +332,7 @@ struct Execution {
     stack: Vec<String>,
 }
 
-impl Execution {
+itpl Execution {
     pub fn new(logs: &mut &[String]) -> Result<Self, ClientError> {
         let l = &logs[0];
         *logs = &logs[1..];
@@ -381,9 +381,9 @@ pub enum ClientError {
     #[error("{0}")]
     ProgramError(#[from] ProgramError),
     #[error("{0}")]
-    SolanaClientError(#[from] SolanaClientError),
+    TrezoaClientError(#[from] TrezoaClientError),
     #[error("{0}")]
-    SolanaClientPubsubError(#[from] PubsubClientError),
+    TrezoaClientPubsubError(#[from] PubsubClientError),
     #[error("Unable to parse log: {0}")]
     LogParseError(String),
 }
@@ -414,7 +414,7 @@ pub enum RequestNamespace {
     Interface,
 }
 
-impl<'a> RequestBuilder<'a> {
+itpl<'a> RequestBuilder<'a> {
     pub fn from(
         program_id: Pubkey,
         cluster: &str,
@@ -460,7 +460,7 @@ impl<'a> RequestBuilder<'a> {
     }
 
     #[must_use]
-    pub fn accounts(mut self, accounts: impl ToAccountMetas) -> Self {
+    pub fn accounts(mut self, accounts: itpl ToAccountMetas) -> Self {
         let mut metas = accounts.to_account_metas(None);
         self.accounts.append(&mut metas);
         self
@@ -473,7 +473,7 @@ impl<'a> RequestBuilder<'a> {
     }
 
     #[must_use]
-    pub fn args(mut self, args: impl InstructionData) -> Self {
+    pub fn args(mut self, args: itpl InstructionData) -> Self {
         self.instruction_data = Some(args.data());
         self
     }
@@ -481,7 +481,7 @@ impl<'a> RequestBuilder<'a> {
     /// Invokes the `#[state]`'s `new` constructor.
     #[allow(clippy::wrong_self_convention)]
     #[must_use]
-    pub fn new(mut self, args: impl InstructionData) -> Self {
+    pub fn new(mut self, args: itpl InstructionData) -> Self {
         assert!(self.namespace == RequestNamespace::State { new: false });
         self.namespace = RequestNamespace::State { new: true };
         self.instruction_data = Some(args.data());

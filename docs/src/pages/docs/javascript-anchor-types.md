@@ -1,16 +1,16 @@
 ---
-title: Javascript Anchor Types Reference
-description: Anchor - Javascript Anchor Types Reference
+title: Javascript Trezoa Types Reference
+description: Trezoa - Javascript Trezoa Types Reference
 ---
 
-This reference shows you how anchor maps rust types to javascript/typescript types in the client.
+This reference shows you how trezoa maps rust types to javascript/typescript types in the client.
 
 ---
 
 {% table %}
 * Rust Type
 * Javascript Type
-* Example
+* Exatple
 * Note
 ---
 * `bool`
@@ -23,11 +23,11 @@ This reference shows you how anchor maps rust types to javascript/typescript typ
   ```
 ---
 * `u64/u128/i64/i128`
-* `anchor.BN`
+* `trezoa.BN`
 * ```javascript
     await program
     .methods
-    .init(new anchor.BN(99))
+    .init(new trezoa.BN(99))
     .rpc();
     ```
 * [https://github.com/indutny/bn.js/](https://github.com/indutny/bn.js/ )

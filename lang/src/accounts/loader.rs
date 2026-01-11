@@ -5,9 +5,9 @@ use crate::{
     ToAccountMetas, ZeroCopy,
 };
 use arrayref::array_ref;
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
 use std::cell::{Ref, RefMut};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -17,7 +17,7 @@ use std::ops::DerefMut;
 
 /// Account loader facilitating on demand zero copy deserialization.
 /// Note that using accounts in this way is distinctly different from using,
-/// for example, the [`Account`](./struct.Account.html). Namely,
+/// for exatple, the [`Account`](./struct.Account.html). Namely,
 /// one must call `load`, `load_mut`, or `load_init`, before reading or writing
 /// to the account. For more details on zero-copy-deserialization, see the
 /// [`account`](./attr.account.html) attribute.
@@ -33,7 +33,7 @@ pub struct Loader<'info, T: ZeroCopy> {
 }
 
 #[allow(deprecated)]
-impl<'info, T: ZeroCopy + fmt::Debug> fmt::Debug for Loader<'info, T> {
+itpl<'info, T: ZeroCopy + fmt::Debug> fmt::Debug for Loader<'info, T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Loader")
             .field("acc_info", &self.acc_info)
@@ -43,7 +43,7 @@ impl<'info, T: ZeroCopy + fmt::Debug> fmt::Debug for Loader<'info, T> {
 }
 
 #[allow(deprecated)]
-impl<'info, T: ZeroCopy> Loader<'info, T> {
+itpl<'info, T: ZeroCopy> Loader<'info, T> {
     fn new(acc_info: AccountInfo<'info>) -> Loader<'info, T> {
         Self {
             acc_info,
@@ -156,7 +156,7 @@ impl<'info, T: ZeroCopy> Loader<'info, T> {
 }
 
 #[allow(deprecated)]
-impl<'info, T: ZeroCopy> Accounts<'info> for Loader<'info, T> {
+itpl<'info, T: ZeroCopy> Accounts<'info> for Loader<'info, T> {
     #[inline(never)]
     fn try_accounts(
         program_id: &Pubkey,
@@ -176,7 +176,7 @@ impl<'info, T: ZeroCopy> Accounts<'info> for Loader<'info, T> {
 }
 
 #[allow(deprecated)]
-impl<'info, T: ZeroCopy> AccountsExit<'info> for Loader<'info, T> {
+itpl<'info, T: ZeroCopy> AccountsExit<'info> for Loader<'info, T> {
     // The account *cannot* be loaded when this is called.
     fn exit(&self, _program_id: &Pubkey) -> Result<()> {
         // Only persist if the account is not closed.
@@ -191,14 +191,14 @@ impl<'info, T: ZeroCopy> AccountsExit<'info> for Loader<'info, T> {
 }
 
 #[allow(deprecated)]
-impl<'info, T: ZeroCopy> AccountsClose<'info> for Loader<'info, T> {
+itpl<'info, T: ZeroCopy> AccountsClose<'info> for Loader<'info, T> {
     fn close(&self, sol_destination: AccountInfo<'info>) -> Result<()> {
         crate::common::close(self.to_account_info(), sol_destination)
     }
 }
 
 #[allow(deprecated)]
-impl<'info, T: ZeroCopy> ToAccountMetas for Loader<'info, T> {
+itpl<'info, T: ZeroCopy> ToAccountMetas for Loader<'info, T> {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
         let is_signer = is_signer.unwrap_or(self.acc_info.is_signer);
         let meta = match self.acc_info.is_writable {
@@ -210,21 +210,21 @@ impl<'info, T: ZeroCopy> ToAccountMetas for Loader<'info, T> {
 }
 
 #[allow(deprecated)]
-impl<'info, T: ZeroCopy> AsRef<AccountInfo<'info>> for Loader<'info, T> {
+itpl<'info, T: ZeroCopy> AsRef<AccountInfo<'info>> for Loader<'info, T> {
     fn as_ref(&self) -> &AccountInfo<'info> {
         &self.acc_info
     }
 }
 
 #[allow(deprecated)]
-impl<'info, T: ZeroCopy> ToAccountInfos<'info> for Loader<'info, T> {
+itpl<'info, T: ZeroCopy> ToAccountInfos<'info> for Loader<'info, T> {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
         vec![self.acc_info.clone()]
     }
 }
 
 #[allow(deprecated)]
-impl<'info, T: ZeroCopy> Key for Loader<'info, T> {
+itpl<'info, T: ZeroCopy> Key for Loader<'info, T> {
     fn key(&self) -> Pubkey {
         *self.acc_info.key
     }

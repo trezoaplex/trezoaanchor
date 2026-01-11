@@ -7,14 +7,14 @@ use syn::parse_macro_input;
 
 /// The `#[interface]` attribute allows one to define an external program
 /// dependency, without having any knowledge about the program, other than
-/// the fact that it implements the given trait.
+/// the fact that it itplements the given trait.
 ///
 /// Additionally, the attribute generates a client that can be used to perform
 /// CPI to these external dependencies.
 ///
-/// # Example
+/// # Exatple
 ///
-/// In the following example, we have a counter program, where the count
+/// In the following exatple, we have a counter program, where the count
 /// can only be set if the configured external program authorizes it.
 ///
 /// ## Defining an `#[interface]`
@@ -39,7 +39,7 @@ use syn::parse_macro_input;
 ///         pub auth_program: Pubkey,
 ///     }
 ///
-///     impl Counter {
+///     itpl Counter {
 ///         pub fn new(_ctx: Context<Empty>, auth_program: Pubkey) -> Result<Self> {
 ///             Ok(Self {
 ///                 count: 0,
@@ -71,7 +71,7 @@ use syn::parse_macro_input;
 ///     auth_program: AccountInfo<'info>,
 /// }
 ///
-/// impl<'info> SetCount<'info> {
+/// itpl<'info> SetCount<'info> {
 ///     pub fn accounts(counter: &Counter, ctx: &Context<SetCount>) -> Result<()> {
 ///         if ctx.accounts.auth_program.key != &counter.auth_program {
 ///             return Err(error!(ErrorCode::InvalidAuthProgram));
@@ -87,9 +87,9 @@ use syn::parse_macro_input;
 /// }
 ///```
 ///
-/// ## Defining an implementation
+/// ## Defining an itplementation
 ///
-/// Now we define the program that implements the interface, which the above
+/// Now we define the program that itplements the interface, which the above
 /// program will call.
 ///
 /// ```ignore
@@ -103,7 +103,7 @@ use syn::parse_macro_input;
 ///     #[state]
 ///     pub struct CounterAuth;
 ///
-///     impl<'info> Auth<'info, Empty> for CounterAuth {
+///     itpl<'info> Auth<'info, Empty> for CounterAuth {
 ///         fn is_authorized(_ctx: Context<Empty>, current: u64, new: u64) -> Result<()> {
 ///             if current % 2 == 0 {
 ///                 if new % 2 == 0 {
@@ -127,8 +127,8 @@ use syn::parse_macro_input;
 /// The caller above uses a `Result` to act as a boolean. However, in order
 /// for this feature to be maximally useful, we need a way to return values from
 /// interfaces. For now, one can do this by writing to a shared account, e.g.,
-/// with the SPL's [Shared Memory Program](https://github.com/solana-labs/solana-program-library/tree/master/shared-memory).
-/// In the future, Anchor will add the ability to return values across CPI
+/// with the TPL's [Shared Memory Program](https://github.com/trezoa-labs/trezoa-program-library/tree/master/shared-memory).
+/// In the future, Trezoa will add the ability to return values across CPI
 /// without having to worry about the details of shared memory accounts.
 #[proc_macro_attribute]
 pub fn interface(
@@ -212,7 +212,7 @@ pub fn interface(
                         let mut data = #sighash_tts.to_vec();
                         data.append(&mut ix_data);
                         let accounts = ctx.to_account_metas(None);
-                        anchor_lang::solana_program::instruction::Instruction {
+                        anchor_lang::trezoa_program::instruction::Instruction {
                             program_id: *ctx.program.key,
                             accounts,
                             data,
@@ -220,7 +220,7 @@ pub fn interface(
                     };
                     let mut acc_infos = ctx.to_account_infos();
                     acc_infos.push(ctx.program.clone());
-                    anchor_lang::solana_program::program::invoke_signed(
+                    anchor_lang::trezoa_program::program::invoke_signed(
                         &ix,
                         &acc_infos,
                         ctx.signer_seeds,
@@ -233,7 +233,7 @@ pub fn interface(
     proc_macro::TokenStream::from(quote! {
         #item_trait
 
-        /// Anchor generated module for invoking programs implementing an
+        /// Trezoa generated module for invoking programs itplementing an
         /// `#[interface]` via CPI.
         mod #mod_name {
             use super::*;

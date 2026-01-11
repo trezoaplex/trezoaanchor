@@ -18,7 +18,7 @@ pub enum PriceStatus {
     Auction,
 }
 
-impl Default for PriceStatus {
+itpl Default for PriceStatus {
     fn default() -> Self {
         PriceStatus::Trading
     }
@@ -30,7 +30,7 @@ pub enum CorpAction {
     NoCorpAct,
 }
 
-impl Default for CorpAction {
+itpl Default for CorpAction {
     fn default() -> Self {
         CorpAction::NoCorpAct
     }
@@ -62,7 +62,7 @@ pub enum PriceType {
     Volatility,
 }
 
-impl Default for PriceType {
+itpl Default for PriceType {
     fn default() -> Self {
         PriceType::Price
     }
@@ -96,7 +96,7 @@ pub struct Price {
     pub comp: [PriceComp; 32], // Price components one per quoter.
 }
 
-impl Price {
+itpl Price {
     #[inline]
     pub fn load<'a>(price_feed: &'a AccountInfo) -> Result<RefMut<'a, Price>> {
         let account_data: RefMut<'a, [u8]>;
@@ -112,7 +112,7 @@ impl Price {
 }
 
 #[cfg(target_endian = "little")]
-unsafe impl Zeroable for Price {}
+unsafe itpl Zeroable for Price {}
 
 #[cfg(target_endian = "little")]
-unsafe impl Pod for Price {}
+unsafe itpl Pod for Price {}

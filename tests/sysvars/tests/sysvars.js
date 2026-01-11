@@ -1,18 +1,18 @@
-const anchor = require("@project-serum/anchor");
+const trezoa = require("@trezoa-serum/trezoa");
 const { assert } = require("chai");
 
 describe("sysvars", () => {
   // Configure the client to use the local cluster.
-  anchor.setProvider(anchor.AnchorProvider.local());
-  const program = anchor.workspace.Sysvars;
+  trezoa.setProvider(trezoa.AnchorProvider.local());
+  const program = trezoa.workspace.Sysvars;
 
   it("Is initialized!", async () => {
     const tx = await program.methods
       .sysvars()
       .accounts({
-        clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
-        rent: anchor.web3.SYSVAR_RENT_PUBKEY,
-        stakeHistory: anchor.web3.SYSVAR_STAKE_HISTORY_PUBKEY,
+        clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
+        rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
+        stakeHistory: trezoa.web3.SYSVAR_STAKE_HISTORY_PUBKEY,
       })
       .rpc();
     console.log("Your transaction signature", tx);
@@ -23,9 +23,9 @@ describe("sysvars", () => {
       await program.methods
         .sysvars()
         .accounts({
-          clock: anchor.web3.SYSVAR_CLOCK_PUBKEY,
-          rent: anchor.web3.SYSVAR_RENT_PUBKEY,
-          stakeHistory: anchor.web3.SYSVAR_REWARDS_PUBKEY,
+          clock: trezoa.web3.SYSVAR_CLOCK_PUBKEY,
+          rent: trezoa.web3.SYSVAR_RENT_PUBKEY,
+          stakeHistory: trezoa.web3.SYSVAR_REWARDS_PUBKEY,
         })
         .rpc();
       assert.ok(false);

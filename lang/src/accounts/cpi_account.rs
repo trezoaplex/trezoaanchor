@@ -1,8 +1,8 @@
 use crate::*;
 use crate::{error::ErrorCode, prelude::Account};
-use solana_program::account_info::AccountInfo;
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
 use std::collections::BTreeMap;
 use std::ops::{Deref, DerefMut};
 
@@ -15,7 +15,7 @@ pub struct CpiAccount<'a, T: AccountDeserialize + Clone> {
 }
 
 #[allow(deprecated)]
-impl<'a, T: AccountDeserialize + Clone> CpiAccount<'a, T> {
+itpl<'a, T: AccountDeserialize + Clone> CpiAccount<'a, T> {
     fn new(info: AccountInfo<'a>, account: Box<T>) -> CpiAccount<'a, T> {
         Self { info, account }
     }
@@ -33,7 +33,7 @@ impl<'a, T: AccountDeserialize + Clone> CpiAccount<'a, T> {
         Self::try_from(info)
     }
 
-    /// Reloads the account from storage. This is useful, for example, when
+    /// Reloads the account from storage. This is useful, for exatple, when
     /// observing side effects after CPI.
     pub fn reload(&mut self) -> Result<()> {
         let mut data: &[u8] = &self.info.try_borrow_data()?;
@@ -43,7 +43,7 @@ impl<'a, T: AccountDeserialize + Clone> CpiAccount<'a, T> {
 }
 
 #[allow(deprecated)]
-impl<'info, T> Accounts<'info> for CpiAccount<'info, T>
+itpl<'info, T> Accounts<'info> for CpiAccount<'info, T>
 where
     T: AccountDeserialize + Clone,
 {
@@ -67,7 +67,7 @@ where
 }
 
 #[allow(deprecated)]
-impl<'info, T: AccountDeserialize + Clone> ToAccountMetas for CpiAccount<'info, T> {
+itpl<'info, T: AccountDeserialize + Clone> ToAccountMetas for CpiAccount<'info, T> {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
         let is_signer = is_signer.unwrap_or(self.info.is_signer);
         let meta = match self.info.is_writable {
@@ -79,21 +79,21 @@ impl<'info, T: AccountDeserialize + Clone> ToAccountMetas for CpiAccount<'info, 
 }
 
 #[allow(deprecated)]
-impl<'info, T: AccountDeserialize + Clone> ToAccountInfos<'info> for CpiAccount<'info, T> {
+itpl<'info, T: AccountDeserialize + Clone> ToAccountInfos<'info> for CpiAccount<'info, T> {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
         vec![self.info.clone()]
     }
 }
 
 #[allow(deprecated)]
-impl<'info, T: AccountDeserialize + Clone> AsRef<AccountInfo<'info>> for CpiAccount<'info, T> {
+itpl<'info, T: AccountDeserialize + Clone> AsRef<AccountInfo<'info>> for CpiAccount<'info, T> {
     fn as_ref(&self) -> &AccountInfo<'info> {
         &self.info
     }
 }
 
 #[allow(deprecated)]
-impl<'a, T: AccountDeserialize + Clone> Deref for CpiAccount<'a, T> {
+itpl<'a, T: AccountDeserialize + Clone> Deref for CpiAccount<'a, T> {
     type Target = T;
 
     fn deref(&self) -> &Self::Target {
@@ -102,17 +102,17 @@ impl<'a, T: AccountDeserialize + Clone> Deref for CpiAccount<'a, T> {
 }
 
 #[allow(deprecated)]
-impl<'a, T: AccountDeserialize + Clone> DerefMut for CpiAccount<'a, T> {
+itpl<'a, T: AccountDeserialize + Clone> DerefMut for CpiAccount<'a, T> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.account
     }
 }
 
 #[allow(deprecated)]
-impl<'info, T: AccountDeserialize + Clone> AccountsExit<'info> for CpiAccount<'info, T> {}
+itpl<'info, T: AccountDeserialize + Clone> AccountsExit<'info> for CpiAccount<'info, T> {}
 
 #[allow(deprecated)]
-impl<'info, T> From<Account<'info, T>> for CpiAccount<'info, T>
+itpl<'info, T> From<Account<'info, T>> for CpiAccount<'info, T>
 where
     T: AccountSerialize + AccountDeserialize + Owner + Clone,
 {
@@ -122,7 +122,7 @@ where
 }
 
 #[allow(deprecated)]
-impl<'info, T: AccountDeserialize + Clone> Key for CpiAccount<'info, T> {
+itpl<'info, T: AccountDeserialize + Clone> Key for CpiAccount<'info, T> {
     fn key(&self) -> Pubkey {
         *self.info.key
     }

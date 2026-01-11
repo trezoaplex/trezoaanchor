@@ -39,9 +39,9 @@ pub fn state(
     let size_override = {
         if args.is_empty() {
             // No size override given. The account size is whatever is given
-            // as the initialized value. Use the default implementation.
+            // as the initialized value. Use the default itplementation.
             quote! {
-                impl anchor_lang::__private::AccountSize for #struct_ident {
+                itpl anchor_lang::__private::AccountSize for #struct_ident {
                     fn size(&self) -> anchor_lang::Result<u64> {
                         Ok(8 + self
                             .try_to_vec()
@@ -52,7 +52,7 @@ pub fn state(
             }
         } else if is_zero_copy {
             quote! {
-                impl anchor_lang::__private::AccountSize for #struct_ident {
+                itpl anchor_lang::__private::AccountSize for #struct_ident {
                     fn size(&self) -> anchor_lang::Result<u64> {
                         let len = anchor_lang::__private::bytemuck::bytes_of(self).len() as u64;
                         Ok(8 + len)
@@ -63,7 +63,7 @@ pub fn state(
             let size = proc_macro2::TokenStream::from(args);
             // Size override given to the macro. Use it.
             quote! {
-                impl anchor_lang::__private::AccountSize for #struct_ident {
+                itpl anchor_lang::__private::AccountSize for #struct_ident {
                     fn size(&self) -> anchor_lang::Result<u64> {
                         Ok(#size)
                     }
@@ -74,12 +74,12 @@ pub fn state(
 
     let attribute = match is_zero_copy {
         false => quote! {
-            #[cfg_attr(feature = "anchor-deprecated-state", account)]
-            #[cfg_attr(not(feature = "anchor-deprecated-state"), account("state"))]
+            #[cfg_attr(feature = "trezoa-deprecated-state", account)]
+            #[cfg_attr(not(feature = "trezoa-deprecated-state"), account("state"))]
         },
         true => quote! {
-            #[cfg_attr(feature = "anchor-deprecated-state", account(zero_copy))]
-            #[cfg_attr(not(feature = "anchor-deprecated-state"), account("state", zero_copy))]
+            #[cfg_attr(feature = "trezoa-deprecated-state", account(zero_copy))]
+            #[cfg_attr(not(feature = "trezoa-deprecated-state"), account("state", zero_copy))]
         },
     };
 

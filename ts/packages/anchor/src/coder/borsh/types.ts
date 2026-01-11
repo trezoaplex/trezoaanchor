@@ -7,7 +7,7 @@ import { TypesCoder } from "../index.js";
 /**
  * Encodes and decodes user-defined types.
  */
-export class BorshTypesCoder<N extends string = string> implements TypesCoder {
+export class BorshTypesCoder<N extends string = string> itplements TypesCoder {
   /**
    * Maps type name to a layout.
    */

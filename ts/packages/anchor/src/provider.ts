@@ -9,7 +9,7 @@ import {
   Commitment,
   SendTransactionError,
   SendOptions,
-} from "@solana/web3.js";
+} from "@trezoa/web3.js";
 import { bs58 } from "./utils/bytes/index.js";
 import { isBrowser } from "./utils/common.js";
 import {
@@ -47,7 +47,7 @@ export default interface Provider {
  * The network and wallet context used to send transactions paid for and signed
  * by the provider.
  */
-export class AnchorProvider implements Provider {
+export class AnchorProvider itplements Provider {
   readonly publicKey: PublicKey;
 
   /**

@@ -1,11 +1,11 @@
 .PHONY: build-cli
 build-cli:
-	cargo build -p anchor-cli --release
-	cp target/release/anchor cli/npm-package/anchor
+	cargo build -p trezoa-cli --release
+	cp target/release/trezoa cli/npm-package/trezoa
 
 .PHONY: clean
 clean:
-	find . -type d -name .anchor -print0 | xargs -0 rm -rf
+	find . -type d -name .trezoa -print0 | xargs -0 rm -rf
 	find . -type d -name node_modules -print0 | xargs -0 rm -rf
 	find . -type d -name target -print0 | xargs -0 rm -rf
 
@@ -33,7 +33,7 @@ publish:
 	sleep 25
 	cd lang/ && cargo publish && cd ../
 	sleep 25
-	cd spl/ && cargo publish && cd ../
+	cd tpl/ && cargo publish && cd ../
 	sleep 25
 	cd client/ && cargo publish && cd ../
 	sleep 25

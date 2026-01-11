@@ -14,7 +14,7 @@ ARG ANCHOR_CLI
 ENV NODE_VERSION="v17.0.1"
 ENV HOME="/root"
 ENV PATH="${HOME}/.cargo/bin:${PATH}"
-ENV PATH="${HOME}/.local/share/solana/install/active_release/bin:${PATH}"
+ENV PATH="${HOME}/.local/share/trezoa/install/active_release/bin:${PATH}"
 ENV PATH="${HOME}/.nvm/versions/node/${NODE_VERSION}/bin:${PATH}"
 
 # Install base utilities.
@@ -37,8 +37,8 @@ RUN . $NVM_DIR/nvm.sh && \
     nvm alias default node && \
     npm install -g yarn
 
-# Install Solana tools.
-RUN sh -c "$(curl -sSfL https://release.solana.com/${SOLANA_CLI}/install)"
+# Install Trezoa tools.
+RUN sh -c "$(curl -sSfL https://release.trezoa.com/${SOLANA_CLI}/install)"
 
 # Install anchor.
 RUN cargo install --git https://github.com/coral-xyz/anchor --tag ${ANCHOR_CLI} anchor-cli --locked

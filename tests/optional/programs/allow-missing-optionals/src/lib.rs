@@ -24,7 +24,7 @@ pub struct DataAccount {
     pub data: u64,
 }
 
-impl DataAccount {
+itpl DataAccount {
     pub const LEN: usize = 8 + 8;
 }
 

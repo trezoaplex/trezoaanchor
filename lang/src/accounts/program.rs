@@ -4,10 +4,10 @@ use crate::error::{Error, ErrorCode};
 use crate::{
     AccountDeserialize, Accounts, AccountsExit, Id, Key, Result, ToAccountInfos, ToAccountMetas,
 };
-use solana_program::account_info::AccountInfo;
-use solana_program::bpf_loader_upgradeable::{self, UpgradeableLoaderState};
-use solana_program::instruction::AccountMeta;
-use solana_program::pubkey::Pubkey;
+use trezoa_program::account_info::AccountInfo;
+use trezoa_program::bpf_loader_upgradeable::{self, UpgradeableLoaderState};
+use trezoa_program::instruction::AccountMeta;
+use trezoa_program::pubkey::Pubkey;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::marker::PhantomData;
@@ -16,8 +16,8 @@ use std::ops::Deref;
 /// Type validating that the account is the given Program
 ///
 /// The type has a `programdata_address` function that will return `Option::Some`
-/// if the program is owned by the [`BPFUpgradeableLoader`](https://docs.rs/solana-program/latest/solana_program/bpf_loader_upgradeable/index.html)
-/// which will contain the `programdata_address` property of the `Program` variant of the [`UpgradeableLoaderState`](https://docs.rs/solana-program/latest/solana_program/bpf_loader_upgradeable/enum.UpgradeableLoaderState.html) enum.
+/// if the program is owned by the [`BPFUpgradeableLoader`](https://docs.rs/trezoa-program/latest/trezoa_program/bpf_loader_upgradeable/index.html)
+/// which will contain the `programdata_address` property of the `Program` variant of the [`UpgradeableLoaderState`](https://docs.rs/trezoa-program/latest/trezoa_program/bpf_loader_upgradeable/enum.UpgradeableLoaderState.html) enum.
 ///
 /// # Table of Contents
 /// - [Basic Functionality](#basic-functionality)
@@ -30,7 +30,7 @@ use std::ops::Deref;
 /// - `account_info.key == expected_program`
 /// - `account_info.executable == true`
 ///
-/// # Example
+/// # Exatple
 /// ```ignore
 /// #[program]
 /// mod my_program {
@@ -60,19 +60,19 @@ use std::ops::Deref;
 ///
 /// - `program` is the account of the program itself.
 /// Its constraint checks that `program_data` is the account that contains the program's upgrade authority.
-/// Implicitly, this checks that `program` is a BPFUpgradeable program (`program.programdata_address()?`
+/// Itplicitly, this checks that `program` is a BPFUpgradeable program (`program.programdata_address()?`
 /// will be `None` if it's not).
 /// - `program_data`'s constraint checks that its upgrade authority is the `authority` account.
 /// - Finally, `authority` needs to sign the transaction.
 ///
 /// # Out of the Box Types
 ///
-/// Between the [`anchor_lang`](https://docs.rs/anchor-lang/latest/anchor_lang) and [`anchor_spl`](https://docs.rs/anchor_spl/latest/anchor_spl) crates,
+/// Between the [`anchor_lang`](https://docs.rs/trezoa-lang/latest/anchor_lang) and [`anchor_spl`](https://docs.rs/anchor_spl/latest/anchor_spl) crates,
 /// the following `Program` types are provided out of the box:
 ///
-/// - [`System`](https://docs.rs/anchor-lang/latest/anchor_lang/struct.System.html)
-/// - [`AssociatedToken`](https://docs.rs/anchor-spl/latest/anchor_spl/associated_token/struct.AssociatedToken.html)
-/// - [`Token`](https://docs.rs/anchor-spl/latest/anchor_spl/token/struct.Token.html)
+/// - [`System`](https://docs.rs/trezoa-lang/latest/anchor_lang/struct.System.html)
+/// - [`AssociatedToken`](https://docs.rs/trezoa-tpl/latest/anchor_spl/associated_token/struct.AssociatedToken.html)
+/// - [`Token`](https://docs.rs/trezoa-tpl/latest/anchor_spl/token/struct.Token.html)
 ///
 #[derive(Clone)]
 pub struct Program<'info, T: Id + Clone> {
@@ -80,13 +80,13 @@ pub struct Program<'info, T: Id + Clone> {
     _phantom: PhantomData<T>,
 }
 
-impl<'info, T: Id + Clone + fmt::Debug> fmt::Debug for Program<'info, T> {
+itpl<'info, T: Id + Clone + fmt::Debug> fmt::Debug for Program<'info, T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Program").field("info", &self.info).finish()
     }
 }
 
-impl<'a, T: Id + Clone> Program<'a, T> {
+itpl<'a, T: Id + Clone> Program<'a, T> {
     fn new(info: AccountInfo<'a>) -> Program<'a, T> {
         Self {
             info,
@@ -137,7 +137,7 @@ impl<'a, T: Id + Clone> Program<'a, T> {
     }
 }
 
-impl<'info, T> Accounts<'info> for Program<'info, T>
+itpl<'info, T> Accounts<'info> for Program<'info, T>
 where
     T: Id + Clone,
 {
@@ -158,7 +158,7 @@ where
     }
 }
 
-impl<'info, T: Id + Clone> ToAccountMetas for Program<'info, T> {
+itpl<'info, T: Id + Clone> ToAccountMetas for Program<'info, T> {
     fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta> {
         let is_signer = is_signer.unwrap_or(self.info.is_signer);
         let meta = match self.info.is_writable {
@@ -169,19 +169,19 @@ impl<'info, T: Id + Clone> ToAccountMetas for Program<'info, T> {
     }
 }
 
-impl<'info, T: Id + Clone> ToAccountInfos<'info> for Program<'info, T> {
+itpl<'info, T: Id + Clone> ToAccountInfos<'info> for Program<'info, T> {
     fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
         vec![self.info.clone()]
     }
 }
 
-impl<'info, T: Id + Clone> AsRef<AccountInfo<'info>> for Program<'info, T> {
+itpl<'info, T: Id + Clone> AsRef<AccountInfo<'info>> for Program<'info, T> {
     fn as_ref(&self) -> &AccountInfo<'info> {
         &self.info
     }
 }
 
-impl<'info, T: Id + Clone> Deref for Program<'info, T> {
+itpl<'info, T: Id + Clone> Deref for Program<'info, T> {
     type Target = AccountInfo<'info>;
 
     fn deref(&self) -> &Self::Target {
@@ -189,9 +189,9 @@ impl<'info, T: Id + Clone> Deref for Program<'info, T> {
     }
 }
 
-impl<'info, T: AccountDeserialize + Id + Clone> AccountsExit<'info> for Program<'info, T> {}
+itpl<'info, T: AccountDeserialize + Id + Clone> AccountsExit<'info> for Program<'info, T> {}
 
-impl<'info, T: AccountDeserialize + Id + Clone> Key for Program<'info, T> {
+itpl<'info, T: AccountDeserialize + Id + Clone> Key for Program<'info, T> {
     fn key(&self) -> Pubkey {
         *self.info.key
     }

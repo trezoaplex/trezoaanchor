@@ -202,7 +202,7 @@ pub struct Swap<'info> {
     rent: AccountInfo<'info>,
 }
 
-impl<'info> From<&Swap<'info>> for OrderbookClient<'info> {
+itpl<'info> From<&Swap<'info>> for OrderbookClient<'info> {
     fn from(accounts: &Swap<'info>) -> OrderbookClient<'info> {
         OrderbookClient {
             market: accounts.market.clone(),
@@ -235,7 +235,7 @@ pub struct SwapTransitive<'info> {
     rent: AccountInfo<'info>,
 }
 
-impl<'info> SwapTransitive<'info> {
+itpl<'info> SwapTransitive<'info> {
     fn orderbook_from(&self) -> OrderbookClient<'info> {
         OrderbookClient {
             market: self.from.clone(),
@@ -268,7 +268,7 @@ struct OrderbookClient<'info> {
     rent: AccountInfo<'info>,
 }
 
-impl<'info> OrderbookClient<'info> {
+itpl<'info> OrderbookClient<'info> {
     // Executes the sell order portion of the swap, purchasing as much of the
     // quote currency as possible for the given `base_amount`.
     //
@@ -405,7 +405,7 @@ pub struct MarketAccounts<'info> {
     bids: AccountInfo<'info>,
     #[account(mut)]
     asks: AccountInfo<'info>,
-    // The `spl_token::Account` that funds will be taken from, i.e., transferred
+    // The `tpl_token::Account` that funds will be taken from, i.e., transferred
     // from the user into the market's vault.
     //
     // For bids, this is the base currency. For asks, the quote.
@@ -432,7 +432,7 @@ pub enum Side {
     Ask,
 }
 
-impl From<Side> for SerumSide {
+itpl From<Side> for SerumSide {
     fn from(side: Side) -> SerumSide {
         match side {
             Side::Bid => SerumSide::Bid,

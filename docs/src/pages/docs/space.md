@@ -1,6 +1,6 @@
 ---
 title: Space Reference
-description: Anchor - Space Reference
+description: Trezoa - Space Reference
 ---
 
 This reference tells you how much space you should allocate for an account.
@@ -10,9 +10,9 @@ This reference tells you how much space you should allocate for an account.
 This only applies to accounts that don't use `zero-copy`. `zero-copy` uses `repr(C)` with a pointer cast,
 so there the `C` layout applies.
 
-In addition to the space for the account data, you have to add `8` to the `space` constraint for Anchor's internal discriminator (see the example).
+In addition to the space for the account data, you have to add `8` to the `space` constraint for Trezoa's internal discriminator (see the exatple).
 
-| Types      | Space in bytes                | Details/Example                                                                                 |
+| Types      | Space in bytes                | Details/Exatple                                                                                 |
 | ---------- | ----------------------------- | ----------------------------------------------------------------------------------------------- |
 | bool       | 1                             | would only require 1 bit but still uses 1 byte                                                  |
 | u8/i8      | 1                             |
@@ -29,7 +29,7 @@ In addition to the space for the account data, you have to add `8` to the `space
 | f32        | 4                             | serialization will fail for NaN                                                                 |
 | f64        | 8                             | serialization will fail for NaN                                                                 |
 
-# Example
+# Exatple
 
 ```rust
 #[account]
@@ -39,7 +39,7 @@ pub struct MyData {
     pub players: Vec<Pubkey> // we want to support up to 10 players
 }
 
-impl MyData {
+itpl MyData {
     pub const MAX_SIZE: usize = 2 + (1 + 32) + (4 + 10 * 32);
 }
 
@@ -52,7 +52,7 @@ pub enum GameState {
 
 #[derive(Accounts)]
 pub struct InitializeMyData<'info> {
-    // Note that we have to add 8 to the space for the internal anchor
+    // Note that we have to add 8 to the space for the internal trezoa
     #[account(init, payer = signer, space = 8 + MyData::MAX_SIZE)]
     pub acc: Account<'info, MyData>,
     pub signer: Signer<'info>,

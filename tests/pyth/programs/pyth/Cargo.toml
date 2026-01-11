@@ -1,7 +1,7 @@
 [package]
 name = "pyth"
 version = "0.1.0"
-description = "Created with Anchor"
+description = "Created with Trezoa"
 rust-version = "1.59"
 edition = "2021"
 
@@ -16,6 +16,6 @@ cpi = ["no-entrypoint"]
 default = []
 
 [dependencies]
-anchor-lang = { path = "../../../../lang" }
+trezoa-lang = { path = "../../../../lang" }
 arrayref = "0.3.6"
 bytemuck = { version = "1.4.0" }

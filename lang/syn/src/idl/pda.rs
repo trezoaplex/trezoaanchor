@@ -9,20 +9,20 @@ use syn::{Expr, ExprLit, Lit};
 
 // Parses a seeds constraint, extracting the IdlSeed types.
 //
-// Note: This implementation makes assumptions about the types that can be used
+// Note: This itplementation makes assumptions about the types that can be used
 //       (e.g., no program-defined function calls in seeds).
 //
 //       This probably doesn't cover all cases. If you see a warning log, you
 //       can add a new case here. In the worst case, we miss a seed and
 //       the parser will treat the given seeds as empty and so clients will
-//       simply fail to automatically populate the PDA accounts.
+//       sitply fail to automatically populate the PDA accounts.
 //
 // Seed Assumptions: Seeds must be of one of the following forms:
 //
 // - instruction argument.
 // - account context field pubkey.
 // - account data, where the account is defined in the current program.
-//   We make an exception for the SPL token program, since it is so common
+//   We make an exception for the TPL token program, since it is so common
 //   and sometimes convenient to use fields as a seed (e.g. Auction house
 //   program). In the case of nested structs/account data, all nested structs
 //   must be defined in the current program as well.
@@ -56,20 +56,20 @@ struct PdaParser<'a> {
     ix_args: HashMap<String, String>,
     // Constants available in the crate.
     const_names: Vec<String>,
-    // Constants declared in impl blocks available in the crate
-    impl_const_names: Vec<String>,
+    // Constants declared in itpl blocks available in the crate
+    itpl_const_names: Vec<String>,
     // All field names of the accounts in the accounts context.
     account_field_names: Vec<String>,
 }
 
-impl<'a> PdaParser<'a> {
+itpl<'a> PdaParser<'a> {
     fn new(ctx: &'a CrateContext, accounts: &'a AccountsStruct) -> Self {
         // All the available sources of seeds.
         let ix_args = accounts.instruction_args().unwrap_or_default();
         let const_names: Vec<String> = ctx.consts().map(|c| c.ident.to_string()).collect();
 
-        let impl_const_names: Vec<String> = ctx
-            .impl_consts()
+        let itpl_const_names: Vec<String> = ctx
+            .itpl_consts()
             .map(|(ident, item)| format!("{} :: {}", ident, item.ident))
             .collect();
 
@@ -80,7 +80,7 @@ impl<'a> PdaParser<'a> {
             accounts,
             ix_args,
             const_names,
-            impl_const_names,
+            itpl_const_names,
             account_field_names,
         }
     }
@@ -112,8 +112,8 @@ impl<'a> PdaParser<'a> {
                     self.parse_instruction(&seed_path)
                 } else if self.is_const(&seed_path) {
                     self.parse_const(&seed_path)
-                } else if self.is_impl_const(&seed_path) {
-                    self.parse_impl_const(&seed_path)
+                } else if self.is_itpl_const(&seed_path) {
+                    self.parse_itpl_const(&seed_path)
                 } else if self.is_account(&seed_path) {
                     self.parse_account(&seed_path)
                 } else if self.is_str_literal(&seed_path) {
@@ -170,12 +170,12 @@ impl<'a> PdaParser<'a> {
         }))
     }
 
-    fn parse_impl_const(&self, seed_path: &SeedPath) -> Option<IdlSeed> {
+    fn parse_itpl_const(&self, seed_path: &SeedPath) -> Option<IdlSeed> {
         // Pull in the constant value directly into the IDL.
         assert!(seed_path.components().is_empty());
         let static_item = self
             .ctx
-            .impl_consts()
+            .itpl_consts()
             .find(|(ident, item)| format!("{} :: {}", ident, item.ident) == seed_path.name())
             .unwrap()
             .1;
@@ -192,7 +192,7 @@ impl<'a> PdaParser<'a> {
     }
 
     fn parse_account(&self, seed_path: &SeedPath) -> Option<IdlSeed> {
-        // Get the anchor account field from the derive accounts struct.
+        // Get the trezoa account field from the derive accounts struct.
         let account_field = self
             .accounts
             .fields
@@ -258,8 +258,8 @@ impl<'a> PdaParser<'a> {
         self.const_names.contains(&seed_path.name())
     }
 
-    fn is_impl_const(&self, seed_path: &SeedPath) -> bool {
-        self.impl_const_names.contains(&seed_path.name())
+    fn is_itpl_const(&self, seed_path: &SeedPath) -> bool {
+        self.itpl_const_names.contains(&seed_path.name())
     }
 
     fn is_account(&self, seed_path: &SeedPath) -> bool {
@@ -273,12 +273,12 @@ impl<'a> PdaParser<'a> {
 
 // SeedPath represents the deconstructed syntax of a single pda seed,
 // consisting of a variable name and a vec of all the sub fields accessed
-// on that variable name. For example, if a seed is `my_field.my_data.as_ref()`,
+// on that variable name. For exatple, if a seed is `my_field.my_data.as_ref()`,
 // then the field name is `my_field` and the vec of sub fields is `[my_data]`.
 #[derive(Debug)]
 struct SeedPath(String, Vec<String>);
 
-impl SeedPath {
+itpl SeedPath {
     fn name(&self) -> String {
         self.0.clone()
     }

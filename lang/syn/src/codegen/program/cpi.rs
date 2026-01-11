@@ -12,7 +12,7 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
         .as_ref()
         .map(|state| {
             state
-                .impl_block_and_methods
+                .itpl_block_and_methods
                 .as_ref()
                 .map(|(_, methods)| {
                     methods
@@ -36,14 +36,14 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                                         let ix = instruction::state::#ix_variant;
                                         let data = anchor_lang::InstructionData::data(&ix);
                                         let accounts = ctx.to_account_metas(None);
-                                        anchor_lang::solana_program::instruction::Instruction {
+                                        anchor_lang::trezoa_program::instruction::Instruction {
                                             program_id: crate::ID,
                                             accounts,
                                             data,
                                         }
                                     };
                                     let mut acc_infos = ctx.to_account_infos();
-                                    anchor_lang::solana_program::program::invoke_signed(
+                                    anchor_lang::trezoa_program::program::invoke_signed(
                                         &ix,
                                         &acc_infos,
                                         ctx.signer_seeds(),
@@ -91,20 +91,20 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                             let mut data = #sighash_tts.to_vec();
                             data.append(&mut ix_data);
                             let accounts = ctx.to_account_metas(None);
-                            anchor_lang::solana_program::instruction::Instruction {
+                            anchor_lang::trezoa_program::instruction::Instruction {
                                 program_id: crate::ID,
                                 accounts,
                                 data,
                             }
                         };
                         let mut acc_infos = ctx.to_account_infos();
-                        anchor_lang::solana_program::program::invoke_signed(
+                        anchor_lang::trezoa_program::program::invoke_signed(
                             &ix,
                             &acc_infos,
                             ctx.signer_seeds,
                         ).map_or_else(
                             |e| Err(Into::into(e)),
-                            // Maybe handle Solana return data.
+                            // Maybe handle Trezoa return data.
                             |_| { #maybe_return }
                         )
                     }
@@ -133,9 +133,9 @@ pub fn generate(program: &Program) -> proc_macro2::TokenStream {
                 phantom: std::marker::PhantomData<T>
             }
 
-            impl<T: AnchorDeserialize> Return<T> {
+            itpl<T: AnchorDeserialize> Return<T> {
                 pub fn get(&self) -> T {
-                    let (_key, data) = anchor_lang::solana_program::program::get_return_data().unwrap();
+                    let (_key, data) = anchor_lang::trezoa_program::program::get_return_data().unwrap();
                     T::try_from_slice(&data).unwrap()
                 }
             }
@@ -161,7 +161,7 @@ pub fn generate_accounts(program: &Program) -> proc_macro2::TokenStream {
             accounts.insert(macro_name);
         }
         // Methods.
-        if let Some((_impl_block, methods)) = &state.impl_block_and_methods {
+        if let Some((_itpl_block, methods)) = &state.itpl_block_and_methods {
             for ix in methods {
                 let anchor_ident = &ix.anchor_ident;
                 // TODO: move to fn and share with accounts.rs.
@@ -197,7 +197,7 @@ pub fn generate_accounts(program: &Program) -> proc_macro2::TokenStream {
         .collect();
 
     quote! {
-        /// An Anchor generated module, providing a set of structs
+        /// An Trezoa generated module, providing a set of structs
         /// mirroring the structs deriving `Accounts`, where each field is
         /// an `AccountInfo`. This is useful for CPI.
         pub mod accounts {

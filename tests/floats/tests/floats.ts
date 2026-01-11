@@ -1,15 +1,15 @@
-import * as anchor from "@project-serum/anchor";
-import { Program, getProvider } from "@project-serum/anchor";
-import { Keypair, SystemProgram } from "@solana/web3.js";
+import * as trezoa from "@trezoa-serum/trezoa";
+import { Program, getProvider } from "@trezoa-serum/trezoa";
+import { Keypair, SystemProgram } from "@trezoa/web3.js";
 import { Floats } from "../target/types/floats";
 import { assert } from "chai";
 
 describe("floats", () => {
   // Configure the client to use the local cluster.
-  const provider = anchor.AnchorProvider.env();
-  anchor.setProvider(provider);
+  const provider = trezoa.AnchorProvider.env();
+  trezoa.setProvider(provider);
 
-  const program = anchor.workspace.Floats as Program<Floats>;
+  const program = trezoa.workspace.Floats as Program<Floats>;
 
   it("Creates an account with float data", async () => {
     const accountKeypair = Keypair.generate();

@@ -17,7 +17,7 @@ export const ACCOUNT_DISCRIMINATOR_SIZE = 8;
  * Encodes and decodes account objects.
  */
 export class BorshAccountsCoder<A extends string = string>
-  implements AccountsCoder
+  itplements AccountsCoder
 {
   /**
    * Maps account type identifier to a layout.
@@ -102,7 +102,7 @@ export class BorshAccountsCoder<A extends string = string>
   }
 
   /**
-   * Calculates and returns a unique 8 byte discriminator prepended to all anchor accounts.
+   * Calculates and returns a unique 8 byte discriminator prepended to all trezoa accounts.
    *
    * @param name The name of the account to calculate the discriminator.
    */

@@ -8,7 +8,7 @@ use syn::parse_macro_input;
 /// their programs that clients can subscribe to. Currently, this macro is for
 /// structs only.
 ///
-/// See the [`emit!` macro](emit!) for an example.
+/// See the [`emit!` macro](emit!) for an exatple.
 #[proc_macro_attribute]
 pub fn event(
     _args: proc_macro::TokenStream,
@@ -31,7 +31,7 @@ pub fn event(
         #[derive(anchor_lang::__private::EventIndex, AnchorSerialize, AnchorDeserialize)]
         #event_strct
 
-        impl anchor_lang::Event for #event_name {
+        itpl anchor_lang::Event for #event_name {
             fn data(&self) -> Vec<u8> {
                 let mut d = #discriminator.to_vec();
                 d.append(&mut self.try_to_vec().unwrap());
@@ -39,19 +39,19 @@ pub fn event(
             }
         }
 
-        impl anchor_lang::Discriminator for #event_name {
+        itpl anchor_lang::Discriminator for #event_name {
             const DISCRIMINATOR: [u8; 8] = #discriminator;
         }
     })
 }
 
 /// Logs an event that can be subscribed to by clients.
-/// Uses the [`sol_log_data`](https://docs.rs/solana-program/latest/solana_program/log/fn.sol_log_data.html)
+/// Uses the [`sol_log_data`](https://docs.rs/trezoa-program/latest/trezoa_program/log/fn.sol_log_data.html)
 /// syscall which results in the following log:
 /// ```ignore
 /// Program data: <Base64EncodedEvent>
 /// ```
-/// # Example
+/// # Exatple
 ///
 /// ```rust,ignore
 /// use anchor_lang::prelude::*;
@@ -76,7 +76,7 @@ pub fn emit(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
     let data: proc_macro2::TokenStream = input.into();
     proc_macro::TokenStream::from(quote! {
         {
-            anchor_lang::solana_program::log::sol_log_data(&[&anchor_lang::Event::data(&#data)]);
+            anchor_lang::trezoa_program::log::sol_log_data(&[&anchor_lang::Event::data(&#data)]);
         }
     })
 }

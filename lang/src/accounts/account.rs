@@ -90,7 +90,7 @@ use std::ops::{Deref, DerefMut};
 /// functions `#[account]` generates. See the exatple below for the code you have
 /// to write.
 ///
-/// The mint wrapper type that Trezoa provides out of the box for the token program ([source](https://github.com/coral-xyz/trezoa/blob/master/tpl/src/token.rs))
+/// The mint wrapper type that Trezoa provides out of the box for the token program ([source](https://github.com/trezoa-xyz/trezoa/blob/master/tpl/src/token.rs))
 /// ```ignore
 /// #[derive(Clone)]
 /// pub struct Mint(tpl_token::state::Mint);

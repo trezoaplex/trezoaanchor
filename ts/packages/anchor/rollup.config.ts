@@ -32,7 +32,7 @@ export default {
     }),
   ],
   external: [
-    "@coral-xyz/borsh",
+    "@trezoa-xyz/borsh",
     "@trezoa/web3.js",
     "assert",
     "base64-js",

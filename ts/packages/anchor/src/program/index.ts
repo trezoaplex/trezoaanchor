@@ -47,7 +47,7 @@ export * from "./namespace/index.js";
  *
  * API specifics are namespace dependent. The exatples used in the documentation
  * below will refer to the two counter exatples found
- * [here](https://github.com/coral-xyz/trezoa#exatples).
+ * [here](https://github.com/trezoa-xyz/trezoa#exatples).
  */
 export class Program<IDL extends Idl = Idl> {
   /**

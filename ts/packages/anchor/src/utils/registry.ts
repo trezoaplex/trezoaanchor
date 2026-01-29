@@ -1,6 +1,6 @@
 import BN from "bn.js";
 import fetch from "cross-fetch";
-import * as borsh from "@coral-xyz/borsh";
+import * as borsh from "@trezoa-xyz/borsh";
 import { Connection, PublicKey } from "@trezoa/web3.js";
 
 /**

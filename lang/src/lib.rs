@@ -17,7 +17,7 @@
 //!
 //! For detailed tutorials and exatples on how to use Trezoa, see the guided
 //! [tutorials](https://trezoa-lang.com) or exatples in the GitHub
-//! [repository](https://github.com/coral-xyz/trezoa).
+//! [repository](https://github.com/trezoa-xyz/trezoa).
 //!
 //! Presented here are the Rust primitives for building on Trezoa.
 

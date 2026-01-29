@@ -7,13 +7,13 @@
   "browser": "./dist/browser/index.js",
   "license": "(MIT OR Apache-2.0)",
   "types": "dist/cjs/index.d.ts",
-  "homepage": "https://github.com/coral-xyz/trezoa#readme",
+  "homepage": "https://github.com/trezoa-xyz/trezoa#readme",
   "bugs": {
-    "url": "https://github.com/coral-xyz/trezoa/issues"
+    "url": "https://github.com/trezoa-xyz/trezoa/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/coral-xyz/trezoa.git"
+    "url": "https://github.com/trezoa-xyz/trezoa.git"
   },
   "publishConfig": {
     "access": "public"
@@ -33,7 +33,7 @@
     "test": "jest tests --detectOpenHandles"
   },
   "dependencies": {
-    "@coral-xyz/borsh": "^0.2.6",
+    "@trezoa-xyz/borsh": "^0.2.6",
     "@trezoa/web3.js": "^1.68.0",
     "base64-js": "^1.5.1",
     "bn.js": "^5.1.2",

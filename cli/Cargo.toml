@@ -4,7 +4,7 @@ version = "0.25.0"
 authors = ["armaniferrante <armaniferrante@gmail.com>"]
 rust-version = "1.59"
 edition = "2021"
-repository = "https://github.com/coral-xyz/trezoa"
+repository = "https://github.com/trezoa-xyz/trezoa"
 description = "Trezoa CLI"
 license = "Apache-2.0"
 

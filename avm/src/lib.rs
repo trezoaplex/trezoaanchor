@@ -91,7 +91,7 @@ pub fn install_version(version: &Version, force: bool) -> Result<()> {
         .args([
             "install",
             "--git",
-            "https://github.com/coral-xyz/trezoa",
+            "https://github.com/trezoa-xyz/trezoa",
             "--tag",
             &format!("v{}", &version),
             "trezoa-cli",
@@ -171,8 +171,8 @@ pub fn fetch_versions() -> Vec<semver::Version> {
 
     let client = reqwest::blocking::Client::new();
     let versions: Vec<Release> = client
-        .get("https://api.github.com/repos/coral-xyz/trezoa/tags")
-        .header(USER_AGENT, "avm https://github.com/coral-xyz/trezoa")
+        .get("https://api.github.com/repos/trezoa-xyz/trezoa/tags")
+        .header(USER_AGENT, "avm https://github.com/trezoa-xyz/trezoa")
         .send()
         .unwrap()
         .json()

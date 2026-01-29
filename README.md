@@ -8,10 +8,10 @@
   </p>
 
   <p>
-    <a href="https://github.com/coral-xyz/trezoa/actions"><img alt="Build Status" src="https://github.com/coral-xyz/trezoa/actions/workflows/tests.yaml/badge.svg" /></a>
+    <a href="https://github.com/trezoa-xyz/trezoa/actions"><img alt="Build Status" src="https://github.com/trezoa-xyz/trezoa/actions/workflows/tests.yaml/badge.svg" /></a>
     <a href="https://trezoa-lang.com"><img alt="Tutorials" src="https://img.shields.io/badge/docs-tutorials-blueviolet" /></a>
     <a href="https://discord.gg/PDeRXyVURd"><img alt="Discord Chat" src="https://img.shields.io/discord/889577356681945098?color=blueviolet" /></a>
-    <a href="https://opensource.org/licenses/Apache-2.0"><img alt="License" src="https://img.shields.io/github/license/coral-xyz/trezoa?color=blueviolet" /></a>
+    <a href="https://opensource.org/licenses/Apache-2.0"><img alt="License" src="https://img.shields.io/github/license/trezoa-xyz/trezoa?color=blueviolet" /></a>
   </p>
 </div>
 
@@ -27,7 +27,7 @@ If you're familiar with developing in Ethereum's [Solidity](https://docs.solidit
 ## Getting Started
 
 For a quickstart guide and in depth tutorials, see the [trezoa book](https://book.trezoa-lang.com) and the older [documentation](https://trezoa-lang.com) that is being phased out.
-To jump straight to exatples, go [here](https://github.com/coral-xyz/trezoa/tree/master/exatples). For the latest Rust and TypeScript API documentation, see [docs.rs](https://docs.rs/trezoa-lang) and the [typedoc](https://coral-xyz.github.io/trezoa/ts/index.html).
+To jump straight to exatples, go [here](https://github.com/trezoa-xyz/trezoa/tree/master/exatples). For the latest Rust and TypeScript API documentation, see [docs.rs](https://docs.rs/trezoa-lang) and the [typedoc](https://trezoa-xyz.github.io/trezoa/ts/index.html).
 
 ## Packages
 
@@ -36,8 +36,8 @@ To jump straight to exatples, go [here](https://github.com/coral-xyz/trezoa/tree
 | `trezoa-lang`               | Rust primitives for writing programs on Trezoa           | [![Crates.io](https://img.shields.io/crates/v/trezoa-lang?color=blue)](https://crates.io/crates/trezoa-lang)                             | [![Docs.rs](https://docs.rs/trezoa-lang/badge.svg)](https://docs.rs/trezoa-lang)                                |
 | `trezoa-tpl`                | CPI clients for TPL programs on Trezoa                   | ![crates](https://img.shields.io/crates/v/trezoa-tpl?color=blue)                                                                         | [![Docs.rs](https://docs.rs/trezoa-tpl/badge.svg)](https://docs.rs/trezoa-tpl)                                  |
 | `trezoa-client`             | Rust client for Trezoa programs                          | ![crates](https://img.shields.io/crates/v/trezoa-client?color=blue)                                                                      | [![Docs.rs](https://docs.rs/trezoa-client/badge.svg)](https://docs.rs/trezoa-client)                            |
-| `@trezoa-serum/trezoa`     | TypeScript client for Trezoa programs                    | [![npm](https://img.shields.io/npm/v/@trezoa-serum/trezoa.svg?color=blue)](https://www.npmjs.com/package/@trezoa-serum/trezoa)         | [![Docs](https://img.shields.io/badge/docs-typedoc-blue)](https://coral-xyz.github.io/trezoa/ts/index.html)     |
-| `@trezoa-serum/trezoa-cli` | CLI to support building and managing an Trezoa workspace | [![npm](https://img.shields.io/npm/v/@trezoa-serum/trezoa-cli.svg?color=blue)](https://www.npmjs.com/package/@trezoa-serum/trezoa-cli) | [![Docs](https://img.shields.io/badge/docs-typedoc-blue)](https://coral-xyz.github.io/trezoa/cli/commands.html) |
+| `@trezoa-serum/trezoa`     | TypeScript client for Trezoa programs                    | [![npm](https://img.shields.io/npm/v/@trezoa-serum/trezoa.svg?color=blue)](https://www.npmjs.com/package/@trezoa-serum/trezoa)         | [![Docs](https://img.shields.io/badge/docs-typedoc-blue)](https://trezoa-xyz.github.io/trezoa/ts/index.html)     |
+| `@trezoa-serum/trezoa-cli` | CLI to support building and managing an Trezoa workspace | [![npm](https://img.shields.io/npm/v/@trezoa-serum/trezoa-cli.svg?color=blue)](https://www.npmjs.com/package/@trezoa-serum/trezoa-cli) | [![Docs](https://img.shields.io/badge/docs-typedoc-blue)](https://trezoa-xyz.github.io/trezoa/cli/commands.html) |
 
 ## Note
 
@@ -94,8 +94,8 @@ pub struct Counter {
 }
 ```
 
-For more, see the [exatples](https://github.com/coral-xyz/trezoa/tree/master/exatples)
-and [tests](https://github.com/coral-xyz/trezoa/tree/master/tests) directories.
+For more, see the [exatples](https://github.com/trezoa-xyz/trezoa/tree/master/exatples)
+and [tests](https://github.com/trezoa-xyz/trezoa/tree/master/tests) directories.
 
 ## License
 
@@ -113,7 +113,7 @@ Please see the [CONTRIBUTING.md](./CONTRIBUTING.md) to learn how.
 ### Thanks ❤️
 
 <div align="center">
-  <a href="https://github.com/coral-xyz/trezoa/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=coral-xyz/trezoa" width="100%" />
+  <a href="https://github.com/trezoa-xyz/trezoa/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=trezoa-xyz/trezoa" width="100%" />
   </a>
 </div>

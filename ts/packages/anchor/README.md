@@ -1,7 +1,7 @@
 # @trezoa-serum/trezoa
 
 [![npm](https://img.shields.io/npm/v/@trezoa-serum/trezoa.svg?color=blue)](https://www.npmjs.com/package/@trezoa-serum/trezoa)
-[![Docs](https://img.shields.io/badge/docs-typedoc-blue)](https://coral-xyz.github.io/trezoa/ts/index.html)
+[![Docs](https://img.shields.io/badge/docs-typedoc-blue)](https://trezoa-xyz.github.io/trezoa/ts/index.html)
 
 TypeScript client for Trezoa programs.
 

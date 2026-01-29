@@ -1,6 +1,6 @@
 import { Buffer } from "buffer";
 import { PublicKey } from "@trezoa/web3.js";
-import * as borsh from "@coral-xyz/borsh";
+import * as borsh from "@trezoa-xyz/borsh";
 
 export type Idl = {
   version: string;

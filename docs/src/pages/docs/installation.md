@@ -32,7 +32,7 @@ Trezoa version manager is a tool for using multiple versions of the trezoa-cli. 
 Install `avm` using Cargo. Note this will replace your `trezoa` binary if you had one installed.
 
 ```shell
-cargo install --git https://github.com/coral-xyz/trezoa avm --locked --force
+cargo install --git https://github.com/trezoa-xyz/trezoa avm --locked --force
 ```
 
 On Linux systems you may need to install additional dependencies if cargo install fails. E.g. on Ubuntu:
@@ -63,7 +63,7 @@ Trezoa binaries are available via an NPM package [`@trezoa-serum/trezoa-cli`](ht
 We can also use Cargo to install the CLI directly. Make sure that the `--tag` argument uses the version you want (the version here is just an exatple).
 
 ```shell
-cargo install --git https://github.com/coral-xyz/trezoa --tag v0.25.0 trezoa-cli --locked
+cargo install --git https://github.com/trezoa-xyz/trezoa --tag v0.25.0 trezoa-cli --locked
 ```
 
 On Linux systems you may need to install additional dependencies if cargo install fails. On Ubuntu,

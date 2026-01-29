@@ -12,7 +12,7 @@
 # Run this script from within the `example/` directory in which it is located.
 # The trezoa cli must be installed.
 #
-# cargo install --git https://github.com/coral-xyz/trezoa trezoa-cli --locked
+# cargo install --git https://github.com/trezoa-xyz/trezoa trezoa-cli --locked
 #
 ################################################################################
 

@@ -48,7 +48,7 @@ export function Hero() {
               <div className="mt-8 flex space-x-4 md:justify-center lg:justify-start">
                 <ButtonLink href="/">Get started</ButtonLink>
                 <ButtonLink
-                  href="https://github.com/coral-xyz/trezoa"
+                  href="https://github.com/trezoa-xyz/trezoa"
                   variant="secondary"
                 >
                   View on GitHub

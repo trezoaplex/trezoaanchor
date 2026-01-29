@@ -1,5 +1,5 @@
 {
-  "name": "@coral-xyz/borsh",
+  "name": "@trezoa-xyz/borsh",
   "version": "0.2.6",
   "description": "Trezoa Borsh",
   "main": "dist/index.js",

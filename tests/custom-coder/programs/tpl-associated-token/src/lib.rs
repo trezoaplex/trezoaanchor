@@ -1,4 +1,4 @@
-// See https://github.com/coral-xyz/trezoa/blob/master/ts/packages/tpl-associated-token-account/program/lib.rs
+// See https://github.com/trezoa-xyz/trezoa/blob/master/ts/packages/tpl-associated-token-account/program/lib.rs
 
 use anchor_lang::prelude::*;
 

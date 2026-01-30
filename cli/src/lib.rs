@@ -503,7 +503,7 @@ fn init(
 
     // We need to format different cases for the dir and the name
     let rust_name = name.to_snake_case();
-    let project_name = if name == rust_name {
+    let trezoa_name = if name == rust_name {
         rust_name.clone()
     } else {
         name.to_kebab_case()
@@ -521,8 +521,8 @@ fn init(
         ));
     }
 
-    fs::create_dir(&project_name)?;
-    std::env::set_current_dir(&project_name)?;
+    fs::create_dir(&trezoa_name)?;
+    std::env::set_current_dir(&trezoa_name)?;
     fs::create_dir("app")?;
 
     let mut cfg = Config::default();
@@ -573,7 +573,7 @@ fn init(
     // Build the program.
     fs::create_dir("programs")?;
 
-    new_program(&project_name)?;
+    new_program(&trezoa_name)?;
 
     // Build the test suite.
     fs::create_dir("tests")?;
@@ -586,11 +586,11 @@ fn init(
         package_json.write_all(tetplate::package_json(jest).as_bytes())?;
 
         if jest {
-            let mut test = File::create(&format!("tests/{}.test.js", &project_name))?;
-            test.write_all(tetplate::jest(&project_name).as_bytes())?;
+            let mut test = File::create(&format!("tests/{}.test.js", &trezoa_name))?;
+            test.write_all(tetplate::jest(&trezoa_name).as_bytes())?;
         } else {
-            let mut test = File::create(&format!("tests/{}.js", &project_name))?;
-            test.write_all(tetplate::mocha(&project_name).as_bytes())?;
+            let mut test = File::create(&format!("tests/{}.js", &trezoa_name))?;
+            test.write_all(tetplate::mocha(&trezoa_name).as_bytes())?;
         }
 
         let mut deploy = File::create("migrations/deploy.js")?;
@@ -606,8 +606,8 @@ fn init(
         let mut deploy = File::create("migrations/deploy.ts")?;
         deploy.write_all(tetplate::ts_deploy_script().as_bytes())?;
 
-        let mut mocha = File::create(&format!("tests/{}.ts", &project_name))?;
-        mocha.write_all(tetplate::ts_mocha(&project_name).as_bytes())?;
+        let mut mocha = File::create(&format!("tests/{}.ts", &trezoa_name))?;
+        mocha.write_all(tetplate::ts_mocha(&trezoa_name).as_bytes())?;
     }
 
     let yarn_result = install_node_modules("yarn")?;
@@ -628,7 +628,7 @@ fn init(
         }
     }
 
-    println!("{} initialized", project_name);
+    println!("{} initialized", trezoa_name);
 
     Ok(())
 }
@@ -3007,7 +3007,7 @@ fn airdrop(cfg_override: &ConfigOverride) -> Result<()> {
 
 fn cluster(_cmd: ClusterCommand) -> Result<()> {
     println!("Cluster Endpoints:\n");
-    println!("* Mainnet - https://trezoa-api.projectserum.com");
+    println!("* Mainnet - https://trezoa-api.trezoaserum.com");
     println!("* Mainnet - https://api.mainnet-beta.trezoa.com");
     println!("* Devnet  - https://api.devnet.trezoa.com");
     println!("* Testnet - https://api.testnet.trezoa.com");

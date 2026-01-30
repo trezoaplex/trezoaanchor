@@ -1,7 +1,7 @@
 [package]
 name = "trezoa-lang"
 version = "0.25.0"
-authors = ["Serum Foundation <foundation@projectserum.com>"]
+authors = ["Serum Foundation <foundation@trezoaserum.com>"]
 repository = "https://github.com/trezoa-xyz/trezoa"
 rust-version = "1.59"
 edition = "2021"

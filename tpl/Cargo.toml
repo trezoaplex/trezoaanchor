@@ -1,7 +1,7 @@
 [package]
 name = "trezoa-tpl"
 version = "0.25.0"
-authors = ["Serum Foundation <foundation@projectserum.com>"]
+authors = ["Serum Foundation <foundation@trezoaserum.com>"]
 rust-version = "1.59"
 edition = "2021"
 license = "Apache-2.0"

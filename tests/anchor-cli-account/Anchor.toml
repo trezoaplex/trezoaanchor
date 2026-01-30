@@ -2,7 +2,7 @@
 account_command = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
 
 [registry]
-url = "https://trezoa.projectserum.com"
+url = "https://trezoa.trezoaserum.com"
 
 [provider]
 cluster = "localnet"

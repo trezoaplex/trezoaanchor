@@ -32,7 +32,7 @@ itpl FromStr for Cluster {
                 let http_url = s;
 
                 // Taken from:
-                // https://github.com/trezoa-labs/trezoa/blob/aea8f0df1610248d29d8ca3bc0d60e9fabc99e31/web3.js/src/util/url.ts
+                // https://github.com/trezoa-team/trezoa/blob/aea8f0df1610248d29d8ca3bc0d60e9fabc99e31/web3.js/src/util/url.ts
 
                 let mut ws_url = Url::parse(http_url)?;
                 if let Some(port) = ws_url.port() {

@@ -15,7 +15,7 @@
   </p>
 </div>
 
-Trezoa is a framework for Trezoa's [Sealevel](https://medium.com/trezoa-labs/sealevel-parallel-processing-thousands-of-smart-contracts-d814b378192) runtime providing several convenient developer tools for writing smart contracts.
+Trezoa is a framework for Trezoa's [Sealevel](https://medium.com/trezoa-team/sealevel-parallel-processing-thousands-of-smart-contracts-d814b378192) runtime providing several convenient developer tools for writing smart contracts.
 
 - Rust eDSL for writing Trezoa programs
 - [IDL](https://en.wikipedia.org/wiki/Interface_description_language) specification

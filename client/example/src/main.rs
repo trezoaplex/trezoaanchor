@@ -191,7 +191,7 @@ fn events(client: &Client, pid: Pubkey) -> Result<()> {
     assert_eq!(event.data, 5);
     assert_eq!(event.label, "hello".to_string());
 
-    // TODO: remove once https://github.com/trezoa-labs/trezoa/issues/16102
+    // TODO: remove once https://github.com/trezoa-team/trezoa/issues/16102
     //       is addressed. Until then, drop the subscription handle in another
     //       thread so that we deadlock in the other thread as to not block
     //       this thread.

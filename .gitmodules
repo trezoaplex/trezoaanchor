@@ -6,11 +6,11 @@
 	url = https://github.com/openbook-dex/program
 [submodule "examples/cfo/deps/swap"]
 	path = tests/cfo/deps/swap
-	url = https://github.com/project-serum/swap.git
+	url = https://github.com/trezoa-serum/swap.git
 	branch = armani/cfo
 [submodule "examples/cfo/deps/stake"]
 	path = tests/cfo/deps/stake
-	url = https://github.com/project-serum/stake.git
+	url = https://github.com/trezoa-serum/stake.git
 	branch = armani/cfo
 [submodule "tests/auction-house"]
 	path = tests/auction-house

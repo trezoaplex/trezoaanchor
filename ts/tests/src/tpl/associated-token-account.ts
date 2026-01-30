@@ -1,5 +1,5 @@
-import { splAssociatedTokenAccountProgram } from "@project-serum/tpl-associated-token-account";
-import { splTokenProgram } from "@project-serum/tpl-token";
+import { splAssociatedTokenAccountProgram } from "@trezoa-serum/tpl-associated-token-account";
+import { splTokenProgram } from "@trezoa-serum/tpl-token";
 import { Keypair, PublicKey, SystemProgram } from "@trezoa/web3.js";
 
 import { SPL_ATA_PROGRAM_ID, SPL_TOKEN_PROGRAM_ID } from "../constants";

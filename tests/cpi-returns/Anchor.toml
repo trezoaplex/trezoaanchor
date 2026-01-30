@@ -6,7 +6,7 @@ callee = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
 caller = "HmbTLCmaGvZhKnn1Zfa1JVnp7vkMV4DYVxPLWBVoN65L"
 
 [registry]
-url = "https://trezoa.projectserum.com"
+url = "https://trezoa.trezoaserum.com"
 
 [provider]
 cluster = "localnet"

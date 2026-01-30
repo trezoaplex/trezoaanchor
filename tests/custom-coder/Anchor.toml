@@ -4,7 +4,7 @@ spl_associated_token = "4dUGnkre6uBhX1abB4ofkoecGN4aDXdiWSaWLUjVw6bh"
 tpl_token = "FmpfPa1LHEYRbueNMnwNVd2JvyQ89GXGWdyZEXNNKV8w"
 
 [registry]
-url = "https://trezoa.projectserum.com"
+url = "https://trezoa.trezoaserum.com"
 
 [provider]
 cluster = "localnet"

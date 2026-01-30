@@ -87,7 +87,7 @@ This lists cluster endpoints:
 ```shell
 Cluster Endpoints:
 
-* Mainnet - https://trezoa-api.projectserum.com
+* Mainnet - https://trezoa-api.trezoaserum.com
 * Mainnet - https://api.mainnet-beta.trezoa.com
 * Devnet  - https://api.devnet.trezoa.com
 * Testnet - https://api.testnet.trezoa.com

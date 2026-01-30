@@ -127,7 +127,7 @@ use syn::parse_macro_input;
 /// The caller above uses a `Result` to act as a boolean. However, in order
 /// for this feature to be maximally useful, we need a way to return values from
 /// interfaces. For now, one can do this by writing to a shared account, e.g.,
-/// with the TPL's [Shared Memory Program](https://github.com/trezoa-labs/trezoa-program-library/tree/master/shared-memory).
+/// with the TPL's [Shared Memory Program](https://github.com/trezoa-team/trezoa-program-library/tree/master/shared-memory).
 /// In the future, Trezoa will add the ability to return values across CPI
 /// without having to worry about the details of shared memory accounts.
 #[proc_macro_attribute]

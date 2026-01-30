@@ -1,5 +1,5 @@
 //! CPI API for interacting with the TPL shared memory
-//! [program](https://github.com/trezoa-labs/trezoa-program-library/tree/master/shared-memory).
+//! [program](https://github.com/trezoa-team/trezoa-program-library/tree/master/shared-memory).
 
 use anchor_lang::ToAccountInfo;
 use anchor_lang::{context::CpiContext, Accounts};

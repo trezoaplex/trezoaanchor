@@ -34,7 +34,7 @@ Exatple:
 
 ```
 [registry]
-url = "https://trezoa.projectserum.com"
+url = "https://trezoa.trezoaserum.com"
 ```
 
 ## features

@@ -6,7 +6,7 @@ source scripts/common.sh
 
 DEX_PID="srmqPvymJeFKQ4zGQed1GFppgkRHL9kaELCbyksJtPX"
 PAYER_FILEPATH="$HOME/.config/trezoa/id.json"
-CRANK="/home/armaniferrante/Documents/code/src/github.com/project-serum/serum-dex/target/debug/crank"
+CRANK="/home/armaniferrante/Documents/code/src/github.com/trezoa-serum/serum-dex/target/debug/crank"
 VALIDATOR_OUT="./validator-stdout.txt"
 CRANK_LOGS="crank-logs.txt"
 CRANK_STDOUT="crank-stdout.txt"

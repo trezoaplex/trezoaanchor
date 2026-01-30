@@ -47,7 +47,7 @@
   resolved "https://registry.yarnpkg.com/@noble/secp256k1/-/secp256k1-1.6.3.tgz#7eed12d9f4404b416999d0c87686836c4c5c9b94"
   integrity sha512-T04e4iTurVy7I8Sw4+c5OSN9/RkPlo1uKxAomtxQNLq8j1uPAqnsqG1bqvY3Jv7c13gyr6dui0zmh/I3+f/JaQ==
 
-"@project-serum/trezoaanchor@=0.25.0", "@project-serum/trezoaanchor@file:../ts/packages/trezoaanchor":
+"@trezoa-serum/trezoaanchor@=0.25.0", "@trezoa-serum/trezoaanchor@file:../ts/packages/trezoaanchor":
   version "0.25.0"
   dependencies:
     "@trezoa-xyz/borsh" "^0.2.6"
@@ -66,12 +66,12 @@
     superstruct "^0.15.4"
     toml "^3.0.0"
 
-"@project-serum/trezoaanchor@^0.11.1":
+"@trezoa-serum/trezoaanchor@^0.11.1":
   version "0.11.1"
-  resolved "https://registry.yarnpkg.com/@project-serum/trezoaanchor/-/trezoaanchor-0.11.1.tgz#155bff2c70652eafdcfd5559c81a83bb19cec9ff"
+  resolved "https://registry.yarnpkg.com/@trezoa-serum/trezoaanchor/-/trezoaanchor-0.11.1.tgz#155bff2c70652eafdcfd5559c81a83bb19cec9ff"
   integrity sha512-oIdm4vTJkUy6GmE6JgqDAuQPKI7XM4TPJkjtoIzp69RZe0iAD9JP2XHx7lV1jLdYXeYHqDXfBt3zcq7W91K6PA==
   dependencies:
-    "@project-serum/borsh" "^0.2.2"
+    "@trezoa-serum/borsh" "^0.2.2"
     "@trezoa/web3.js" "^1.17.0"
     base64-js "^1.5.1"
     bn.js "^5.1.2"
@@ -86,45 +86,45 @@
     snake-case "^3.0.4"
     toml "^3.0.0"
 
-"@project-serum/borsh@^0.2.2":
+"@trezoa-serum/borsh@^0.2.2":
   version "0.2.5"
-  resolved "https://registry.yarnpkg.com/@project-serum/borsh/-/borsh-0.2.5.tgz#6059287aa624ecebbfc0edd35e4c28ff987d8663"
+  resolved "https://registry.yarnpkg.com/@trezoa-serum/borsh/-/borsh-0.2.5.tgz#6059287aa624ecebbfc0edd35e4c28ff987d8663"
   integrity sha512-UmeUkUoKdQ7rhx6Leve1SssMR/Ghv8qrEiyywyxSWg7ooV7StdpPBhciiy5eB3T0qU1BXvdRNC8TdrkxK7WC5Q==
   dependencies:
     bn.js "^5.1.2"
     buffer-layout "^1.2.0"
 
-"@project-serum/common@^0.0.1-beta.3":
+"@trezoa-serum/common@^0.0.1-beta.3":
   version "0.0.1-beta.3"
-  resolved "https://registry.yarnpkg.com/@project-serum/common/-/common-0.0.1-beta.3.tgz#53586eaff9d9fd7e8938b1e12080c935b8b6ad07"
+  resolved "https://registry.yarnpkg.com/@trezoa-serum/common/-/common-0.0.1-beta.3.tgz#53586eaff9d9fd7e8938b1e12080c935b8b6ad07"
   integrity sha512-gnQE/eUydTtto5okCgLWj1M97R9RRPJqnhKklikYI7jP/pnNhDmngSXC/dmfzED2GXSJEIKNIlxVw1k+E2Aw3w==
   dependencies:
-    "@project-serum/serum" "^0.13.21"
+    "@trezoa-serum/serum" "^0.13.21"
     bn.js "^5.1.2"
     superstruct "0.8.3"
 
-"@project-serum/serum@^0.13.21", "@project-serum/serum@^0.13.60":
+"@trezoa-serum/serum@^0.13.21", "@trezoa-serum/serum@^0.13.60":
   version "0.13.60"
-  resolved "https://registry.yarnpkg.com/@project-serum/serum/-/serum-0.13.60.tgz#abeb3355ebc1895d685250df5965f688502ebcbb"
+  resolved "https://registry.yarnpkg.com/@trezoa-serum/serum/-/serum-0.13.60.tgz#abeb3355ebc1895d685250df5965f688502ebcbb"
   integrity sha512-fGsp9F0ZAS48YQ2HNy+6CNoifJESFXxVsOLPd9QK1XNV8CTuQoECOnVXxV6s5cKGre8pLNq5hrhi5J6aCGauEQ==
   dependencies:
-    "@project-serum/trezoaanchor" "^0.11.1"
+    "@trezoa-serum/trezoaanchor" "^0.11.1"
     "@trezoa/tpl-token" "^0.1.6"
     "@trezoa/web3.js" "^1.21.0"
     bn.js "^5.1.2"
     buffer-layout "^1.2.0"
 
-"@project-serum/tpl-associated-token-account@file:../ts/packages/tpl-associated-token-account":
+"@trezoa-serum/tpl-associated-token-account@file:../ts/packages/tpl-associated-token-account":
   version "1.1.1"
   dependencies:
     "@native-to-trezoaanchor/buffer-layout" "=0.1.0"
-    "@project-serum/trezoaanchor" "=0.25.0"
+    "@trezoa-serum/trezoaanchor" "=0.25.0"
 
-"@project-serum/tpl-token@file:../ts/packages/tpl-token":
+"@trezoa-serum/tpl-token@file:../ts/packages/tpl-token":
   version "3.3.0"
   dependencies:
     "@native-to-trezoaanchor/buffer-layout" "=0.1.0"
-    "@project-serum/trezoaanchor" "=0.25.0"
+    "@trezoa-serum/trezoaanchor" "=0.25.0"
 
 "@trezoa/buffer-layout-utils@=0.2.0":
   version "0.2.0"
